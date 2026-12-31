@@ -4,8 +4,16 @@ import { Feather } from "@expo/vector-icons";
 import { GlassSurface, PressScale } from "../glass";
 import { BookRow, Btn, Card, HeroCard, NoticeBanner, NoticeData, Quick, SearchBox, SectionHead, Small, T, TeacherCard, Tile, F, shadowCard } from "../parity";
 
+export type DailyData = {
+  prayer?: { label: string; time: string; inMinutes: number } | null;
+  minutesToday?: number;
+  goalMinutes?: number;
+  streakDays?: number;
+};
+
 export type HomeData = {
   notice?: NoticeData | null;
+  daily?: DailyData | null;
   lastRead?: { title: string; page: number; pages: number } | null;
   books: { title: string; subject: string }[];
   teachers: { name: string; subject: string; initial: string }[];
@@ -36,17 +44,17 @@ type Props = {
 };
 
 const QUICK_1 = [
-  { key: "notes", emoji: "📝", label: "ملاحظاتي" },
-  { key: "hadith", emoji: "📖", label: "أحاديث" },
-  { key: "quran", emoji: "🕌", label: "آيات" },
-  { key: "sign", emoji: "🤟", label: "لغة الإشارة" },
+  { key: "notes", icon: "edit-3", label: "ملاحظاتي" },
+  { key: "hadith", icon: "book", label: "أحاديث" },
+  { key: "quran", icon: "moon", label: "آيات" },
+  { key: "sign", icon: "message-circle", label: "لغة الإشارة" },
 ];
 
 const QUICK_2 = [
-  { key: "explain", emoji: "🎙️", label: "اشرح بالمايك" },
-  { key: "add", emoji: "➕", label: "أضف مادة" },
-  { key: "correct", emoji: "✍️", label: "صحّح لي" },
-  { key: "quiz", emoji: "🎯", label: "اختبرني" },
+  { key: "explain", icon: "mic", label: "اشرح بالمايك" },
+  { key: "add", icon: "plus", label: "أضف مادة" },
+  { key: "correct", icon: "edit-2", label: "صحّح لي" },
+  { key: "quiz", icon: "target", label: "اختبرني" },
 ];
 
 export default function HomeView(props: Props) {
@@ -94,7 +102,7 @@ export default function HomeView(props: Props) {
               paddingVertical: 10,
             }}
           >
-            <Text style={{ fontSize: 15, lineHeight: 22 }}>🕌</Text>
+            <Feather name="moon" size={15} color={T.brick} style={{ marginTop: 3 }} />
             <View style={{ flex: 1 }}>
               <Text style={{ fontFamily: F.bold, fontSize: 13.5, lineHeight: 24, color: T.ink, textAlign: "right" }}>{data.dua.text}</Text>
               <Text style={{ fontFamily: F.body, fontSize: 10.5, color: T.placeholder, textAlign: "right", marginTop: 4 }}>{data.dua.source}</Text>
@@ -113,6 +121,8 @@ export default function HomeView(props: Props) {
         )}
 
 
+        {!!data.daily && <DailyBlock daily={data.daily} lastRead={data.lastRead} onOpenBook={props.onOpenBook} onOpenTimer={props.onOpenTimer} />}
+
         <View style={{ marginTop: 16, gap: 11 }}>
           <View style={{ flexDirection: "row-reverse", gap: 11 }}>
             <PressScale onPress={props.onOpenLibrary} style={{ flex: 1 }}><Tile icon="book-open" label="المكتبة" /></PressScale>
@@ -126,25 +136,25 @@ export default function HomeView(props: Props) {
 
         <View style={{ marginTop: 16, flexDirection: "row-reverse", gap: 8 }}>
           {QUICK_1.map((x) => (
-            <Quick key={x.key} emoji={x.emoji} label={x.label} onPress={() => quickPress(x.key)} />
+            <Quick key={x.key} icon={x.icon} label={x.label} onPress={() => quickPress(x.key)} />
           ))}
         </View>
 
         <Pressable
           onPress={props.onOpenPeer}
           style={[
-            { marginTop: 16, borderRadius: 24, backgroundColor: T.teal, padding: 16, flexDirection: "row-reverse", alignItems: "center", gap: 12 },
+            { marginTop: 16, borderRadius: 24, backgroundColor: T.surface2, borderWidth: 1, borderColor: T.glassLine, padding: 16, flexDirection: "row-reverse", alignItems: "center", gap: 12 },
             shadowCard,
           ]}
         >
           <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: T.card, alignItems: "center", justifyContent: "center" }}>
-            <Text style={{ fontSize: 24 }}>🙋</Text>
+            <Feather name="user" size={24} color={T.brick} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={{ fontFamily: F.xbold, fontSize: 15, color: "#FFFFFF", textAlign: "right" }}>الزميل</Text>
-            <Text style={{ fontFamily: F.body, fontSize: 12, color: "rgba(255,255,255,0.85)", textAlign: "right" }}>عنده سؤال ليك — اشرحله وأنا أسمعك</Text>
+            <Text style={{ fontFamily: F.xbold, fontSize: 15, color: T.ink, textAlign: "right" }}>الزميل</Text>
+            <Text style={{ fontFamily: F.body, fontSize: 12, color: T.inkSoft, textAlign: "right" }}>عنده سؤال ليك — اشرحله وأنا أسمعك</Text>
           </View>
-          <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: "#F6C445" }} />
+          <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: T.brick }} />
         </Pressable>
 
         <SectionHead title="شات المواد" action="كل المواد" onPress={props.onOpenLibrary} style={{ marginTop: 24, marginBottom: 10 }} />
@@ -170,7 +180,7 @@ export default function HomeView(props: Props) {
 
         <View style={{ marginTop: 16, flexDirection: "row-reverse", gap: 8 }}>
           {QUICK_2.map((x) => (
-            <Quick key={x.key} emoji={x.emoji} label={x.label} onPress={() => quickPress(x.key)} />
+            <Quick key={x.key} icon={x.icon} label={x.label} onPress={() => quickPress(x.key)} />
           ))}
         </View>
 
@@ -198,4 +208,73 @@ export default function HomeView(props: Props) {
 
 function TitleBlock({ children }: { children: React.ReactNode }) {
   return <Text style={{ fontFamily: F.display, fontSize: 22, lineHeight: 32, color: T.ink, textAlign: "right", marginTop: 24 }}>{children}</Text>;
+}
+
+/** «يومي» — الصلاة الجاية، هدف المذاكرة، الشعلة، وكمّل من مكانك. */
+function DailyBlock({
+  daily,
+  lastRead,
+  onOpenBook,
+  onOpenTimer,
+}: {
+  daily: DailyData;
+  lastRead?: { title: string; page: number; pages: number } | null;
+  onOpenBook?: () => void;
+  onOpenTimer?: () => void;
+}) {
+  const goal = daily.goalMinutes || 60;
+  const done = Math.min(1, (daily.minutesToday || 0) / goal);
+  return (
+    <View style={{ marginTop: 20 }}>
+      <SectionHead title="يومي" />
+      <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 10 }}>
+        <View style={[{ flex: 1, backgroundColor: T.card, borderRadius: 18, borderWidth: 1, borderColor: T.glassLine, padding: 12, gap: 6 }, shadowCard]}>
+          <Feather name="clock" size={18} color={T.brick} />
+          <Text style={{ fontFamily: F.bold, fontSize: 11, color: T.inkSoft, textAlign: "right" }}>الصلاة الجاية</Text>
+          <Text numberOfLines={1} style={{ fontFamily: F.xbold, fontSize: 13.5, color: T.ink, textAlign: "right" }}>
+            {daily.prayer ? `${daily.prayer.label} · ${daily.prayer.time}` : "حدّد مدينتك"}
+          </Text>
+          <Text style={{ fontFamily: F.body, fontSize: 10.5, color: T.placeholder, textAlign: "right" }}>
+            {daily.prayer ? (daily.prayer.inMinutes >= 60 ? `فاضل ${Math.floor(daily.prayer.inMinutes / 60)} س ${daily.prayer.inMinutes % 60} د` : `فاضل ${daily.prayer.inMinutes} د`) : "من الأدوات"}
+          </Text>
+        </View>
+
+        <Pressable onPress={onOpenTimer} style={[{ flex: 1, backgroundColor: T.card, borderRadius: 18, borderWidth: 1, borderColor: T.glassLine, padding: 12, gap: 6 }, shadowCard]}>
+          <Feather name="target" size={18} color={T.brick} />
+          <Text style={{ fontFamily: F.bold, fontSize: 11, color: T.inkSoft, textAlign: "right" }}>هدف المذاكرة</Text>
+          <Text style={{ fontFamily: F.xbold, fontSize: 13.5, color: T.ink, textAlign: "right" }}>
+            {Math.round(daily.minutesToday || 0)} دقيقة من {goal}
+          </Text>
+          <View style={{ height: 6, borderRadius: 3, backgroundColor: T.surface2, overflow: "hidden" }}>
+            <View style={{ width: `${Math.round(done * 100)}%`, height: 6, backgroundColor: T.brick }} />
+          </View>
+        </Pressable>
+
+        <View style={[{ flex: 1, backgroundColor: T.card, borderRadius: 18, borderWidth: 1, borderColor: T.glassLine, padding: 12, gap: 6 }, shadowCard]}>
+          <Feather name="zap" size={18} color={T.brick} />
+          <Text style={{ fontFamily: F.bold, fontSize: 11, color: T.inkSoft, textAlign: "right" }}>الشعلة</Text>
+          <Text style={{ fontFamily: F.xbold, fontSize: 13.5, color: T.ink, textAlign: "right" }}>{daily.streakDays || 0} يوم</Text>
+          <Text style={{ fontFamily: F.body, fontSize: 10.5, color: T.placeholder, textAlign: "right" }}>
+            {daily.streakDays && daily.streakDays > 1 ? "كمّل ومتكسرهاش" : "ابدأ سلسلة"}
+          </Text>
+        </View>
+      </View>
+
+      {!!lastRead && (
+        <Pressable
+          onPress={onOpenBook}
+          style={[{ marginTop: 10, borderRadius: 18, borderWidth: 1, borderColor: T.glassLine, backgroundColor: T.glass, padding: 12, flexDirection: "row-reverse", alignItems: "center", gap: 10 }, shadowCard]}
+        >
+          <Feather name="book-open" size={18} color={T.brick} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontFamily: F.bold, fontSize: 10.5, color: T.inkSoft, textAlign: "right" }}>كمّل من مكانك</Text>
+            <Text numberOfLines={1} style={{ fontFamily: F.bold, fontSize: 13, color: T.ink, textAlign: "right" }}>{lastRead.title}</Text>
+          </View>
+          <Text style={{ fontFamily: F.body, fontSize: 11, color: T.placeholder }}>
+            {lastRead.pages ? `ص ${lastRead.page} / ${lastRead.pages}` : `ص ${lastRead.page}`}
+          </Text>
+        </Pressable>
+      )}
+    </View>
+  );
 }

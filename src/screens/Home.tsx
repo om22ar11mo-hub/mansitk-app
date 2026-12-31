@@ -4,6 +4,8 @@ import { supabase } from "../lib/supabase";
 import { fetchAnnouncements } from "../lib/announcements";
 
 import { listDownloads } from "../lib/downloads";
+import { formatTime, nextPrayer, readCache as readPrayerCache } from "../lib/prayer";
+import { loadStats, minutesToday, streak } from "../lib/stats";
 import { cacheRead, cacheReadAge, cacheWrite } from "../lib/offline";
 import HomeView, { HomeData } from "./HomeView";
 
@@ -17,7 +19,7 @@ const DUA = {
 
 const SUBJECTS = ["الفيزياء", "الكيمياء", "الأحياء", "الرياضيات"];
 
-const EMPTY: HomeData = { notice: null, lastRead: null, books: [], teachers: [], dua: DUA, subjects: SUBJECTS };
+const EMPTY: HomeData = { notice: null, lastRead: null, daily: null, books: [], teachers: [], dua: DUA, subjects: SUBJECTS };
 
 type Props = {
   onOpenBook: (uri: string, title: string) => void;
@@ -98,6 +100,31 @@ export default function Home(props: Props) {
       if (anns.length || books.length) void cacheWrite("home", next);
     })();
 
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // «يومي»: مواقيت الصلاة المحفوظة + إحصائيات المذاكرة — كله محلي
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const [cached, st] = await Promise.all([
+        readPrayerCache().catch(() => null),
+        loadStats().catch(() => null),
+      ]);
+      if (!alive) return;
+      const p = cached?.timings ? nextPrayer(cached.timings) : null;
+      setData((prev) => ({
+        ...prev,
+        daily: {
+          prayer: p ? { label: p.label, time: formatTime(p.time), inMinutes: p.inMinutes } : null,
+          minutesToday: st ? minutesToday(st) : 0,
+          goalMinutes: st?.goalMinutes ?? 60,
+          streakDays: st ? streak(st) : 0,
+        },
+      }));
+    })();
     return () => {
       alive = false;
     };
