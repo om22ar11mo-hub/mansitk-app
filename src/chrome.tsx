@@ -4,7 +4,7 @@ import { Feather, Ionicons } from "@expo/vector-icons";
 import { T, F } from "./parity";
 import { useTheme } from "./theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Defs, LinearGradient as SvgLinearGradient, Rect as SvgRect, Stop } from "react-native-svg";
+import Svg, { Defs, LinearGradient as SvgLinearGradient, RadialGradient as SvgRadialGradient, Rect as SvgRect, Stop } from "react-native-svg";
 
 const logo = require("../assets/site/logo-white.png");
 
@@ -30,6 +30,39 @@ export function Gradient({ from, to, children, style }: { from: string; to: stri
         <SvgRect width="100%" height="100%" fill="url(#bgGrad)" />
       </Svg>
       {children}
+    </View>
+  );
+}
+
+/** بلوم نور ناعم مرساه حافة تحت الشاشة: أقوى حاجة تحت، وبيخفت وهو طالع لفوق ورا الكروت. */
+export function BottomBloom({ color, opacity }: { color: string; opacity: number }) {
+  return (
+    <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Defs>
+        <SvgRadialGradient id="bottomBloom" cx="50%" cy="100%" r="92%">
+          <Stop offset="0" stopColor={color} stopOpacity={opacity} />
+          <Stop offset="0.3" stopColor={color} stopOpacity={opacity * 0.62} />
+          <Stop offset="0.6" stopColor={color} stopOpacity={opacity * 0.26} />
+          <Stop offset="1" stopColor={color} stopOpacity={0} />
+        </SvgRadialGradient>
+      </Defs>
+      <SvgRect width="100%" height="100%" fill="url(#bottomBloom)" />
+    </Svg>
+  );
+}
+
+/** خلفية الشاشة: تدرّج هادي + بلوم طالع من تحت، بلون ودرجة حرارة الثيم. */
+export function ScreenBackdrop() {
+  const { C } = useTheme();
+  // فوق أغمق شوية وتحت أفتح، والبلوم بيزوّد النور من تحت — كل ثيم بدرجة حرارته
+  const top = C.dark ? "#0A2724" : "#EDDFC6";
+  const bottom = C.dark ? "#103833" : "#F8F0E0";
+  const bloomColor = C.dark ? "#37A08F" : "#FFFFFF";
+  const bloomOpacity = C.dark ? 0.8 : 1;
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Gradient from={top} to={bottom} style={{ flex: 1 }} />
+      <BottomBloom color={bloomColor} opacity={bloomOpacity} />
     </View>
   );
 }

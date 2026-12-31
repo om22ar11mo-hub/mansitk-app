@@ -153,6 +153,7 @@ class AlarmActivity : Activity() {
     try {
       val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
         ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
       player = MediaPlayer().apply {
         setDataSource(this@AlarmActivity, uri)
         setAudioAttributes(

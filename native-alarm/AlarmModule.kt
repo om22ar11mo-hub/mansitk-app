@@ -21,6 +21,7 @@ class AlarmModule(ctx: ReactApplicationContext) : ReactContextBaseJavaModule(ctx
       stopPreview()
       val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
         ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
       val ctx = reactApplicationContext
       preview = MediaPlayer().apply {
         setDataSource(ctx, uri)

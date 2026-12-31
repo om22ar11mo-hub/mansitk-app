@@ -3,7 +3,7 @@ import { Animated, Easing, Image, PanResponder, Pressable, ScrollView, Text, Vie
 import { Feather, Ionicons } from "@expo/vector-icons";
 import Svg, { Path } from "react-native-svg";
 import { F, T, shadowCard } from "../parity";
-import { Gradient } from "../chrome";
+import { ScreenBackdrop } from "../chrome";
 import { useTheme } from "../theme";
 
 export type DailyData = {
@@ -80,17 +80,8 @@ export default function HomeView(props: Props) {
 
   return (
     <View style={{ flex: 1 }}>
-      {/* خلفية full-bleed: مستمرة ورا الكروت ومش مربوطة بالسكرول */}
-      <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, overflow: "hidden" }} pointerEvents="none">
-        <Gradient from={C.bg} to={C.surface} style={{ flex: 1 }} />
-        {/* بلوم نور ناعم ورا الكروت */}
-        {!C.dark && (
-          <>
-            <View style={{ position: "absolute", top: 150, left: -80, right: -80, height: 460, borderRadius: 400, backgroundColor: "rgba(255,255,255,0.55)" }} />
-            <View style={{ position: "absolute", top: 420, left: -40, right: -40, height: 420, borderRadius: 400, backgroundColor: "rgba(255,255,255,0.35)" }} />
-          </>
-        )}
-      </View>
+      {/* خلفية full-bleed: بلوم طالع من تحت الشاشة ورا الكروت، وبيغيّر لونه مع الثيم */}
+      <ScreenBackdrop />
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
         <PrayerStrip daily={daily} startOpen={!!props.initialPrayerOpen} onPress={() => props.onOpenTimer?.()} />
         <View style={{ paddingHorizontal: 16 }}>

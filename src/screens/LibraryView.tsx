@@ -3,6 +3,7 @@ import { FlatList, Pressable, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { F, T, shadowCard } from "../parity";
 import { EmptyState } from "../ui/EmptyState";
+import { ScreenBackdrop } from "../chrome";
 
 export type LibBook = { id: string; title: string; meta: string; badge?: string; warn?: string };
 export type LibraryData = {
@@ -31,6 +32,8 @@ export default function LibraryView(props: Props) {
   const { data } = props;
 
   return (
+    <View style={{ flex: 1 }}>
+      <ScreenBackdrop />
     <FlatList
       data={data.books}
       keyExtractor={(b) => b.id}
@@ -62,7 +65,8 @@ export default function LibraryView(props: Props) {
           <Feather name="chevron-left" size={16} color={T.inkSoft} />
         </Pressable>
       )}
-    />
+      />
+    </View>
   );
 }
 
