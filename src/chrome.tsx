@@ -297,24 +297,33 @@ export function ThemeSwitch() {
 }
 
 export function AppHeader({ onAccount, unread = 0 }: { onAccount: () => void; unread?: number }) {
-  // safe area: الهيدر بيرسم جوه الشاشة مش تحت شريط الحالة
   const insets = useSafeAreaInsets();
+  const circle = { width: 46, height: 46, borderRadius: 23, backgroundColor: T.headerBtn, alignItems: "center", justifyContent: "center" } as const;
   return (
-    <View>
-      <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: insets.top + 10, paddingBottom: 8, backgroundColor: T.tealDeep }}>
-      <ThemeSwitch />
-      <Pressable onPress={onAccount} accessibilityLabel="حسابي" style={{ width: 46, height: 46, borderRadius: 15, backgroundColor: T.card, borderWidth: 1, borderColor: T.border, alignItems: "center", justifyContent: "center" }}>
-        <Feather name="user" size={22} color={T.brick} />
-        {unread > 0 && (
-          <View style={{ position: "absolute", top: -3, left: -3, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: T.red, alignItems: "center", justifyContent: "center", paddingHorizontal: 3 }}>
-            <Text style={{ fontFamily: F.bold, fontSize: 9, color: "#fff" }}>{unread}</Text>
-          </View>
-        )}
-      </Pressable>
+    <View style={{ backgroundColor: T.tealDeep }}>
+      <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14, paddingTop: insets.top + 10, paddingBottom: 10 }}>
+        {/* اللوجو يمين زي المرجع */}
+        <Image source={logo} style={{ width: 108, height: 40, resizeMode: "contain" }} />
+        {/* الأزرار الدايرية شمال: P + الجرس + مفتاح الثيم */}
+        <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 8 }}>
+          <Pressable onPress={onAccount} accessibilityLabel="ملفي" style={circle}>
+            <Text style={{ fontFamily: F.xbold, fontSize: 19, color: T.tealDeep }}>P</Text>
+          </Pressable>
+          <Pressable onPress={onAccount} accessibilityLabel="الإشعارات" style={circle}>
+            <Feather name="bell" size={21} color={T.tealDeep} />
+            {unread > 0 && (
+              <View style={{ position: "absolute", top: -2, left: -2, minWidth: 19, height: 19, borderRadius: 10, backgroundColor: T.red, alignItems: "center", justifyContent: "center", paddingHorizontal: 3 }}>
+                <Text style={{ fontFamily: F.bold, fontSize: 10, color: "#fff" }}>{unread > 9 ? "9+" : unread}</Text>
+              </View>
+            )}
+          </Pressable>
+          <ThemeSwitch />
+        </View>
       </View>
-      <View style={{ height: 9, overflow: "hidden", flexDirection: "row-reverse", backgroundColor: T.tealDeep }}>
-        {Array.from({ length: 18 }).map((_, i) => (
-          <View key={i} style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: T.brick, marginTop: -12, marginHorizontal: -2 }} />
+      {/* الستارة: الحافة المموجة جزء من الهيدر */}
+      <View style={{ height: 10, overflow: "hidden", flexDirection: "row-reverse", backgroundColor: T.tealDeep }}>
+        {Array.from({ length: 20 }).map((_, i) => (
+          <View key={i} style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: T.brick, marginTop: -13, marginHorizontal: -2 }} />
         ))}
       </View>
     </View>
