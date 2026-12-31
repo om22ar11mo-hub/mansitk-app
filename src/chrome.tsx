@@ -1,7 +1,8 @@
 import React from "react";
-import { Animated, Image, PanResponder, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Easing, Image, PanResponder, Pressable, StyleSheet, Text, View } from "react-native";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import { T, F } from "./parity";
+import { useTheme } from "./theme";
 
 const logo = require("../assets/site/logo-white.png");
 
@@ -36,82 +37,24 @@ type HeaderProps = {
   onInfo?: () => void;
 };
 
-/** .g4-appheader — تدرّج teal + لوجو المنصة + ٤ دواير فاتحة + الحرف المشرشر */
-export function AppHeader({ unread = 0, topInset = 0, onAvatar, onInstall, onBell, onInfo }: HeaderProps) {
-  const btn = {
-    width: 40,
-    height: 40,
-    borderRadius: 999,
-    backgroundColor: T.headerBtn,
-    alignItems: "center" as const,
-    justifyContent: "center" as const,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 2,
-    elevation: 2,
-  };
-  return (
-    <View style={{ backgroundColor: T.headerBottom }}>
-      <Gradient from={T.headerTop} to={T.headerBottom} style={{ paddingTop: topInset + 10, paddingBottom: 10, paddingHorizontal: 16 }}>
-        <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-          <Image source={img(logo)} style={{ height: 34, width: 111 }} resizeMode="contain" />
-          <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 8 }}>
-            {/* الهيدر بقى فيه اللي الطالب بيستخدمه بس: الجرس. الباقي اتشال
-                (سؤال/تحميل/سباركل) لأنه كان بيفتح صفحات مش مفيدة أو مكسورة. */}
-            <Pressable onPress={onBell} hitSlop={6} style={btn}>
-              <Ionicons name="notifications-outline" size={19} color={T.teal} />
-              {unread > 0 && (
-                <View
-                  style={{
-                    position: "absolute",
-                    top: -2,
-                    left: -2,
-                    minWidth: 18,
-                    height: 18,
-                    borderRadius: 999,
-                    paddingHorizontal: 4,
-                    backgroundColor: T.red,
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text style={{ fontFamily: F.xbold, fontSize: 10, color: "#fff" }}>{unread > 9 ? "9+" : unread}</Text>
-                </View>
-              )}
-            </Pressable>
-          </View>
-        </View>
-      </Gradient>
 
-      <View style={{ position: "absolute", left: 0, right: 0, bottom: -10, height: 11, flexDirection: "row", overflow: "hidden" }} pointerEvents="none">
-        {Array.from({ length: 22 }).map((_, i) => (
-          <View key={i} style={{ flex: 1, alignItems: "center", height: 11, overflow: "hidden" }}>
-            <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: T.brick, marginTop: -8 }} />
-          </View>
-        ))}
-      </View>
-    </View>
-  );
-}
-
-export type TabKey = "home" | "library" | "reviews" | "chat" | "account";
+export type TabKey = "home" | "library" | "study" | "reviews" | "chat" | "account";
 
 const TABS: { key: TabKey; label: string; icon: any }[] = [
   { key: "home", label: "الرئيسية", icon: "home-outline" },
   { key: "library", label: "المكتبة", icon: "book-outline" },
+  { key: "study", label: "ذاكر", icon: "clipboard-outline" },
   { key: "reviews", label: "مراجعات", icon: "film-outline" },
   { key: "chat", label: "الدردشة", icon: "chatbubble-ellipses-outline" },
-  { key: "account", label: "حسابي", icon: "person-outline" },
 ];
 
 /** .g4-bottomnav — كبسولة فيها ٥ تابات */
 export function BottomNav({ active, onChange, bottomInset = 0, onLongPressHome }: { active: TabKey; onChange: (t: TabKey) => void; bottomInset?: number; onLongPressHome?: () => void }) {
   return (
-    <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 8, paddingBottom: Math.max(8, bottomInset) }} pointerEvents="box-none">
+    <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 14, paddingBottom: Math.max(12, bottomInset + 8) }} pointerEvents="box-none">
       <View
         style={{
-          backgroundColor: T.card + "EB",
+          backgroundColor: T.card,
           borderWidth: 1,
           borderColor: T.glassLine,
           borderRadius: 999,
@@ -250,6 +193,86 @@ export function SideDrawer({
           </Pressable>
         ))}
       </Animated.View>
+    </View>
+  );
+}
+
+/** مفتاح فاتح/غامق: الشمس بتتحول قمر كأنه كسوف — القرص بيتغطى بحركة انسيابية. */
+export function ThemeSwitch() {
+  const { themeId, setTheme } = useTheme();
+  const dark = themeId !== "glowDay";
+  const x = React.useRef(new Animated.Value(dark ? 1 : 0)).current;
+
+  React.useEffect(() => {
+    Animated.timing(x, {
+      toValue: dark ? 1 : 0,
+      duration: 700,
+      easing: Easing.bezier(0.6, 0, 0.25, 1),
+      useNativeDriver: false,
+    }).start();
+  }, [dark, x]);
+
+  const slide = x.interpolate({ inputRange: [0, 1], outputRange: [0, 40] });
+  const coverX = x.interpolate({ inputRange: [0, 1], outputRange: [24, -2] });
+  const coverY = x.interpolate({ inputRange: [0, 1], outputRange: [-24, -3] });
+
+  return (
+    <Pressable
+      onPress={() => setTheme(dark ? "glowDay" : "glow")}
+      accessibilityLabel="فاتح أو غامق"
+      style={{ width: 92, height: 40, borderRadius: 30, backgroundColor: T.card, borderWidth: 1, borderColor: T.border, justifyContent: "center" }}
+    >
+      <Animated.View
+        style={{
+          width: 52,
+          height: 52,
+          borderRadius: 26,
+          marginStart: slide,
+          marginTop: -7,
+          backgroundColor: T.card,
+          borderWidth: 1,
+          borderColor: T.border,
+          alignItems: "center",
+          justifyContent: "center",
+          shadowColor: "#000",
+          shadowOffset: { width: 0, height: 8 },
+          shadowOpacity: 0.28,
+          shadowRadius: 18,
+          elevation: 8,
+        }}
+      >
+        <View style={{ width: 24, height: 24, borderRadius: 12, overflow: "hidden", backgroundColor: dark ? "#F4F1E8" : "#E8A317" }}>
+          <Animated.View
+            style={{
+              position: "absolute",
+              left: 0,
+              top: 0,
+              width: 24,
+              height: 24,
+              borderRadius: 12,
+              backgroundColor: T.card,
+              transform: [{ translateX: coverX }, { translateY: coverY }],
+            }}
+          />
+        </View>
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+/** هيدر التطبيق الجديد: أيقونة الحساب + مفتاح الوضع. */
+export function AppHeader({ onAccount, unread = 0 }: { onAccount: () => void; unread?: number }) {
+  return (
+    <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 10, paddingBottom: 8 }}>
+      <ThemeSwitch />
+      <Pressable onPress={onAccount} accessibilityLabel="حسابي" style={{ width: 46, height: 46, borderRadius: 15, backgroundColor: T.card, borderWidth: 1, borderColor: T.border, alignItems: "center", justifyContent: "center" }}>
+        <Feather name="user" size={22} color={T.brick} />
+        {unread > 0 && (
+          <View style={{ position: "absolute", top: -3, left: -3, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: T.red, alignItems: "center", justifyContent: "center", paddingHorizontal: 3 }}>
+            <Text style={{ fontFamily: F.bold, fontSize: 9, color: "#fff" }}>{unread}</Text>
+          </View>
+        )}
+      </Pressable>
     </View>
   );
 }

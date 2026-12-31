@@ -35,6 +35,7 @@ export const T = {
   headerBtn: "#FFFAF1",
   placeholder: "#8B7A68",
   softInk: "#4A3626",
+  onBg: "#F6ECDC",
   glass: "rgba(255,255,255,0.07)",
   glassLine: "rgba(255,255,255,0.13)",
   glowA: "#2F6BFF",
@@ -78,8 +79,9 @@ export function applyTheme(p: {
   T.headerBtn = p.onAccent;
   T.placeholder = p.muted;
   T.softInk = p.muted;
-  T.glass = p.dark ? "rgba(255,255,255,0.07)" : "rgba(255,255,255,0.45)";
-  T.glassLine = p.dark ? "rgba(255,255,255,0.13)" : "rgba(255,255,255,0.6)";
+  T.onBg = p.creamText;
+  T.glass = p.card;
+  T.glassLine = p.line;
   T.glowA = p.dark ? "#2F6BFF" : p.accent;
   T.glowB = p.gold;
 }

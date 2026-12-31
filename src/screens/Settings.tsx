@@ -9,6 +9,7 @@ import { API_BASE } from "../config";
 import { outboxAdd } from "../lib/db";
 import { flushOutbox } from "../lib/sync";
 import AccountView, { AccountData } from "./AccountView";
+import { alertDialog } from "../ui/dialog";
 
 const AVATARS = [
   "https://www.mansitk.workers.dev/assets/avatar-1-B1GbKKSu.png",
@@ -69,7 +70,7 @@ export default function Settings({ onOpenLibrary, onSupport }: { onOpenLibrary?:
   };
 
   const sendCode = async () => {
-    if (!email.trim()) return Alert.alert("الإيميل مطلوب", "اكتب إيميلك الأول.");
+    if (!email.trim()) return alertDialog("الإيميل مطلوب", "اكتب إيميلك الأول.");
     try {
       const res = await fetch(`${API_BASE}/api/app/password-reset`, {
         method: "POST",
@@ -78,9 +79,9 @@ export default function Settings({ onOpenLibrary, onSupport }: { onOpenLibrary?:
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json?.error ?? "مقدرتش أبعت الكود");
-      Alert.alert("تم", "بعتنالك كود على الإيميل.");
+      alertDialog("تم", "بعتنالك كود على الإيميل.");
     } catch (e: any) {
-      Alert.alert("مش قادر أبعت", e?.message ?? "حاول تاني.");
+      alertDialog("مش قادر أبعت", e?.message ?? "حاول تاني.");
     }
   };
 
@@ -92,10 +93,10 @@ export default function Settings({ onOpenLibrary, onSupport }: { onOpenLibrary?:
     try {
       const { error } = await supabase.from("profiles").update({ name }).eq("id", uid);
       if (error) throw error;
-      Alert.alert("تم", "الاسم اتغيّر.");
+      alertDialog("تم", "الاسم اتغيّر.");
     } catch {
       await outboxAdd(`name-${uid}-${Date.now()}`, "profile.name", { id: uid, name });
-      Alert.alert("اتحفظ على الجهاز", "النت مش متاح دلوقتي — الاسم هيتزامن أول ما يرجع.");
+      alertDialog("اتحفظ على الجهاز", "النت مش متاح دلوقتي — الاسم هيتزامن أول ما يرجع.");
       void flushOutbox();
     }
   };
@@ -107,33 +108,33 @@ export default function Settings({ onOpenLibrary, onSupport }: { onOpenLibrary?:
       onPickTheme={setTheme}
       onChangeLang={() => setLang((v) => (v === "عربي" ? "إنجليزي" : "عربي"))}
       onChangeReligion={() => setReligion((v) => (v === "مسلم" ? "مسيحي" : "مسلم"))}
-      onSaveLang={() => Alert.alert("مش متاح دلوقتي", "حفظ لغة الدراسة والديانة هيتفتح في التحديث الجاي.")}
+      onSaveLang={() => alertDialog("مش متاح دلوقتي", "حفظ لغة الدراسة والديانة هيتفتح في التحديث الجاي.")}
       onOpenLibrary={onOpenLibrary}
       onRename={rename}
-      onPickAvatar={() => Alert.alert("الصور الجاهزة", "هتتفعّل مع رفع الصور في التحديث الجاي.")}
-      onUploadPhoto={() => Alert.alert("رفع صورة", "محتاج صلاحية الصور والتخزين — هيتضاف بعدين.")}
+      onPickAvatar={() => alertDialog("الصور الجاهزة", "هتتفعّل مع رفع الصور في التحديث الجاي.")}
+      onUploadPhoto={() => alertDialog("رفع صورة", "محتاج صلاحية الصور والتخزين — هيتضاف بعدين.")}
       onSupport={onSupport}
       onWhatsApp={(p) => Linking.openURL(`https://wa.me/2${p.replace(/^0/, "")}`)}
       onInstall={() => Linking.openURL("https://www.mansitk.workers.dev/app/mansitk.apk")}
-      onStudyData={() => Alert.alert("بياناتي الدراسية", "هتيجي في التحديث الجاي.")}
-      onDhikr={() => Alert.alert("تذكير بالذكر", "هيتظبط مع الإشعارات.")}
+      onStudyData={() => alertDialog("بياناتي الدراسية", "هتيجي في التحديث الجاي.")}
+      onDhikr={() => alertDialog("تذكير بالذكر", "هيتظبط مع الإشعارات.")}
       onCheckUpdate={async () => {
         try {
           const r = await Updates.checkForUpdateAsync();
           if (r.isAvailable) {
             await Updates.fetchUpdateAsync();
-            Alert.alert("تحديث", "نزّلنا تحديث — هيفتح لما تقفل التطبيق وتفتحه تاني.");
-          } else Alert.alert("تحديث", "إنت على آخر نسخة.");
+            alertDialog("تحديث", "نزّلنا تحديث — هيفتح لما تقفل التطبيق وتفتحه تاني.");
+          } else alertDialog("تحديث", "إنت على آخر نسخة.");
         } catch {
-          Alert.alert("تحديث", "مش قادر أتحقق دلوقتي.");
+          alertDialog("تحديث", "مش قادر أتحقق دلوقتي.");
         }
       }}
       onEnableNotifications={async () => {
         const ok = await ensurePermission();
-        Alert.alert("الإشعارات", ok ? "الإشعارات اتفعّلت." : "لازم تسمح بالإشعارات من إعدادات الجهاز.");
+        alertDialog("الإشعارات", ok ? "الإشعارات اتفعّلت." : "لازم تسمح بالإشعارات من إعدادات الجهاز.");
       }}
       onLogout={() =>
-        Alert.alert("تسجيل الخروج", "هترجع لشاشة الدخول. الكتب المحمّلة هتفضل على الجهاز.", [
+        alertDialog("تسجيل الخروج", "هترجع لشاشة الدخول. الكتب المحمّلة هتفضل على الجهاز.", [
           { text: "إلغاء", style: "cancel" },
           { text: "اخرج", style: "destructive", onPress: () => void supabase.auth.signOut() },
         ])

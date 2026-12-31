@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { scheduleInSeconds } from "../lib/notify";
+import { alarmAvailable, scheduleAlarm } from "../lib/alarm";
 import { T, Title, Small, F, shadowCard } from "../parity";
 
 /** منبه المذاكرة — إشعار محلي على الجهاز، بيشتغل من غير نت. */
@@ -16,8 +17,16 @@ export default function AlarmScreen({ onClose }: { onClose: () => void }) {
     target.setHours(hour, minute, 0, 0);
     if (target.getTime() <= Date.now()) target.setDate(target.getDate() + 1);
     const seconds = Math.round((target.getTime() - Date.now()) / 1000);
-    const id = await scheduleInSeconds(seconds, "وقت المذاكرة ⏰", "يلا نبدأ جلسة تركيز — المنصة مستنياك.");
-    setNote(id ? `هيوصلك تنبيه الساعة ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}.` : "محتاج تسمح بالإشعارات من إعدادات الجهاز.");
+    const label = "منبه المسألة";
+    const armed = await scheduleAlarm(target, label);
+    const id = armed ? "alarm" : await scheduleInSeconds(seconds, "وقت المذاكرة ⏰", "يلا نبدأ جلسة تركيز — المنصة مستنياك.");
+    setNote(
+      armed
+        ? `المنبه اتظبط على ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} — هيصحّيك بشاشة مسائل.`
+        : id
+        ? `هيوصلك تنبيه عادي الساعة ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} (شاشة المنبه مش متاحة على الجهاز ده).`
+        : "محتاج تسمح بالإشعارات من إعدادات الجهاز.",
+    );
   };
 
   const pad = (n: number) => String(n).padStart(2, "0");

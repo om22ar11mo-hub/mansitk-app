@@ -7,6 +7,7 @@ import { addSession, lastSevenDays, loadStats, minutesToday, streak, Stats } fro
 import { cancel, scheduleInSeconds } from "../lib/notify";
 import { WALLPAPERS, savedWallpaper } from "../lib/wallpapers";
 import { T, F } from "../parity";
+import { setFullscreen } from "../ui/fullscreen";
 
 const SESSIONS = [
   { label: "بومودورو ٢٥", minutes: 25 },
@@ -26,7 +27,13 @@ function mmss(total: number) {
 }
 
 /** مؤقت التركيز — خلفية مختارة من «خلفيات»، وعدّاد كبير، والإشعار بيوصل حتى لو الشاشة قفلت. */
-export default function Timer({ onClose }: { onClose?: () => void }) {
+export default function Timer({
+ onClose }: { onClose?: () => void }) {
+  useEffect(() => {
+    setFullscreen(true);
+    return () => setFullscreen(false);
+  }, []);
+
   const [stats, setStats] = useState<Stats | null>(null);
   const [index, setIndex] = useState(1);
   const [remaining, setRemaining] = useState(SESSIONS[1].minutes * 60);
@@ -156,7 +163,7 @@ export default function Timer({ onClose }: { onClose?: () => void }) {
             />
           </Svg>
           <View style={{ position: "absolute", alignItems: "center" }}>
-            <Text style={{ fontFamily: F.xbold, fontSize: 44, color: onDark ? "#FFFFFF" : T.ink, fontVariant: ["tabular-nums"] }}>{mmss(remaining)}</Text>
+            <Text style={{ fontFamily: F.xbold, fontSize: 52, lineHeight: 64, color: onDark ? "#FFFFFF" : T.ink, fontVariant: ["tabular-nums"] }}>{mmss(remaining)}</Text>
             <Text style={{ fontFamily: F.body, fontSize: 12, color: onDark ? "rgba(255,255,255,0.8)" : T.inkSoft, marginTop: 4 }}>
               {running ? "مركّز…" : "جاهز لما تقول"}
             </Text>
@@ -165,17 +172,17 @@ export default function Timer({ onClose }: { onClose?: () => void }) {
 
         <View style={{ flexDirection: "row-reverse", gap: 10, paddingHorizontal: 24, marginTop: 26 }}>
           {running ? (
-            <Pressable onPress={pause} style={{ flex: 1, backgroundColor: T.card, borderRadius: 12, paddingVertical: 15, alignItems: "center" }}>
+            <Pressable onPress={pause} style={{ flex: 1, backgroundColor: T.card, borderRadius: 14, paddingVertical: 15, alignItems: "center" }}>
               <Text style={{ fontFamily: F.xbold, fontSize: 15, color: T.softInk }}>وقّف مؤقتًا</Text>
             </Pressable>
           ) : (
             <Halo style={{ flex: 1 }} radius={12}>
-            <Pressable onPress={start} disabled={remaining === 0} style={{ backgroundColor: T.brick, borderRadius: 12, paddingVertical: 15, alignItems: "center" }}>
+            <Pressable onPress={start} disabled={remaining === 0} style={{ backgroundColor: T.brick, borderRadius: 14, paddingVertical: 15, alignItems: "center" }}>
               <Text style={{ fontFamily: F.xbold, fontSize: 16, color: T.onBrick }}>{remaining === total ? "ابدأ" : "كمّل"}</Text>
             </Pressable>
             </Halo>
           )}
-          <Pressable onPress={() => reset()} style={{ flex: 1, backgroundColor: onDark ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.7)", borderRadius: 12, paddingVertical: 15, alignItems: "center" }}>
+          <Pressable onPress={() => reset()} style={{ flex: 1, backgroundColor: onDark ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.7)", borderRadius: 14, paddingVertical: 15, alignItems: "center" }}>
             <Text style={{ fontFamily: F.xbold, fontSize: 15, color: onDark ? "#FFFFFF" : T.ink }}>من الأول</Text>
           </Pressable>
         </View>

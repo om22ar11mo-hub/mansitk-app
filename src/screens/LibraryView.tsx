@@ -1,18 +1,12 @@
 import React from "react";
-import { FlatList, Pressable, ScrollView, Text, View } from "react-native";
+import { FlatList, Pressable, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
-import { Card, Chip, NoticeBanner, NoticeData, SearchBox, SelectBox, Small, T, Title, F, shadowCard } from "../parity";
+import { F, T, shadowCard } from "../parity";
+import { EmptyState } from "../ui/EmptyState";
 
-export type LibBook = {
-  id: string;
-  title: string;
-  meta: string;
-  badge?: string;
-  warn?: string;
-};
-
+export type LibBook = { id: string; title: string; meta: string; badge?: string; warn?: string };
 export type LibraryData = {
-  notice?: NoticeData | null;
+  notice?: any;
   total: string;
   subjects: string[];
   filters: string[];
@@ -21,177 +15,71 @@ export type LibraryData = {
 
 type Props = {
   data: LibraryData;
-  onSearch?: (q: string) => void;
   onRead?: (b: LibBook) => void;
   onDownload?: (b: LibBook) => void;
   onSave?: (b: LibBook) => void;
-  onOpenResearches?: () => void;
-  onOpenDownloads?: () => void;
-  onPickFilter?: (i: number) => void;
+  onOpenNotes?: () => void;
+  onOpenHadith?: () => void;
   error?: string | null;
   onRetry?: () => void;
   busy?: string | null;
   progress?: Record<string, number>;
+  onPickFilter?: (i: number) => void;
 };
 
 export default function LibraryView(props: Props) {
   const { data } = props;
-  const [q, setQ] = React.useState("");
-  const [subject, setSubject] = React.useState<string | null>(null);
-  const [noticeOff, setNoticeOff] = React.useState(false);
-
-  const books = data.books.filter((b) => (subject ? true : true)).filter((b) => (q.trim() ? b.title.includes(q.trim()) : true));
-
-  // قايمة افتراضية (FlatList): ٦٩٣ كارت في ScrollView كانت بتجمّد الأجهزة الضعيفة
-  // وتخلي أندرويد يقفل التطبيق.
-  const header = (
-    <>
-      {!noticeOff && !!data.notice && (
-        <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
-          <Card style={{ padding: 12 }}>
-            <NoticeBanner {...data.notice} onClose={() => setNoticeOff(true)} />
-          </Card>
-        </View>
-      )}
-
-      <View style={{ paddingHorizontal: 16, paddingTop: 24, paddingBottom: 8 }}>
-        <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 12 }}>
-          <View>
-            <Title size={24}>المكتبة</Title>
-            <Small>{data.total}</Small>
-          </View>
-          <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 8 }}>
-            <GhostSmall label="الأبحاث" onPress={props.onOpenResearches} />
-            <GhostSmall label="اللي حمّلته" onPress={props.onOpenDownloads} />
-          </View>
-        </View>
-
-        <View style={{ marginBottom: 12 }}>
-          <SearchBox value={q} onChange={setQ} placeholder="ابحث باسم الكتاب أو الملف..." />
-        </View>
-
-        <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 8, marginBottom: 12 }}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, flexDirection: "row" }} style={{ flex: 1, direction: "rtl" }}>
-            {data.subjects.map((s) => (
-              <Chip key={s} label={s} on={subject === s} onPress={() => setSubject(subject === s ? null : s)} />
-            ))}
-          </ScrollView>
-          <Chip label="الكل" on={subject === null} onPress={() => setSubject(null)} />
-          <Pressable
-            style={{ width: 34, height: 34, borderRadius: 999, borderWidth: 1, borderColor: T.brick, justifyContent: "center", alignItems: "center" }}
-          >
-            <Feather name="menu" size={16} color={T.brick} />
-          </Pressable>
-        </View>
-
-        <View style={[{ backgroundColor: T.card, borderRadius: 16, padding: 10, marginBottom: 16, flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 }, shadowCard]}>
-          {data.filters.map((f, i) => (
-            <View key={f} style={{ width: "48%", flexGrow: 1 }}>
-              <SelectBox value={f} onPress={() => props.onPickFilter?.(i)} />
-            </View>
-          ))}
-        </View>
-
-        {books.length === 0 && (
-          <View style={[{ backgroundColor: T.card, borderRadius: 16, padding: 20, alignItems: "center", gap: 10 }, shadowCard]}>
-            <Feather name="wifi-off" size={22} color={T.brick} />
-            <Text style={{ fontFamily: F.bold, fontSize: 13.5, color: T.ink, textAlign: "center" }}>
-              {props.error ?? "مفيش نتائج مطابقة"}
-            </Text>
-            {!!props.onRetry && (
-              <Pressable onPress={props.onRetry} style={{ backgroundColor: T.brick, borderRadius: 12, paddingHorizontal: 22, minHeight: 42, alignItems: "center", justifyContent: "center" }}>
-                <Text style={{ fontFamily: F.xbold, fontSize: 14, color: T.onBrick }}>جرّب تاني</Text>
-              </Pressable>
-            )}
-          </View>
-        )}
-
-      </View>
-    </>
-  );
 
   return (
     <FlatList
-      data={books}
-      keyExtractor={(b, i) => String(b.id ?? i)}
-      ListHeaderComponent={header}
-      contentContainerStyle={{ paddingBottom: 120 }}
-      initialNumToRender={8}
-      maxToRenderPerBatch={8}
-      windowSize={5}
-      removeClippedSubviews
-      renderItem={({ item: b }) => (
-        <View style={{ paddingHorizontal: 16, marginTop: 20 }}>
-          {(() => {
-            return (
-            <View key={b.id} style={[{ backgroundColor: T.glass, borderRadius: 18, borderWidth: 1, borderColor: T.glassLine, padding: 16 }]}>
-              <View style={{ position: "absolute", top: -13, left: "50%", marginLeft: -40, width: 80, height: 14, borderTopLeftRadius: 7, borderTopRightRadius: 7, borderBottomLeftRadius: 2, borderBottomRightRadius: 2, backgroundColor: "#E8C98F" }} />
-              <View style={{ flexDirection: "row-reverse", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-                <Text style={{ fontFamily: F.xbold, fontSize: 15, lineHeight: 22, color: T.ink, textAlign: "right", flexShrink: 1 }}>{b.title}</Text>
-                {!!b.badge && (
-                  <View style={{ borderRadius: 999, backgroundColor: "rgba(166,61,34,0.15)", paddingHorizontal: 8, paddingVertical: 2 }}>
-                    <Text style={{ fontFamily: F.bold, fontSize: 11, color: T.brick }}>{b.badge}</Text>
-                  </View>
-                )}
-              </View>
-              {!!b.warn && (
-                <Text style={{ fontFamily: F.bold, fontSize: 11, lineHeight: 18, color: T.gold, textAlign: "right", marginTop: 4 }}>{b.warn}</Text>
-              )}
-              <Small style={{ marginTop: 4 }}>{b.meta}</Small>
+      data={data.books}
+      keyExtractor={(b) => b.id}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 170 }}
+      showsVerticalScrollIndicator={false}
+      ListHeaderComponent={
+        <View>
+          <Text style={{ fontFamily: F.xbold, fontSize: 24, lineHeight: 36, color: T.onBg, textAlign: "right", marginTop: 6 }}>المكتبة</Text>
+          <Text style={{ fontFamily: F.body, fontSize: 12, color: T.onBg, opacity: 0.7, textAlign: "right", marginTop: 2 }}>{data.total}</Text>
 
-              {props.busy === b.id && (
-                <View style={{ marginTop: 10, gap: 6 }}>
-                  <View style={{ height: 6, borderRadius: 999, backgroundColor: T.ghost, overflow: "hidden" }}>
-                    <View style={{ width: `${Math.round((props.progress?.[b.id] ?? 0) * 100)}%`, height: 6, backgroundColor: T.brick }} />
-                  </View>
-                  <Small>
-                    {(props.progress?.[b.id] ?? 0) > 0
-                      ? `بينزّل… ${Math.round((props.progress?.[b.id] ?? 0) * 100)}٪`
-                      : "بنجهّز الملف…"}
-                  </Small>
-                </View>
-              )}
+          <View style={{ gap: 9, marginTop: 14 }}>
+            <Row icon="edit-3" title="ملاحظاتي" sub="اللي كتبته" onPress={props.onOpenNotes} />
+            <Row icon="book-open" title="أحاديث وآيات" sub="لكل يوم" onPress={props.onOpenHadith} />
+          </View>
 
-              <View style={{ flexDirection: "row-reverse", gap: 8, marginTop: 12, opacity: props.busy === b.id ? 0.55 : 1 }}>
-                <Pressable
-                  disabled={props.busy === b.id}
-                  onPress={() => props.onRead?.(b)}
-                  style={[{ flex: 1, backgroundColor: T.brick, borderRadius: 12, minHeight: 44, alignItems: "center", justifyContent: "center" }, shadowCard]}
-                >
-                  <Text style={{ fontFamily: F.xbold, fontSize: 13, color: T.onBrick }}>قراءة</Text>
-                </Pressable>
-                <Pressable
-                  disabled={props.busy === b.id}
-                  onPress={() => props.onDownload?.(b)}
-                  style={{ flex: 1, backgroundColor: T.ghost, borderRadius: 12, minHeight: 44, alignItems: "center", justifyContent: "center" }}
-                >
-                  <Text style={{ fontFamily: F.xbold, fontSize: 13, color: T.softInk }}>تحميل</Text>
-                </Pressable>
-                <Pressable
-                  disabled={props.busy === b.id}
-                  onPress={() => props.onSave?.(b)}
-                  style={{ flex: 1, backgroundColor: T.ghost, borderRadius: 12, minHeight: 44, alignItems: "center", justifyContent: "center" }}
-                >
-                  <Text style={{ fontFamily: F.xbold, fontSize: 13, color: T.softInk }}>حفظ</Text>
-                </Pressable>
-              </View>
-            </View>
-          );
-          })()}
+          <Text style={{ fontFamily: F.xbold, fontSize: 15, color: T.onBg, textAlign: "right", marginTop: 22, marginBottom: 10 }}>الكتب والملفات</Text>
+          {!!props.error && <EmptyState icon="wifi-off" title="محتاج نت عشان تحمّل المكتبة" sub={props.error} action="جرّب تاني" onAction={props.onRetry} />}
         </View>
+      }
+      renderItem={({ item }) => (
+        <Pressable
+          onPress={() => props.onRead?.(item)}
+          style={[{ marginBottom: 9, borderRadius: 22, borderWidth: 1, borderColor: T.border, backgroundColor: T.card, padding: 12, flexDirection: "row-reverse", alignItems: "center", gap: 12 }, shadowCard]}
+        >
+          <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: T.surface2, alignItems: "center", justifyContent: "center" }}>
+            <Feather name={item.badge === "أبحاث" ? "file-text" : "book"} size={19} color={T.brick} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text numberOfLines={2} style={{ fontFamily: F.bold, fontSize: 14, lineHeight: 23, color: T.ink, textAlign: "right" }}>{item.title}</Text>
+            <Text numberOfLines={1} style={{ fontFamily: F.body, fontSize: 11, color: T.inkSoft, textAlign: "right", marginTop: 2 }}>{item.meta}</Text>
+          </View>
+          <Feather name="chevron-left" size={16} color={T.inkSoft} />
+        </Pressable>
       )}
     />
   );
 }
 
-function GhostSmall({ label, onPress }: { label: string; onPress?: () => void }) {
+function Row({ icon, title, sub, onPress }: { icon: any; title: string; sub?: string; onPress?: () => void }) {
   return (
-    <Pressable
-      onPress={onPress}
-      style={{ backgroundColor: T.ghost, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, minHeight: 34, justifyContent: "center", flexDirection: "row-reverse", alignItems: "center", gap: 6 }}
-    >
-      <Feather name={label === "الأبحاث" ? "file-text" : "folder"} size={13} color={T.softInk} />
-      <Text style={{ fontFamily: F.xbold, fontSize: 12, color: T.softInk }}>{label}</Text>
+    <Pressable onPress={onPress} style={[{ borderRadius: 22, borderWidth: 1, borderColor: T.border, backgroundColor: T.card, padding: 14, flexDirection: "row-reverse", alignItems: "center", gap: 12 }, shadowCard]}>
+      <View style={{ width: 46, height: 46, borderRadius: 15, backgroundColor: T.surface2, alignItems: "center", justifyContent: "center" }}>
+        <Feather name={icon} size={20} color={T.brick} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontFamily: F.xbold, fontSize: 14.5, color: T.ink, textAlign: "right" }}>{title}</Text>
+        {!!sub && <Text style={{ fontFamily: F.body, fontSize: 11.5, color: T.inkSoft, textAlign: "right" }}>{sub}</Text>}
+      </View>
+      <Feather name="chevron-left" size={16} color={T.inkSoft} />
     </Pressable>
   );
 }

@@ -7,6 +7,7 @@ import { cacheRead, cacheWrite } from "../lib/offline";
 import { fetchAnnouncements } from "../lib/announcements";
 import type { NoticeData } from "../parity";
 import LibraryView, { LibBook, LibraryData } from "./LibraryView";
+import { alertDialog } from "../ui/dialog";
 
 const GRADES = ["الصف الأول الثانوي", "الصف الثاني الثانوي", "الصف الثالث الثانوي"];
 const TRACKS = ["كل المسارات", "مسار الهندسة وعلوم الحاسب", "مسار العلوم الطبيعية", "مسار الأعمال"];
@@ -15,7 +16,7 @@ const TYPES = ["كل الملفات", "كتاب", "مراجعة", "ملخص", "�
 
 type Item = { book?: Book; paper?: ResearchPaper; slug: string; title: string };
 
-export default function Library({ onOpen }: { onOpen: (uri: string, title: string) => void }) {
+export default function Library({ onOpen, onOpenNotes, onOpenHadith }: { onOpen: (uri: string, title: string) => void; onOpenNotes?: () => void; onOpenHadith?: () => void }) {
   const [books, setBooks] = useState<Book[]>([]);
   const [papers, setPapers] = useState<ResearchPaper[]>([]);
   const [filters, setFilters] = useState<string[]>(["الصف الثاني الثانوي", "البكالوريا", "كل المسارات", "كل الترمات", "كل الملفات"]);
@@ -131,8 +132,8 @@ export default function Library({ onOpen }: { onOpen: (uri: string, title: strin
       );
       onOpen(entry.localUri, entry.title);
     } catch (e: any) {
-      if (e instanceof TicketEndpointMissing) Alert.alert("مش متاح", "المنصة مش بترجّع تذكرة تنزيل للملف ده دلوقتي.");
-      else Alert.alert("مش قادر أفتح الملف", e?.message ?? "حاول تاني.");
+      if (e instanceof TicketEndpointMissing) alertDialog("مش متاح", "المنصة مش بترجّع تذكرة تنزيل للملف ده دلوقتي.");
+      else alertDialog("مش قادر أفتح الملف", e?.message ?? "حاول تاني.");
     } finally {
       setBusy(null);
       setProgress((p) => {
@@ -155,10 +156,10 @@ export default function Library({ onOpen }: { onOpen: (uri: string, title: strin
         url,
         (r) => setProgress((p) => ({ ...p, [b.id]: r })),
       );
-      Alert.alert("اتحفظ", "الملف بقى على جهازك ويفتح من غير نت.");
+      alertDialog("اتحفظ", "الملف بقى على جهازك ويفتح من غير نت.");
     } catch (e: any) {
-      if (e instanceof TicketEndpointMissing) Alert.alert("مش متاح", "المنصة مش بترجّع تذكرة تنزيل للملف ده دلوقتي.");
-      else Alert.alert("التنزيل فشل", e?.message ?? "حاول تاني.");
+      if (e instanceof TicketEndpointMissing) alertDialog("مش متاح", "المنصة مش بترجّع تذكرة تنزيل للملف ده دلوقتي.");
+      else alertDialog("التنزيل فشل", e?.message ?? "حاول تاني.");
     } finally {
       setBusy(null);
       setProgress((p) => {
@@ -180,6 +181,8 @@ export default function Library({ onOpen }: { onOpen: (uri: string, title: strin
   return (
     <LibraryView
       data={data}
+      onOpenNotes={onOpenNotes}
+      onOpenHadith={onOpenHadith}
       onRead={open}
       onDownload={save}
       onSave={save}

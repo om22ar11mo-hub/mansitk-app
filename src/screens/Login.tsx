@@ -13,7 +13,7 @@ const TRACKS = [
   "مسار الرياضة",
 ];
 
-type Mode = "login" | "signup" | "reset";
+type Mode = "login" | "signup" | "reset" | "code";
 
 /** الدخول — نفس شكل صفحة الدخول في المنصة: الشعار، التابات، والكارت. */
 export default function Login() {
@@ -27,6 +27,10 @@ export default function Login() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [showPass, setShowPass] = useState(false);
+  const [code, setCode] = useState("");
+  const [newPass, setNewPass] = useState("");
+  const [newPass2, setNewPass2] = useState("");
+  const [masked, setMasked] = useState<string | null>(null);
 
   const switchMode = (m: Mode) => {
     setMode(m);
@@ -93,141 +97,159 @@ export default function Login() {
     }
   };
 
-  /** استعادة كلمة السر — السيرفر بيرد بثلاث حالات. */
-  const resetPassword = async () => {
-    const digits = normalizePhone(digitsOf());
-    if (digits.length !== 11 || !digits.startsWith("01")) return setError("الرقم لازم ١١ رقم ويبدأ بـ01");
+  /** استعادة كلمة السر — خطوة ١: نطلب كود على الإيميل المتحقق. */
+  const requestCode = async () => {
+    const id = phone.trim();
+    if (!id) return setError("اكتب رقمك أو إيميلك");
     setBusy(true);
     setError(null);
     setNotice(null);
     try {
-      const res = await fetch(`${API_BASE}/api/app/password-reset`, {
+      const res = await fetch(`${API_BASE}/api/app/password-reset/start`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone: digits }),
+        body: JSON.stringify({ identifier: id }),
       });
-      if (res.status === 404) {
-        setError("الرقم ده مش مسجل عندنا. اعمل حساب جديد.");
-      } else if (!res.ok) {
-        setError(`تعذّر إرسال الطلب (${res.status})`);
-      } else {
-        const body = await res.json().catch(() => ({}));
-        setNotice(
-          body?.mode === "admin_request"
-            ? "طلبك وصل للإدارة وهيتواصلوا معاك."
-            : `بعتنالك لينك استعادة على ${body?.email ?? "بريدك"} — افتحه وغيّر كلمة السر.`,
-        );
+      const body = await res.json().catch(() => ({}));
+      if (res.status === 404) setError("الرقم/الإيميل ده مش مسجل عندنا.");
+      else if (res.status === 409 || body?.error === "no_verified_email")
+        setError("مفيش إيميل متحقق على الحساب ده. افتح «حسابي» على المنصة وأضف إيميلك وأكّده، وبعدها جرّب تاني.");
+      else if (!res.ok) setError(body?.error === "rate_limited" ? "طلبت كود كتير — استنى دقيقة وجرّب." : "مش قادر أبعت الكود دلوقتي.");
+      else {
+        setMasked(body?.email ?? null);
+        setMode("code");
+        setNotice(body?.email ? `بعتنالك كود على ${body.email}` : "بعتنالك كود على إيميلك المتحقق.");
       }
-    } catch (e: any) {
-      setError(e?.message ?? "مفيش نت؟ جرّب تاني.");
+    } catch {
+      setError("مفيش نت؟ جرّب تاني.");
     } finally {
       setBusy(false);
     }
   };
 
-  const submit = () => (mode === "login" ? signIn() : mode === "signup" ? signUp() : resetPassword());
+  /** خطوة ٢: الكود + كلمة السر الجديدة، في نفس الصفحة. */
+  const confirmCode = async () => {
+    if (code.trim().length < 4) return setError("اكتب الكود اللي وصلك");
+    if (newPass.length < 6) return setError("كلمة السر ٦ حروف على الأقل");
+    if (newPass !== newPass2) return setError("كلمتين السر مش زي بعض");
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch(`${API_BASE}/api/app/password-reset/confirm`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier: phone.trim(), code: code.trim(), password: newPass }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (res.status === 410 || body?.error === "expired_code") setError("الكود انتهت صلاحيته — اطلب كود جديد.");
+      else if (res.status === 400 || body?.error === "bad_code") setError("الكود غلط. راجع الرسالة وجرّب تاني.");
+      else if (res.status === 422 || body?.error === "weak_password") setError("كلمة السر ضعيفة — خليها ٦ حروف أو أكتر.");
+      else if (!res.ok) setError("مش قادر أغيّر كلمة السر دلوقتي.");
+      else {
+        setMode("login");
+        setPassword(newPass);
+        setCode("");
+        setNewPass("");
+        setNewPass2("");
+        setNotice("اتغيرت كلمة السر — ادخل بيها.");
+      }
+    } catch {
+      setError("مفيش نت؟ جرّب تاني.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submit = () => (mode === "login" ? signIn() : mode === "signup" ? signUp() : mode === "reset" ? requestCode() : confirmCode());
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: "transparent" }}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 40, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
-        <View style={{ alignItems: "center", gap: 12 }}>
-          <Text style={{ fontFamily: F.display, fontSize: 34, color: T.teal }}>منصتك</Text>
-          <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 6, borderWidth: 1, borderColor: T.brick, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 }}>
-            <Feather name="download" size={14} color={T.brick} />
-            <Text style={{ fontFamily: F.xbold, fontSize: 12.5, color: T.brick }}>ثبت التطبيق</Text>
+    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: T.cream }}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 16, paddingTop: 40, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
+        <View style={{ flex: 1, justifyContent: "center" }}>
+          <View style={{ alignItems: "flex-end" }}>
+            <Text style={{ fontFamily: F.display, fontSize: 40, lineHeight: 52, color: T.creamText }}>منصتك</Text>
+            <Text style={{ fontFamily: F.body, fontSize: 13, color: T.creamText, opacity: 0.7 }}>ادخل وكمّل من مكانك</Text>
           </View>
-        </View>
 
-        <View style={{ flexDirection: "row-reverse", backgroundColor: T.surface, borderRadius: 999, padding: 4, marginTop: 22, borderWidth: 1, borderColor: T.border }}>
-          {([["login", "تسجيل الدخول"], ["signup", "إنشاء حساب"]] as [Mode, string][]).map(([m, label]) => {
-            const on = mode === m;
-            return (
-              <Pressable key={m} onPress={() => switchMode(m)} style={{ flex: 1, borderRadius: 999, paddingVertical: 10, alignItems: "center", backgroundColor: on ? T.card : "transparent" }}>
-                <Text style={{ fontFamily: on ? F.xbold : F.bold, fontSize: 13.5, color: on ? T.ink : T.inkSoft }}>{label}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
+          <View style={[{ marginTop: 22, borderRadius: 20, borderWidth: 1, borderColor: T.border, backgroundColor: T.card, padding: 16 }, shadowCard]}>
+            <TextInput
+              value={phone}
+              onChangeText={setPhone}
+              placeholder="رقم الموبايل أو الإيميل"
+              placeholderTextColor={T.placeholder}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              style={{ height: 48, borderRadius: 14, borderWidth: 1, borderColor: T.border, backgroundColor: T.surface, paddingHorizontal: 14, fontFamily: F.body, fontSize: 14, color: T.ink, textAlign: "right" }}
+            />
 
-        <View style={[{ backgroundColor: T.card, borderRadius: 20, padding: 18, marginTop: 14, gap: 12 }, shadowCard]}>
-          <Text style={{ fontFamily: F.xbold, fontSize: 16, color: T.ink, textAlign: "right" }}>
-            {mode === "login" ? "دخول" : mode === "signup" ? "حساب جديد" : "استعادة كلمة السر"}
-          </Text>
+            {mode === "code" && (
+              <>
+                <TextInput
+                  value={code}
+                  onChangeText={setCode}
+                  placeholder="الكود اللي وصلك"
+                  placeholderTextColor={T.placeholder}
+                  keyboardType="number-pad"
+                  style={{ marginTop: 10, height: 48, borderRadius: 14, borderWidth: 1, borderColor: T.border, backgroundColor: T.surface, paddingHorizontal: 14, fontFamily: F.body, fontSize: 14, color: T.ink, textAlign: "right" }}
+                />
+                <TextInput
+                  value={newPass}
+                  onChangeText={setNewPass}
+                  placeholder="كلمة السر الجديدة"
+                  placeholderTextColor={T.placeholder}
+                  secureTextEntry
+                  style={{ marginTop: 10, height: 48, borderRadius: 14, borderWidth: 1, borderColor: T.border, backgroundColor: T.surface, paddingHorizontal: 14, fontFamily: F.body, fontSize: 14, color: T.ink, textAlign: "right" }}
+                />
+                <TextInput
+                  value={newPass2}
+                  onChangeText={setNewPass2}
+                  placeholder="تأكيد كلمة السر"
+                  placeholderTextColor={T.placeholder}
+                  secureTextEntry
+                  style={{ marginTop: 10, height: 48, borderRadius: 14, borderWidth: 1, borderColor: T.border, backgroundColor: T.surface, paddingHorizontal: 14, fontFamily: F.body, fontSize: 14, color: T.ink, textAlign: "right" }}
+                />
+              </>
+            )}
 
-          {mode === "signup" && (
-            <Field value={name} onChange={setName} placeholder="اسمك" />
-          )}
-
-          <Field value={phone} onChange={setPhone} placeholder="رقم التليفون" keyboard="phone-pad" />
-
-          {mode !== "reset" && (
-            <View style={{ height: 48, borderRadius: 12, borderWidth: 1, borderColor: T.inputBorder, flexDirection: "row-reverse", alignItems: "center", paddingHorizontal: 12 }}>
+            {mode === "login" && (
               <TextInput
                 value={password}
                 onChangeText={setPassword}
-                placeholder="كلمة المرور"
+                placeholder="كلمة السر"
                 placeholderTextColor={T.placeholder}
                 secureTextEntry={!showPass}
-                style={{ flex: 1, fontFamily: F.semi, fontSize: 14, color: T.ink, textAlign: "right", paddingVertical: 0 }}
+                style={{ marginTop: 10, height: 48, borderRadius: 14, borderWidth: 1, borderColor: T.border, backgroundColor: T.surface, paddingHorizontal: 14, fontFamily: F.body, fontSize: 14, color: T.ink, textAlign: "right" }}
               />
-              <Pressable onPress={() => setShowPass((v) => !v)} hitSlop={8}>
-                <Feather name={showPass ? "eye-off" : "eye"} size={17} color={T.inkSoft} />
-              </Pressable>
-            </View>
-          )}
-
-          {mode === "signup" && (
-            <>
-              <Picker label="الصف" value={grade} onPress={() => setGrade(GRADES[(GRADES.indexOf(grade) + 1) % GRADES.length])} />
-              <Picker label="المسار" value={track} onPress={() => setTrack(TRACKS[(TRACKS.indexOf(track) + 1) % TRACKS.length])} />
-            </>
-          )}
-
-          {!!error && <Text style={{ fontFamily: F.bold, fontSize: 12, color: T.brick, textAlign: "right" }}>{error}</Text>}
-          {!!notice && <Text style={{ fontFamily: F.bold, fontSize: 12, color: T.teal, textAlign: "right" }}>{notice}</Text>}
-
-          <Pressable onPress={submit} disabled={busy} style={[{ backgroundColor: T.brick, borderRadius: 12, minHeight: 48, alignItems: "center", justifyContent: "center", opacity: busy ? 0.7 : 1 }, shadowCard]}>
-            {busy ? <ActivityIndicator color={T.onBrick} /> : (
-              <Text style={{ fontFamily: F.xbold, fontSize: 15, color: T.onBrick }}>
-                {mode === "login" ? "دخول" : mode === "signup" ? "إنشاء الحساب" : "ابعت الطلب"}
-              </Text>
             )}
-          </Pressable>
 
-          {mode === "login" && (
-            <Pressable onPress={() => switchMode("reset")} style={{ alignItems: "center" }}>
-              <Text style={{ fontFamily: F.bold, fontSize: 12.5, color: T.brick }}>نسيت كلمة السر؟</Text>
+            {!!error && <Text style={{ marginTop: 10, fontFamily: F.bold, fontSize: 12, color: T.red, textAlign: "right" }}>{error}</Text>}
+            {!!notice && <Text style={{ marginTop: 10, fontFamily: F.bold, fontSize: 12, color: T.brick, textAlign: "right" }}>{notice}</Text>}
+
+            <Pressable
+              onPress={mode === "login" ? submit : submit}
+              disabled={busy}
+              style={{ marginTop: 14, height: 50, borderRadius: 14, backgroundColor: T.brick, alignItems: "center", justifyContent: "center" }}
+            >
+              {busy ? <ActivityIndicator color={T.onBrick} /> : (
+                <Text style={{ fontFamily: F.xbold, fontSize: 16, color: T.onBrick }}>
+                  {mode === "login" ? "دخول" : mode === "reset" ? "ابعت الكود" : "احفظ كلمة السر"}
+                </Text>
+              )}
             </Pressable>
-          )}
-          {mode !== "login" && (
-            <Pressable onPress={() => switchMode("login")} style={{ alignItems: "center" }}>
-              <Text style={{ fontFamily: F.bold, fontSize: 12.5, color: T.teal }}>رجوع لتسجيل الدخول</Text>
+
+            <Pressable onPress={() => { setMode(mode === "login" ? "reset" : "login"); setError(null); setNotice(null); setCode(""); setNewPass(""); setNewPass2(""); }} style={{ marginTop: 14, alignItems: "center" }}>
+              <Text style={{ fontFamily: F.xbold, fontSize: 13.5, color: T.brick }}>
+                {mode === "login" ? "نسيت كلمة السر؟" : "رجوع للدخول"}
+              </Text>
             </Pressable>
-          )}
+          </View>
+
+          <Pressable onPress={() => { setMode("signup"); setError(null); }} style={{ marginTop: 18, alignItems: "center" }}>
+            <Text style={{ fontFamily: F.body, fontSize: 12.5, color: T.creamText, opacity: 0.75 }}>معندكش حساب؟ اعمل حساب جديد</Text>
+          </Pressable>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
-  );
-}
-
-function Field({ value, onChange, placeholder, keyboard }: { value: string; onChange: (v: string) => void; placeholder: string; keyboard?: any }) {
-  return (
-    <TextInput
-      value={value}
-      onChangeText={onChange}
-      placeholder={placeholder}
-      placeholderTextColor={T.placeholder}
-      keyboardType={keyboard}
-      style={{ height: 48, borderRadius: 12, borderWidth: 1, borderColor: T.inputBorder, paddingHorizontal: 12, fontFamily: F.semi, fontSize: 14, color: T.ink, textAlign: "right" }}
-    />
-  );
-}
-
-function Picker({ label, value, onPress }: { label: string; value: string; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} style={{ height: 44, borderRadius: 12, borderWidth: 1, borderColor: T.inputBorder, paddingHorizontal: 12, flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" }}>
-      <Text style={{ fontFamily: F.semi, fontSize: 13, color: T.ink }}>{value}</Text>
-      <Text style={{ fontFamily: F.body, fontSize: 11, color: T.inkSoft }}>{label}</Text>
-    </Pressable>
   );
 }

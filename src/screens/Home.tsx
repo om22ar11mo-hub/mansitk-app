@@ -8,6 +8,7 @@ import { formatTime, nextPrayer, readCache as readPrayerCache } from "../lib/pra
 import { loadStats, minutesToday, streak } from "../lib/stats";
 import { cacheRead, cacheReadAge, cacheWrite } from "../lib/offline";
 import HomeView, { HomeData } from "./HomeView";
+import { alertDialog } from "../ui/dialog";
 
 const PLANT = require("../../assets/site/plant.png");
 
@@ -30,6 +31,9 @@ type Props = {
   onOpenAssistant: () => void;
   onOpenSupport: () => void;
   onOpenAccount: () => void;
+  onOpenNotes?: () => void;
+  onOpenHadith?: () => void;
+  onOpenQuran?: () => void;
 };
 
 /** الرئيسية — نفس أقسام المنصة بالترتيب، وأوفلاين أول: الكاش بيظهر قبل الشبكة. */
@@ -139,10 +143,10 @@ export default function Home(props: Props) {
       onOpenAssistant={props.onOpenAssistant}
       onOpenTimer={props.onStartSession}
       onOpenTeachers={() => props.onOpenReviews()}
-      onOpenNotes={() => Alert.alert("ملاحظاتي", "هتيجي في التحديث الجاي.")}
-      onOpenHadith={() => Alert.alert("أحاديث", "هتيجي في التحديث الجاي.")}
-      onOpenQuran={() => Alert.alert("آيات", "هتيجي في التحديث الجاي.")}
-      onOpenSign={() => Alert.alert("لغة الإشارة", "هتيجي في التحديث الجاي.")}
+      onOpenNotes={props.onOpenNotes}
+      onOpenHadith={props.onOpenHadith}
+      onOpenQuran={props.onOpenQuran}
+      onOpenSign={() => alertDialog("لغة الإشارة", "هتيجي في التحديث الجاي.")}
       onOpenPeer={props.onOpenChat}
       onOpenSubject={() => props.onOpenLibrary()}
       onAddSubject={() => props.onOpenLibrary()}

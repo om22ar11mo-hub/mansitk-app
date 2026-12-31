@@ -1,3 +1,6 @@
+import { alertDialog } from "./src/ui/dialog";
+import { DialogHost } from "./src/ui/dialog";
+import { useFullscreen } from "./src/ui/fullscreen";
 import { GlowBackground } from "./src/components/Glow";
 import React, { useEffect, useMemo, useState } from "react";
 import { BackHandler, ActivityIndicator, Alert, Dimensions, I18nManager, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
@@ -21,13 +24,16 @@ import Library from "./src/screens/Library";
 import Reviews from "./src/screens/Reviews";
 import Timer from "./src/screens/Timer";
 import Chat from "./src/screens/Chat";
+import ChatList from "./src/screens/ChatList";
 import Assistant from "./src/screens/Assistant";
 import Support from "./src/screens/Support";
 import Settings from "./src/screens/Settings";
+import StudyScreen from "./src/screens/StudyScreen";
+import NotesScreen from "./src/screens/NotesScreen";
+import HadithScreen from "./src/screens/HadithScreen";
 import Reader from "./src/screens/Reader";
-import G4Header from "./src/components/G4Header";
 import G4Nav, { TabKey } from "./src/components/G4Nav";
-import { SideDrawer } from "./src/chrome";
+import { SideDrawer, AppHeader } from "./src/chrome";
 import ToolsScreen from "./src/screens/ToolsScreen";
 import PrayerScreen from "./src/screens/PrayerScreen";
 import StatsScreen from "./src/screens/StatsScreen";
@@ -100,10 +106,11 @@ export default function App() {
   );
 }
 
-type Overlay = "assistant" | "timer" | "support" | "announcements" | "tools" | "prayer" | "stats" | "adhkar" | "wallpapers" | "alarm" | null;
+type Overlay = "notes" | "hadith" | "students" | "account" | "assistant" | "timer" | "support" | "announcements" | "tools" | "prayer" | "stats" | "adhkar" | "wallpapers" | "alarm" | null;
 
 function Shell() {
   const { C, themeId, setTheme } = useTheme();
+  const fullScreen = useFullscreen();
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
   const [tab, setTab] = useState<TabKey>("home");
@@ -205,13 +212,7 @@ function Shell() {
         <Reader uri={reading.uri} title={reading.title} onClose={() => { setReading(null); setVisit((v) => v + 1); }} />
       ) : (
         <>
-          <G4Header
-            unread={unread}
-            onAvatar={() => setOverlay("assistant")}
-            onInstall={() => go("account")}
-            onBell={() => setOverlay("announcements")}
-            onInfo={() => setOverlay("support")}
-          />
+          {!fullScreen && <AppHeader unread={unread} onAccount={() => setOverlay("account")} />}
 
           <View style={{ flex: 1 }}>
             {overlay === "tools" ? (
@@ -224,7 +225,7 @@ function Shell() {
                   else if (k === "adhkar") setOverlay("adhkar");
                   else if (k === "wallpapers") setOverlay("wallpapers");
                   else if (k === "alarm") setOverlay("alarm");
-                  else Alert.alert("قريب", "الأداة دي هتتفتح في التحديث الجاي.");
+                  else alertDialog("قريب", "الأداة دي هتتفتح في التحديث الجاي.");
                 }}
               />
             ) : overlay === "prayer" ? (
@@ -245,6 +246,12 @@ function Shell() {
               <Support onClose={() => setOverlay(null)} />
             ) : overlay === "announcements" ? (
               <Announcements />
+            ) : overlay === "students" ? (
+              <Chat />
+            ) : overlay === "notes" ? (
+              <NotesScreen />
+            ) : overlay === "hadith" ? (
+              <HadithScreen />
             ) : tab === "home" ? (
               <Home
                 key={`home-${visit}`}
@@ -256,13 +263,30 @@ function Shell() {
                 onOpenAssistant={() => setOverlay("assistant")}
                 onOpenSupport={() => setOverlay("support")}
                 onOpenAccount={() => go("account")}
+                onOpenNotes={() => setOverlay("notes")}
+                onOpenHadith={() => setOverlay("hadith")}
+                onOpenQuran={() => setOverlay("hadith")}
               />
             ) : tab === "library" ? (
-              <Library onOpen={openBook} />
+              <Library onOpen={openBook} onOpenNotes={() => setOverlay("notes")} onOpenHadith={() => setOverlay("hadith")} />
             ) : tab === "reviews" ? (
               <Reviews />
+            ) : overlay === "account" ? (
+              <Settings
+                onOpenLibrary={() => { setOverlay(null); go("library"); }}
+                onSupport={() => setOverlay("support")}
+              />
+            ) : tab === "study" ? (
+              <StudyScreen
+                onTimer={() => setOverlay("timer")}
+                onQuiz={() => setOverlay("assistant")}
+                onExam={() => setOverlay("assistant")}
+                onCorrect={() => setOverlay("assistant")}
+                onAlarm={() => setOverlay("alarm")}
+                onSign={() => setOverlay("assistant")}
+              />
             ) : tab === "chat" ? (
-              <Chat />
+              <ChatList onOpenAssistant={() => setOverlay("assistant")} onOpenStudents={() => setOverlay("students")} />
             ) : (
               <Settings key={`settings-${visit}`} onOpenLibrary={() => go("library")} onSupport={() => setOverlay("support")} />
             )}
@@ -284,7 +308,8 @@ function Shell() {
             ]}
           />
 
-          <G4Nav active={tab} onChange={go} onLongPressHome={() => setDrawerArmed(true)} />
+          {!fullScreen && <G4Nav active={tab} onChange={go} onLongPressHome={() => setDrawerArmed(true)} />}
+          <DialogHost />
         </>
       )}
     </View>

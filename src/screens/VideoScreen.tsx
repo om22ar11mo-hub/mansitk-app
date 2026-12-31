@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { WebView } from "react-native-webview";
 import { Feather } from "@expo/vector-icons";
 import { T, F } from "../parity";
+import { setFullscreen } from "../ui/fullscreen";
 
 /**
  * مشغّل الفيديو جوه التطبيق.
@@ -32,6 +33,7 @@ function htmlFor(src: string, poster?: string | null): string {
 }
 
 export default function VideoScreen({
+
   url,
   title,
   poster,
@@ -42,6 +44,11 @@ export default function VideoScreen({
   poster?: string | null;
   onClose: () => void;
 }) {
+  useEffect(() => {
+    setFullscreen(true);
+    return () => setFullscreen(false);
+  }, []);
+
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const yt = useMemo(() => youtubeId(url), [url]);

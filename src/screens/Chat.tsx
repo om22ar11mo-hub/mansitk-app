@@ -7,6 +7,7 @@ import {
 import { supabase } from "../lib/supabase";
 import { PaletteAlias, radius, useTheme } from "../theme";
 import { FONT } from "../ui";
+import { EmptyState } from "../ui/EmptyState";
 
 type Msg = { id: string; user_id: string; name: string; text: string; created_at: string };
 
@@ -103,7 +104,11 @@ export default function Chat() {
             </View>
           );
         }}
-        ListEmptyComponent={<Text style={s.empty}>لسه مفيش رسايل. ابدأ الكلام.</Text>}
+        ListEmptyComponent={
+          <View style={{ paddingHorizontal: 16, paddingTop: 24 }}>
+            <EmptyState icon="message-circle" title="مفيش رسائل لسه" sub="ابدأ الكلام — رسايلك بتوصل لباقي الطلبة على المنصة." />
+          </View>
+        }
       />
 
       <View style={s.composer}>
@@ -133,26 +138,26 @@ const makeStyles = (C: PaletteAlias) => StyleSheet.create({
   row: { flexDirection: "row-reverse" },
   rowMine: { flexDirection: "row" },
   bubble: { maxWidth: "80%", borderRadius: 16, paddingHorizontal: 12, paddingVertical: 9 },
-  bubbleOther: { backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassLine },
-  bubbleMine: { backgroundColor: C.accent, borderWidth: 1, borderColor: "rgba(255,255,255,0.22)" },
+  bubbleOther: { backgroundColor: T.card, borderWidth: 1, borderColor: T.border },
+  bubbleMine: { backgroundColor: T.brick, borderWidth: 1, borderColor: T.brick },
   name: { color: C.brick, fontSize: 11, fontFamily: FONT.xbold, marginBottom: 3, writingDirection: "rtl" },
   text: { color: C.ink, fontSize: 14, fontFamily: FONT.body, textAlign: "right", writingDirection: "rtl", lineHeight: 22 },
-  textMine: { color: C.onAccent },
+  textMine: { color: T.onBrick },
   time: { color: C.muted, fontSize: 10, fontFamily: FONT.body, marginTop: 4, textAlign: "left" },
-  timeMine: { color: C.creamText, opacity: 0.75 },
+  timeMine: { color: T.onBrick, opacity: 0.75 },
   empty: { color: C.muted, textAlign: "center", marginTop: 40, fontFamily: FONT.body, writingDirection: "rtl" },
   composer: {
     flexDirection: "row-reverse", alignItems: "flex-end", gap: 8, padding: 10, marginBottom: 78,
-    backgroundColor: T.glass,
+    backgroundColor: T.cream,
     borderTopWidth: 1,
-    borderTopColor: T.glassLine,
+    borderTopColor: T.border,
   },
   input: {
-    flex: 1, backgroundColor: T.glass, borderRadius: 999, borderWidth: 1, borderColor: T.glassLine,
+    flex: 1, backgroundColor: T.card, borderRadius: 999, borderWidth: 1, borderColor: T.border,
     paddingHorizontal: 16, paddingVertical: 11, color: C.ink, maxHeight: 110, writingDirection: "rtl",
     fontFamily: FONT.body, fontSize: 14,
   },
-  send: { backgroundColor: C.brick, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 12 },
-  sendOff: { opacity: 0.4 },
-  sendText: { color: C.onAccent, fontFamily: FONT.xbold, fontSize: 14 },
+  send: { backgroundColor: T.brick, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 12 },
+  sendOff: { opacity: 0.45, borderWidth: 1, borderColor: T.brick, backgroundColor: "transparent" },
+  sendText: { color: T.onBrick, fontFamily: FONT.xbold, fontSize: 14 },
 });
