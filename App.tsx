@@ -33,7 +33,7 @@ import NotesScreen from "./src/screens/NotesScreen";
 import HadithScreen from "./src/screens/HadithScreen";
 import Reader from "./src/screens/Reader";
 import { ScreenBar, TabKey } from "./src/chrome";
-import { SideDrawer, AppHeader } from "./src/chrome";
+import { AppHeader, BottomNav, NAV_SPACE } from "./src/chrome";
 import ToolsScreen from "./src/screens/ToolsScreen";
 import PrayerScreen from "./src/screens/PrayerScreen";
 import StatsScreen from "./src/screens/StatsScreen";
@@ -255,14 +255,14 @@ function Shell() {
       ) : (
         <>
           {/* الهيدر والستارة طبقة فوق المحتوى: الكروت بتعدي وراها وهي بتتحرك */}
-          {!fullScreen && (isHome || overlay === "account") && (
+          {!fullScreen && (!overlay || overlay === "account") && (
             <View style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 30, elevation: 30 }} pointerEvents="box-none">
               <AppHeader unread={unread} onAccount={() => setOverlay("account")} />
             </View>
           )}
-      {!fullScreen && !isHome && <ScreenBar title={barTitle} onBack={barBack} />}
+      {!fullScreen && !!overlay && overlay !== "account" && <ScreenBar title={barTitle} onBack={barBack} />}
 
-          <View style={{ flex: 1, paddingBottom: insets.bottom }}>
+          <View style={{ flex: 1, paddingTop: !overlay && !isHome ? insets.top + 64 : 0, paddingBottom: !overlay && !fullScreen ? NAV_SPACE : insets.bottom }}>
             {overlay === "tools" ? (
               <ToolsScreen
                 onClose={() => setOverlay(null)}
@@ -347,6 +347,9 @@ function Shell() {
           </View>
 
 
+          {!overlay && !fullScreen && !reading && (
+            <BottomNav active={tab} onChange={(k) => go(k)} bottomInset={insets.bottom} />
+          )}
           <DialogHost />
         </>
       )}
