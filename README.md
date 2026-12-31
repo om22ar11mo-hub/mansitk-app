@@ -33,5 +33,3 @@ bash build-apk.sh                 # الناتج: android/app/build/outputs/apk/
 
 `bump-version.sh` بيزوّد `version` و`versionCode` في `app.json`، والبناء بيتبعت
 لـ`https://www.mansitk.workers.dev/app/mansitk.apk`.
-# token rotated 2026-12-31T08:49:20Z
-

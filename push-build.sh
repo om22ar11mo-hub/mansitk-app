@@ -20,4 +20,7 @@ git add -A
 git diff --cached --quiet || git commit -q -m "v$VERSION (versionCode $CODE)"
 [ -f "$TOKEN_FILE" ] || { echo "no token file — skipped push"; exit 0; }
 T=$(cat "$TOKEN_FILE")
-GIT_TERMINAL_PROMPT=0 git push "https://x-access-token:$T@$REPO" HEAD:main
+URL="https://x-access-token:$T@$REPO"
+# نسحب أي كوميتات موجودة على الريموت الأول، وإلا الدفعة بترفض
+GIT_TERMINAL_PROMPT=0 git fetch "$URL" main >/dev/null 2>&1 && git rebase FETCH_HEAD >/dev/null 2>&1 || true
+GIT_TERMINAL_PROMPT=0 git push "$URL" HEAD:main
