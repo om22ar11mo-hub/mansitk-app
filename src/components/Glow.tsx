@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from "react-native";
 import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
 import { T } from "../parity";
+import { useTheme } from "../theme";
 
 /** نبضة بطيئة رايحة جاية. بتقف لو الطالب مقلل الحركة من إعدادات الموبايل. */
 function useBreath(ms: number) {
@@ -36,16 +37,17 @@ function Light({ id, color, cx, cy, r, opacity }: { id: string; color: string; c
   );
 }
 
-/** النور اللي طالع من تحت ومن الجنب ورا الزجاج. من غير blur، فخفيف على الموبايل. */
+/** خلفية الشاشة: تيل غامق من فوق وتوهج أزرق/تيل طالع من تحت — بتتبدّل مع الثيم. */
 export function GlowBackground() {
-  const v = useBreath(14000);
-  const scale = v.interpolate({ inputRange: [0, 1], outputRange: [1, 1.06] });
+  const { C } = useTheme();
+  const dark = C.dark;
+  const base = dark ? "#0E312D" : "#F6ECDC";
+  const blue = dark ? "#2E6FCC" : "#A9C9EE";
+  const teal = dark ? "#2C7A6E" : "#C3DCD3";
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ scale }] }]}>
-        <Light id="low" color={T.glowA} cx="8%" cy="96%" r="85%" opacity={0.55} />
-        <Light id="side" color={T.glowB} cx="102%" cy="68%" r="65%" opacity={0.38} />
-      </Animated.View>
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: base }]} pointerEvents="none">
+      <Light id="low" color={blue} cx="2%" cy="104%" r="95%" opacity={dark ? 0.9 : 0.75} />
+      <Light id="side" color={teal} cx="62%" cy="120%" r="72%" opacity={dark ? 0.55 : 0.6} />
     </View>
   );
 }

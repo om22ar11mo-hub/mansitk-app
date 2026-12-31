@@ -123,10 +123,9 @@ export function BottomNav({ active, onChange, bottomInset = 0, onLongPressHome }
               delayLongPress={280}
               style={{ flex: 1, minHeight: 56, alignItems: "center", justifyContent: "center", gap: 3 }}
             >
-              {on && <View style={{ position: "absolute", top: 6, width: 46, height: 30, borderRadius: 15, backgroundColor: T.brick, opacity: 0.16 }} />}
-              <Ionicons name={t.icon} size={24} color={on ? T.brick : T.inkSoft} />
-              <Text style={{ fontFamily: on ? F.xbold : F.semi, fontSize: 11, lineHeight: 14, color: on ? T.brick : T.inkSoft }}>{t.label}</Text>
-              {on && <View style={{ position: "absolute", bottom: 2, width: "60%", height: 3, borderRadius: 3, backgroundColor: T.brick }} />}
+              {on && <View style={{ position: "absolute", top: 4, bottom: 4, left: 2, right: 2, borderRadius: 999, backgroundColor: T.brick }} />}
+              <Ionicons name={t.icon} size={22} color={on ? "#F5ECDB" : T.inkSoft} />
+              <Text style={{ fontFamily: on ? F.xbold : F.semi, fontSize: 10.5, lineHeight: 13, color: on ? "#F5ECDB" : T.inkSoft }}>{t.label}</Text>
             </Pressable>
           );
         })}
@@ -298,38 +297,66 @@ export function ThemeSwitch() {
 
 export function AppHeader({ onAccount, unread = 0 }: { onAccount: () => void; unread?: number }) {
   const insets = useSafeAreaInsets();
-  const circle = { width: 46, height: 46, borderRadius: 23, backgroundColor: T.headerBtn, alignItems: "center", justifyContent: "center" } as const;
   return (
-    <View style={{ backgroundColor: T.tealDeep }}>
-      <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14, paddingTop: insets.top + 10, paddingBottom: 10 }}>
-        {/* اللوجو يمين زي المرجع */}
-        <Image source={logo} style={{ width: 108, height: 40, resizeMode: "contain" }} />
-        {/* الأزرار الدايرية شمال: P + الجرس + مفتاح الثيم */}
-        <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 8 }}>
-          <Pressable onPress={onAccount} accessibilityLabel="ملفي" style={circle}>
-            <Text style={{ fontFamily: F.xbold, fontSize: 19, color: T.tealDeep }}>P</Text>
-          </Pressable>
-          <Pressable onPress={onAccount} accessibilityLabel="الإشعارات" style={circle}>
-            <Feather name="bell" size={21} color={T.tealDeep} />
-            {unread > 0 && (
-              <View style={{ position: "absolute", top: -2, left: -2, minWidth: 19, height: 19, borderRadius: 10, backgroundColor: T.red, alignItems: "center", justifyContent: "center", paddingHorizontal: 3 }}>
-                <Text style={{ fontFamily: F.bold, fontSize: 10, color: "#fff" }}>{unread > 9 ? "9+" : unread}</Text>
-              </View>
-            )}
-          </Pressable>
-          <ThemeSwitch />
-        </View>
-      </View>
-      {/* الستارة: الحافة المموجة جزء من الهيدر */}
-      <View style={{ height: 10, overflow: "hidden", flexDirection: "row-reverse", backgroundColor: T.tealDeep }}>
-        {Array.from({ length: 20 }).map((_, i) => (
-          <View key={i} style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: T.brick, marginTop: -13, marginHorizontal: -2 }} />
-        ))}
+    <View style={{ backgroundColor: "#0E312D", paddingTop: insets.top + 8, paddingBottom: 10, paddingHorizontal: 16 }}>
+      <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" }}>
+        {/* الأفاتار: مربع كريمي مدوّر شمال + شارة صغيرة */}
+        <Pressable onPress={onAccount} accessibilityLabel="حسابي" style={{ width: 46, height: 46, borderRadius: 15, backgroundColor: "#F5ECDB", alignItems: "center", justifyContent: "center" }}>
+          <Feather name="user" size={22} color={T.brick} />
+          {unread > 0 && (
+            <View style={{ position: "absolute", top: -5, left: -5, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: T.brick, alignItems: "center", justifyContent: "center", paddingHorizontal: 3 }}>
+              <Text style={{ fontFamily: F.bold, fontSize: 10, color: "#F5ECDB" }}>{unread > 9 ? "9+" : unread}</Text>
+            </View>
+          )}
+        </Pressable>
+        {/* مفتاح الليل/النهار: كبسولة كريمية وقرص كبير بيطلع برّاها */}
+        <ThemeSwitchBig />
       </View>
     </View>
   );
 }
 
+/** مفتاح الثيم زي الصورة: كبسولة كريمية وقرص أكبر منها بيخرج من حرفها. */
+export function ThemeSwitchBig() {
+  const { themeId, setTheme } = useTheme();
+  const dark = themeId !== "glowDay";
+  const startRef = React.useRef(dark ? 1 : 0);
+  startRef.current = dark ? 1 : 0;
+  const pan = React.useRef(new Animated.Value(dark ? 1 : 0)).current;
+
+  React.useEffect(() => {
+    Animated.spring(pan, { toValue: dark ? 1 : 0, useNativeDriver: false, friction: 7, tension: 55 }).start();
+  }, [dark, pan]);
+
+  const settle = (dx: number) => {
+    const v = Math.min(1, Math.max(0, startRef.current + dx / 34));
+    const target = v > 0.5 ? 1 : 0;
+    Animated.spring(pan, { toValue: target, useNativeDriver: false, friction: 6, tension: 38 }).start();
+    setTheme(target === 1 ? "glow" : "glowDay");
+  };
+
+  const responder = React.useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: (_e, g) => Math.abs(g.dx) > 3,
+      onPanResponderMove: (_e, g) => pan.setValue(Math.min(1, Math.max(0, startRef.current + g.dx / 34))),
+      onPanResponderRelease: (_e, g) => settle(g.dx),
+      onPanResponderTerminate: (_e, g) => settle(g.dx),
+    }),
+  ).current;
+
+  const knobX = pan.interpolate({ inputRange: [0, 1], outputRange: [40, 0] });
+  return (
+    <Pressable onPress={() => setTheme(dark ? "glowDay" : "glow")} accessibilityLabel="فاتح أو غامق">
+      <View {...responder.panHandlers} style={{ width: 76, height: 34, borderRadius: 999, backgroundColor: "#F5ECDB", justifyContent: "center", marginLeft: 10, marginRight: 4 }}>
+        <Animated.View style={{ width: 44, height: 44, borderRadius: 22, marginTop: -5, marginStart: knobX, backgroundColor: "#FBF4E6", alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.12, shadowRadius: 4, elevation: 3 }}>
+          <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: dark ? "#F1E6D2" : "#E8A317" }} />
+          {dark && <View style={{ position: "absolute", width: 20, height: 20, borderRadius: 10, backgroundColor: "#FBF4E6", transform: [{ translateX: 7 }, { translateY: -3 }] }} />}
+        </Animated.View>
+      </View>
+    </Pressable>
+  );
+}
 
 /** شريط علوي ثابت لكل شاشة غير الرئيسية: سهم رجوع + عنوان الشاشة. */
 export function ScreenBar({ title, onBack }: { title: string; onBack: () => void }) {
