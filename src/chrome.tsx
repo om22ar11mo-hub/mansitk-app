@@ -4,26 +4,31 @@ import { Feather, Ionicons } from "@expo/vector-icons";
 import { T, F } from "./parity";
 import { useTheme } from "./theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Svg, { Defs, LinearGradient as SvgLinearGradient, Rect as SvgRect, Stop } from "react-native-svg";
 
 const logo = require("../assets/site/logo-white.png");
 
 const img = (src: any) => (typeof src === "string" ? { uri: src } : src);
 
-/** تدرّج بسيط من غير مكتبة زيادة: شرايط لون متدرّجة فوق بعض. */
+/** تدرّج ناعم بـSVG (٣ محطات) — الشرايط المتدرّجة كانت بتعمل خطوط أفقية واضحة في الوضع الغامق. */
 export function Gradient({ from, to, children, style }: { from: string; to: string; children: React.ReactNode; style?: any }) {
   const mix = (a: string, b: string, t: number) => {
     const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
     const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
     return `#${pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, "0")).join("")}`;
   };
-  const steps = 40;
   return (
     <View style={style}>
-      <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, overflow: "hidden" }}>
-        {Array.from({ length: steps }).map((_, i) => (
-          <View key={i} style={{ flex: 1, backgroundColor: mix(from, to, i / (steps - 1)) }} />
-        ))}
-      </View>
+      <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
+        <Defs>
+          <SvgLinearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={from} />
+            <Stop offset="0.55" stopColor={mix(from, to, 0.55)} />
+            <Stop offset="1" stopColor={to} />
+          </SvgLinearGradient>
+        </Defs>
+        <SvgRect width="100%" height="100%" fill="url(#bgGrad)" />
+      </Svg>
       {children}
     </View>
   );

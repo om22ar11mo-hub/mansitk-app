@@ -6,6 +6,8 @@ type AlarmNative = {
   cancel: (id: string) => Promise<boolean>;
   cancelAll: () => Promise<boolean>;
   next: (id: string) => Promise<number>;
+  playAlarm: (seconds: number) => Promise<boolean>;
+  stopAlarm: () => Promise<boolean>;
 };
 
 const native: AlarmNative | undefined = Platform.OS === "android" ? (NativeModules.MansitkAlarm as AlarmNative) : undefined;
@@ -56,4 +58,21 @@ export async function nextAlarmAt(id: string): Promise<number> {
   } catch {
     return 0;
   }
+}
+
+/** تجربة صوت المنبه الحقيقي (نفس النغمة اللي هترن في المنبه) لمدة ثواني محددة. */
+export async function playAlarmPreview(seconds = 4): Promise<boolean> {
+  if (!native) return false;
+  try {
+    return await native.playAlarm(seconds);
+  } catch {
+    return false;
+  }
+}
+
+export async function stopAlarmPreview(): Promise<void> {
+  if (!native) return;
+  try {
+    await native.stopAlarm();
+  } catch {}
 }
