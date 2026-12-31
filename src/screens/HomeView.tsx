@@ -296,7 +296,7 @@ function PrayerStrip({ daily, onPress }: { daily: DailyData; onPress: () => void
             </Text>
           </View>
         </View>
-        <Feather name={open ? "chevron-up" : "chevron-down"} size={18} color={T.creamText} />
+        <Feather name={open ? "chevron-up" : "chevron-down"} size={13} color={T.creamText} style={{ opacity: 0.5 }} />
       </Pressable>
 
       <View style={{ paddingHorizontal: 16, paddingBottom: 12, gap: 4 }}>
