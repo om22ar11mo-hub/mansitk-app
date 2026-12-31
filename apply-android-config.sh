@@ -54,7 +54,7 @@ def setp(key, val):
         s = re.sub(r'^%s=.*' % re.escape(key), '%s=%s' % (key, val), s, flags=re.M)
     else:
         s += '\n%s=%s\n' % (key, val)
-setp('org.gradle.jvmargs', '-Xmx800m -XX:MaxMetaspaceSize=320m -XX:+UseSerialGC')
+setp('org.gradle.jvmargs', '-Xmx900m -XX:MaxMetaspaceSize=320m -XX:+UseSerialGC')
 setp('org.gradle.daemon', 'false')
 setp('org.gradle.parallel', 'false')
 setp('org.gradle.workers.max', '1')
