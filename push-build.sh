@@ -10,17 +10,18 @@ REPO="${REPO:-github.com/om22ar11mo-hub/mansitk-app.git}"
 VERSION=$(python3 -c "import json;print(json.load(open('$SRC/app.json'))['expo']['version'])")
 CODE=$(python3 -c "import json;print(json.load(open('$SRC/app.json'))['expo']['android']['versionCode'])")
 
-mkdir -p "$WORK"
+[ -f "$TOKEN_FILE" ] || { echo "no token file — skipped push"; exit 0; }
+T=$(tr -d '\r\n' < "$TOKEN_FILE")
+URL="https://x-access-token:$T@$REPO"
+
+# كلون نظيف كل مرة: المجلد المتراكم كان بيقع في تعارض rebase والدفع يبقى صامت
+rm -rf "$WORK"
+GIT_TERMINAL_PROMPT=0 git clone -q "$URL" "$WORK"
 rsync -a --delete --exclude node_modules --exclude android --exclude .git "$SRC/" "$WORK/"
 cd "$WORK"
-[ -d .git ] || git init -q
 git config user.email "om22ar11mo@gmail.com"
 git config user.name "mansitk build"
 git add -A
-git diff --cached --quiet || git commit -q -m "v$VERSION (versionCode $CODE)"
-[ -f "$TOKEN_FILE" ] || { echo "no token file — skipped push"; exit 0; }
-T=$(cat "$TOKEN_FILE")
-URL="https://x-access-token:$T@$REPO"
-# نسحب أي كوميتات موجودة على الريموت الأول، وإلا الدفعة بترفض
-GIT_TERMINAL_PROMPT=0 git fetch "$URL" main >/dev/null 2>&1 && git rebase FETCH_HEAD >/dev/null 2>&1 || true
+if git diff --cached --quiet; then echo "nothing to push"; exit 0; fi
+git -c commit.gpgsign=false commit -q -m "v$VERSION (versionCode $CODE)"
 GIT_TERMINAL_PROMPT=0 git push "$URL" HEAD:main
