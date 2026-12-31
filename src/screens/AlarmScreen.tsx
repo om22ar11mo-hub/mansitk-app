@@ -44,7 +44,7 @@ export default function AlarmScreen({ onClose }: { onClose: () => void }) {
 
   return (
     <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 20, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
-      <Small style={{ marginBottom: 14, textAlign: "right" }}>
+      <Small style={{ marginBottom: 14, textAlign: "right", color: T.creamText, opacity: 0.9 }}>
         لما المنبه يضرب، الشاشة بتفتح فوق القفل وبترن. عشان يوقف لازم تحل ٣ مسائل جمع بسيطة صح — مفيش زرار إغلاق ومفيش مؤقت.
       </Small>
 
@@ -68,7 +68,7 @@ export default function AlarmScreen({ onClose }: { onClose: () => void }) {
         </Pressable>
       )}
 
-      {!!note && <Small style={{ marginTop: 10, textAlign: "right" }}>{note}</Small>}
+      {!!note && <Small style={{ marginTop: 10, textAlign: "right", color: T.creamText }}>{note}</Small>}
 
       <View style={[{ marginTop: 16, borderRadius: 16, padding: 14, backgroundColor: T.card, gap: 6 }, shadowCard]}>
         <Text style={{ fontFamily: F.xbold, fontSize: 13.5, color: T.ink, textAlign: "right" }}>شكل الرنين</Text>

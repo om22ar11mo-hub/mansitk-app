@@ -148,7 +148,7 @@ export default function PrayerScreen({ onClose }: { onClose: () => void }) {
       </View>
 
       <Text style={{ fontFamily: F.xbold, fontSize: 15, color: T.onBg, textAlign: "right", marginTop: 20, marginBottom: 8 }}>منبه الصلاة</Text>
-      <Small style={{ marginBottom: 10, textAlign: "right" }}>
+      <Small style={{ marginBottom: 10, textAlign: "right", color: T.creamText, opacity: 0.9 }}>
         كل صلاة ليها منبه لوحدها. بيضرب في معادها بالظبط، بشاشة كاملة فوق القفل، ومبيقفلش غير لما تحل ٣ مسائل.
       </Small>
 
@@ -191,7 +191,7 @@ export default function PrayerScreen({ onClose }: { onClose: () => void }) {
         <Text style={{ fontFamily: F.bold, fontSize: 13.5, color: T.ink }}>جرّب شاشة المنبه دلوقتي (١٠ ثواني)</Text>
       </Pressable>
 
-      <Small style={{ marginTop: 8, textAlign: "right" }}>
+      <Small style={{ marginTop: 8, textAlign: "right", color: T.creamText, opacity: 0.9 }}>
         عشان تجرّب منبه الفجر بمعاده الحقيقي: شغّل مفتاح «الفجر» فوق — هيضرب في أول فجر جاي من غير ما تغيّر ساعة الجهاز.
       </Small>
 
@@ -216,7 +216,7 @@ export default function PrayerScreen({ onClose }: { onClose: () => void }) {
         </View>
       </Pressable>
 
-      {!!note && <Small style={{ marginTop: 8 }}>{note}</Small>}
+      {!!note && <Small style={{ marginTop: 8, textAlign: "right", color: T.creamText }}>{note}</Small>}
     </ScrollView>
   );
 }
