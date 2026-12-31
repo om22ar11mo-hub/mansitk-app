@@ -248,7 +248,9 @@ function Shell() {
 
       {!reading && <GlowBackground />}
 
-      {reading ? (
+      {morning ? (
+        <MorningAdhkar onDone={() => setMorning(false)} />
+      ) : reading ? (
         <Reader uri={reading.uri} title={reading.title} onClose={() => { setReading(null); setVisit((v) => v + 1); }} />
       ) : (
         <>
@@ -339,8 +341,6 @@ function Shell() {
             )}
           </View>
 
-
-          {morning && <MorningAdhkar onDone={() => setMorning(false)} />}
 
           <DialogHost />
         </>

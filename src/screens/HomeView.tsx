@@ -125,23 +125,6 @@ export default function HomeView(props: Props) {
             </View>
           </View>
 
-          <Pressable
-            onPress={() => props.onOpenTimer?.()}
-            style={[{ marginTop: 10, borderRadius: 22, borderWidth: 1, borderColor: T.border, backgroundColor: T.card, padding: 14, flexDirection: "row-reverse", alignItems: "center", gap: 12 }, shadowCard]}
-          >
-            <View style={{ width: 46, height: 46, borderRadius: 15, backgroundColor: T.surface2, alignItems: "center", justifyContent: "center" }}>
-              <Feather name="moon" size={20} color={T.brick} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontFamily: F.xbold, fontSize: 15, color: T.ink, textAlign: "right" }}>
-                {daily.prayer ? `${daily.prayer.label} ${daily.prayer.time}` : "مواقيت الصلاة"}
-              </Text>
-              <Text style={{ fontFamily: F.body, fontSize: 11.5, color: T.inkSoft, textAlign: "right" }}>
-                {daily.prayer ? "الصلاة الجاية" : "حدّد مدينتك من الأدوات"}
-              </Text>
-            </View>
-            <Feather name="chevron-left" size={18} color={T.inkSoft} />
-          </Pressable>
 
           <Collapsible title="أدوات سريعة" defaultOpen>
           <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: 8, marginTop: 10 }}>

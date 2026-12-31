@@ -46,7 +46,7 @@ export default function MorningAdhkar({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: T.tealDeep, zIndex: 60 }}>
+    <View style={{ flex: 1, backgroundColor: T.tealDeep }}>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 56, paddingBottom: 28 }} showsVerticalScrollIndicator={false}>
         <Text style={{ fontFamily: F.xbold, fontSize: 22, color: T.creamText, textAlign: "right" }}>أذكار الصباح</Text>
         <Small style={{ marginTop: 6, marginBottom: 14, textAlign: "right", color: T.creamText }}>
