@@ -28,6 +28,7 @@ type Props = {
   data: HomeData;
   plant?: any;
   onOpenBook?: () => void;
+  onOpenSearch?: () => void;
   onOpenLibrary?: () => void;
   onOpenAssistant?: () => void;
   onOpenTimer?: () => void;
@@ -85,18 +86,23 @@ export default function HomeView(props: Props) {
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
         <PrayerStrip daily={daily} startOpen={!!props.initialPrayerOpen} onPress={() => props.onOpenTimer?.()} />
         <View style={{ paddingHorizontal: 16 }}>
+          {/* بار البحث — زي المرجع */}
+          <Pressable onPress={props.onOpenSearch} style={[{ marginTop: 14, borderRadius: 16, borderWidth: 1, borderColor: T.border, backgroundColor: T.card, paddingHorizontal: 14, height: 46, flexDirection: "row-reverse", alignItems: "center", gap: 10 }, shadowCard]}>
+            <Feather name="search" size={17} color={T.inkSoft} />
+            <Text style={{ fontFamily: F.body, fontSize: 13, color: T.placeholder, flex: 1, textAlign: "right" }}>ابحث في المنصة كلها...</Text>
+          </Pressable>
           <Text style={{ fontFamily: F.body, fontSize: 12, color: T.onBg, opacity: 0.75, textAlign: "right", marginTop: 14 }}>{greeting}</Text>
           <Text style={{ fontFamily: F.xbold, fontSize: 24, lineHeight: 36, color: T.onBg, textAlign: "right" }}>يلا نكمّل</Text>
 
           {!!last && (
-            <Pressable onPress={props.onOpenBook} style={[{ marginTop: 12, borderRadius: 22, borderWidth: 1, borderColor: T.border, backgroundColor: T.card, padding: 16 }, shadowCard]}>
-              <Text style={{ fontFamily: F.body, fontSize: 13, color: T.inkSoft, textAlign: "right" }}>كمّل من مكانك</Text>
-              <Text numberOfLines={1} style={{ fontFamily: F.xbold, fontSize: 18, lineHeight: 28, color: T.ink, textAlign: "right", marginTop: 2 }}>{last.title}</Text>
-              <View style={{ height: 6, borderRadius: 6, backgroundColor: T.border, marginVertical: 10, overflow: "hidden" }}>
-                <View style={{ height: 6, width: `${Math.round((last.page / Math.max(1, last.pages)) * 100)}%`, backgroundColor: T.brick }} />
+            <Pressable onPress={props.onOpenBook} style={[{ marginTop: 12, borderRadius: 22, backgroundColor: C.tealDeep, padding: 16 }, shadowCard]}>
+              <Text style={{ fontFamily: F.body, fontSize: 13, color: "#F7F1E6", opacity: 0.8, textAlign: "right" }}>كمّل من مكانك</Text>
+              <Text numberOfLines={1} style={{ fontFamily: F.xbold, fontSize: 19, lineHeight: 30, color: "#F7F1E6", textAlign: "right", marginTop: 2 }}>{last.title}</Text>
+              <View style={{ height: 6, borderRadius: 6, backgroundColor: "rgba(255,255,255,0.22)", marginVertical: 10, overflow: "hidden" }}>
+                <View style={{ height: 6, width: `${Math.round((last.page / Math.max(1, last.pages)) * 100)}%`, backgroundColor: "#F7F1E6" }} />
               </View>
               <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" }}>
-                <Text style={{ fontFamily: F.body, fontSize: 11.5, color: T.inkSoft }}>صفحة {last.page} من {last.pages}</Text>
+                <Text style={{ fontFamily: F.body, fontSize: 11.5, color: "#F7F1E6", opacity: 0.75 }}>صفحة {last.page} من {last.pages}</Text>
                 <View style={{ backgroundColor: T.brick, borderRadius: 14, paddingHorizontal: 18, paddingVertical: 9 }}>
                   <Text style={{ fontFamily: F.xbold, fontSize: 13, color: T.onBrick }}>كمّل</Text>
                 </View>
