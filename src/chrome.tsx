@@ -34,35 +34,37 @@ export function Gradient({ from, to, children, style }: { from: string; to: stri
   );
 }
 
-/** بلوم نور ناعم مرساه حافة تحت الشاشة: أقوى حاجة تحت، وبيخفت وهو طالع لفوق ورا الكروت. */
-export function BottomBloom({ color, opacity }: { color: string; opacity: number }) {
+/** بلوم نور ناعم: مركزه تحت الشاشة وطالع لفوق ورا الكروت، من غير أي حدّ ظاهر. */
+export function BottomBloom({ color, opacity, cy = "92%", r = "98%" }: { color: string; opacity: number; cy?: string; r?: string }) {
   return (
     <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none">
       <Defs>
-        <SvgRadialGradient id="bottomBloom" cx="50%" cy="100%" r="92%">
+        <SvgRadialGradient id={`bloom-${cy}-${r}`} cx="50%" cy={cy} r={r}>
           <Stop offset="0" stopColor={color} stopOpacity={opacity} />
-          <Stop offset="0.3" stopColor={color} stopOpacity={opacity * 0.62} />
-          <Stop offset="0.6" stopColor={color} stopOpacity={opacity * 0.26} />
+          <Stop offset="0.28" stopColor={color} stopOpacity={opacity * 0.86} />
+          <Stop offset="0.5" stopColor={color} stopOpacity={opacity * 0.55} />
+          <Stop offset="0.72" stopColor={color} stopOpacity={opacity * 0.24} />
           <Stop offset="1" stopColor={color} stopOpacity={0} />
         </SvgRadialGradient>
       </Defs>
-      <SvgRect width="100%" height="100%" fill="url(#bottomBloom)" />
+      <SvgRect width="100%" height="100%" fill={`url(#bloom-${cy}-${r})`} />
     </Svg>
   );
 }
 
-/** خلفية الشاشة: تدرّج هادي + بلوم طالع من تحت، بلون ودرجة حرارة الثيم. */
+/** خلفية الشاشة: نور طالع من تحت + هالة أوسع بتغطي المساحة الفاضية فوق الكروت، بلون الثيم. */
 export function ScreenBackdrop() {
   const { C } = useTheme();
-  // فوق أغمق شوية وتحت أفتح، والبلوم بيزوّد النور من تحت — كل ثيم بدرجة حرارته
-  const top = C.dark ? "#0A2724" : "#EDDFC6";
-  const bottom = C.dark ? "#103833" : "#F8F0E0";
-  const bloomColor = C.dark ? "#37A08F" : "#FFFFFF";
-  const bloomOpacity = C.dark ? 0.8 : 1;
+  const top = C.dark ? "#08211F" : "#DEC7A2";
+  const bottom = C.dark ? "#123B35" : "#FAF3E6";
+  const bloomColor = C.dark ? "#4CC0AB" : "#FFFFFF";
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       <Gradient from={top} to={bottom} style={{ flex: 1 }} />
-      <BottomBloom color={bloomColor} opacity={bloomOpacity} />
+      {/* النور الأساسي: مرساه تحت الشاشة */}
+      <BottomBloom color={bloomColor} opacity={C.dark ? 1 : 1} cy="92%" r="98%" />
+      {/* هالة أوسع بترفع النور في المساحة الفاضية بين المواقيت و«يلا نكمّل» */}
+      <BottomBloom color={bloomColor} opacity={C.dark ? 0.75 : 0.95} cy="62%" r="72%" />
     </View>
   );
 }
