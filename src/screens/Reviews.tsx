@@ -1,5 +1,6 @@
+import { T } from "../parity";
 import React, { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, FlatList, Image, Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, BackHandler, FlatList, Image, Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { supabase } from "../lib/supabase";
 import VideoScreen from "./VideoScreen";
@@ -44,6 +45,15 @@ export default function Reviews() {
       alive = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!playing) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      setPlaying(null);
+      return true;
+    });
+    return () => sub.remove();
+  }, [playing]);
 
   const subjects = useMemo(() => {
     const set = new Set<string>();
@@ -117,7 +127,7 @@ export default function Reviews() {
             const url = v.url ?? v.youtube_url;
             if (url) setPlaying(v);
           }}
-          style={[{ backgroundColor: "rgba(255,255,255,0.45)", borderRadius: 18, borderWidth: 1, borderColor: "rgba(255,255,255,0.45)", padding: 12, marginHorizontal: 16, flexDirection: "row-reverse", alignItems: "center", gap: 12 }, shadowCard]}
+          style={[{ backgroundColor: T.glass, borderRadius: 18, borderWidth: 1, borderColor: T.glassLine, padding: 12, marginHorizontal: 16, flexDirection: "row-reverse", alignItems: "center", gap: 12 }]}
         >
           <View style={{ width: 52, height: 52, borderRadius: 14, backgroundColor: C.brickSoft, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
             {thumb && !broken[String(v.id)] ? (

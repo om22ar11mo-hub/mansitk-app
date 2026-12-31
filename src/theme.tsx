@@ -27,6 +27,20 @@ const build = (p: Palette): PaletteAlias => ({
 
 export const PALETTES: { id: string; label: string; dot: string; palette: PaletteAlias }[] = [
   {
+    id: "glow",
+    label: "توهج",
+    dot: "#F2C14E",
+    palette: build({
+      bg: "#0A1026", surface: "#141C38", card: "#141C38",
+      ink: "#F4F1E8", muted: "#A3ADC8", line: "#2A355C",
+      accent: "#7FB2FF", accentSoft: "#1A2647", accentLine: "#2C3C6B", onAccent: "#1B1403",
+      brick: "#F2C14E", brickSoft: "#2E2716",
+      headerTop: "#121B3A", headerBottom: "#0A1026", tealDeep: "#0D1A3D",
+      gold: "#F2C14E", red: "#FF6B5E", creamText: "#F4F1E8",
+      dark: true,
+    }),
+  },
+  {
     id: "paper",
     label: "المنصة",
     dot: "#1D5557",
@@ -89,10 +103,10 @@ export const radius = { card: 16, chip: 999, button: 12, pill: 999 };
 const KEY = "mansitk_theme";
 
 type Ctx = { C: PaletteAlias; themeId: string; setTheme: (id: string) => void };
-const ThemeContext = createContext<Ctx>({ C: PALETTES[0].palette, themeId: "paper", setTheme: () => {} });
+const ThemeContext = createContext<Ctx>({ C: PALETTES[0].palette, themeId: "glow", setTheme: () => {} });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [themeId, setThemeId] = useState("paper");
+  const [themeId, setThemeId] = useState("glow");
 
   useEffect(() => {
     SecureStore.getItemAsync(KEY).then((saved) => {

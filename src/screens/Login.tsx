@@ -128,7 +128,7 @@ export default function Login() {
   const submit = () => (mode === "login" ? signIn() : mode === "signup" ? signUp() : resetPassword());
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: T.cream }}>
+    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: "transparent" }}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 40, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
         <View style={{ alignItems: "center", gap: 12 }}>
           <Text style={{ fontFamily: F.display, fontSize: 34, color: T.teal }}>منصتك</Text>

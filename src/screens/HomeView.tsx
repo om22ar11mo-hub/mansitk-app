@@ -100,7 +100,7 @@ export default function HomeView(props: Props) {
               <Text style={{ fontFamily: F.body, fontSize: 10.5, color: T.placeholder, textAlign: "right", marginTop: 4 }}>{data.dua.source}</Text>
               <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
                 {data.dua.chips.map((c) => (
-                  <View key={c} style={{ borderRadius: 999, backgroundColor: "#FFFFFF", paddingHorizontal: 10, paddingVertical: 4 }}>
+                  <View key={c} style={{ borderRadius: 999, backgroundColor: T.glass, paddingHorizontal: 10, paddingVertical: 4 }}>
                     <Text style={{ fontFamily: F.bold, fontSize: 10.5, color: T.teal }}>{c}</Text>
                   </View>
                 ))}

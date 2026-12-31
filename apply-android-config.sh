@@ -54,7 +54,7 @@ def setp(key, val):
         s = re.sub(r'^%s=.*' % re.escape(key), '%s=%s' % (key, val), s, flags=re.M)
     else:
         s += '\n%s=%s\n' % (key, val)
-setp('org.gradle.jvmargs', '-Xmx512m -XX:MaxMetaspaceSize=320m -XX:+UseSerialGC')
+setp('org.gradle.jvmargs', '-Xmx800m -XX:MaxMetaspaceSize=320m -XX:+UseSerialGC')
 setp('org.gradle.daemon', 'false')
 setp('org.gradle.parallel', 'false')
 setp('org.gradle.workers.max', '1')
@@ -90,21 +90,28 @@ if add:
     open(p,'w').write(s)
 PY3
 
+# ذاكرة أكبر للتطبيق على الموبايل عشان ملفات الـPDF الكبيرة
+grep -q 'android:largeHeap' app/src/main/AndroidManifest.xml || sed -i 's/<application /<application android:largeHeap="true" /' app/src/main/AndroidManifest.xml
+
 # ٧) إعدادات Firebase (FCM): الملف + بلجن جوجل، وإلا التوكن مش هيتولّد
 if [ -f google-services.json ]; then
   cp google-services.json android/app/google-services.json
 fi
 python3 - <<'PY4'
-p='android/build.gradle'
-s=open(p).read()
-if 'com.google.gms:google-services' not in s:
-    s=s.replace("    classpath('com.facebook.react:react-native-gradle-plugin')",
-                "    classpath('com.facebook.react:react-native-gradle-plugin')\n    classpath('com.google.gms:google-services:4.4.2')")
-    open(p,'w').write(s)
-p2='android/app/build.gradle'
-s2=open(p2).read()
-if 'com.google.gms.google-services' not in s2:
-    open(p2,'w').write(s2.rstrip()+'\n\napply plugin: "com.google.gms.google-services"\n')
+import os
+# ملاحظة: السكربت واقف جوه مجلد android، فالملفات هنا من غير بادئة android/
+p='build.gradle'
+if os.path.exists(p):
+    s=open(p).read()
+    if 'com.google.gms:google-services' not in s:
+        s=s.replace("    classpath('com.facebook.react:react-native-gradle-plugin')",
+                    "    classpath('com.facebook.react:react-native-gradle-plugin')\n    classpath('com.google.gms:google-services:4.4.2')")
+        open(p,'w').write(s)
+p2='app/build.gradle'
+if os.path.exists(p2):
+    s2=open(p2).read()
+    if 'com.google.gms.google-services' not in s2:
+        open(p2,'w').write(s2.rstrip()+'\n\napply plugin: "com.google.gms.google-services"\n')
 PY4
 
 echo "sdk.dir=/tmp/build/sdk" > local.properties

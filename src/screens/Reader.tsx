@@ -6,6 +6,7 @@ import { T, F } from "../parity";
 
 /** قارئ الكتب — بيفتح الملف المحفوظ على الجهاز، فبيشتغل من غير نت. */
 export default function Reader({ uri, title, onClose }: { uri: string; title: string; onClose: () => void }) {
+  const [failed, setFailed] = React.useState(false);
   return (
     <View style={{ flex: 1, backgroundColor: T.cream }}>
       <View style={{ backgroundColor: T.teal, paddingTop: 14, paddingBottom: 14, paddingHorizontal: 16, flexDirection: "row-reverse", alignItems: "center", gap: 12 }}>
@@ -14,7 +15,12 @@ export default function Reader({ uri, title, onClose }: { uri: string; title: st
         </Pressable>
         <Text numberOfLines={1} style={{ flex: 1, fontFamily: F.bold, fontSize: 14, color: "#FFFFFF", textAlign: "right" }}>{title}</Text>
       </View>
-      <Pdf source={{ uri }} style={{ flex: 1, width: "100%", backgroundColor: T.cream }} onError={() => undefined} enablePaging={false} spacing={8} />
+      {failed && (
+        <Text style={{ fontFamily: F.bold, color: T.brick, textAlign: "center", padding: 16 }}>
+          الملف مش راضي يفتح. ارجع وجرّب تنزّله تاني.
+        </Text>
+      )}
+      <Pdf source={{ uri }} style={{ flex: 1, width: "100%", backgroundColor: T.cream }} onError={() => setFailed(true)} enablePaging={false} spacing={8} />
     </View>
   );
 }

@@ -21,10 +21,14 @@ p=pathlib.Path('app.json'); a=json.load(p.open())
 a['expo']['android']['versionCode']=d['code']
 a['expo']['version']=d['name']
 json.dump(a,p.open('w'),ensure_ascii=False,indent=2)
-# build.gradle المولّد
-p=pathlib.Path('android/app/build.gradle'); s=p.read_text()
-s=re.sub(r'versionCode \d+', f"versionCode {d['code']}", s)
-s=re.sub(r'versionName "[^"]*"', f'versionName "{d["name"]}"', s)
-p.write_text(s)
-print("build.gradle updated")
+# build.gradle المولّد (لو المشروع المولّد موجود؛ prebuild بيعيد كتابته من app.json)
+p=pathlib.Path('android/app/build.gradle')
+if p.exists():
+    s=p.read_text()
+    s=re.sub(r'versionCode \d+', f"versionCode {d['code']}", s)
+    s=re.sub(r'versionName "[^"]*"', f'versionName "{d["name"]}"', s)
+    p.write_text(s)
+    print("build.gradle updated")
+else:
+    print("no android project here — app.json only")
 PY

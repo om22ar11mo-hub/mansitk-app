@@ -95,7 +95,7 @@ export default function Assistant() {
 }
 
 const makeStyles = (C: PaletteAlias) => StyleSheet.create({
-  wrap: { flex: 1, backgroundColor: C.bg },
+  wrap: { flex: 1, backgroundColor: "transparent" },
   header: { flexDirection: "row-reverse", alignItems: "center", gap: 10, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 8 },
   owlBadge: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.line, alignItems: "center", justifyContent: "center", overflow: "hidden" },
   owl: { width: 40, height: 40, resizeMode: "contain" },

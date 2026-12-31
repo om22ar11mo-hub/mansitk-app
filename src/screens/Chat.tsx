@@ -1,3 +1,4 @@
+import { T } from "../parity";
 import React, { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import {
   ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable,
@@ -124,15 +125,15 @@ export default function Chat() {
 }
 
 const makeStyles = (C: PaletteAlias) => StyleSheet.create({
-  wrap: { flex: 1, backgroundColor: C.bg },
-  center: { flex: 1, backgroundColor: C.bg, alignItems: "center", justifyContent: "center" },
+  wrap: { flex: 1, backgroundColor: "transparent" },
+  center: { flex: 1, backgroundColor: "transparent", alignItems: "center", justifyContent: "center" },
   title: { color: C.ink, fontSize: 20, fontFamily: FONT.display, textAlign: "center", paddingTop: 16, writingDirection: "rtl" },
   error: { color: C.brick, textAlign: "center", fontSize: 12, marginTop: 6, paddingHorizontal: 16 },
   list: { padding: 12, gap: 8, paddingBottom: 104 },
   row: { flexDirection: "row-reverse" },
   rowMine: { flexDirection: "row" },
   bubble: { maxWidth: "80%", borderRadius: 16, paddingHorizontal: 12, paddingVertical: 9 },
-  bubbleOther: { backgroundColor: "rgba(255,255,255,0.5)", borderWidth: 1, borderColor: "rgba(255,255,255,0.5)" },
+  bubbleOther: { backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassLine },
   bubbleMine: { backgroundColor: C.accent, borderWidth: 1, borderColor: "rgba(255,255,255,0.22)" },
   name: { color: C.brick, fontSize: 11, fontFamily: FONT.xbold, marginBottom: 3, writingDirection: "rtl" },
   text: { color: C.ink, fontSize: 14, fontFamily: FONT.body, textAlign: "right", writingDirection: "rtl", lineHeight: 22 },
@@ -142,12 +143,12 @@ const makeStyles = (C: PaletteAlias) => StyleSheet.create({
   empty: { color: C.muted, textAlign: "center", marginTop: 40, fontFamily: FONT.body, writingDirection: "rtl" },
   composer: {
     flexDirection: "row-reverse", alignItems: "flex-end", gap: 8, padding: 10, marginBottom: 78,
-    backgroundColor: "rgba(255,255,255,0.55)",
+    backgroundColor: T.glass,
     borderTopWidth: 1,
-    borderTopColor: "rgba(255,255,255,0.5)",
+    borderTopColor: T.glassLine,
   },
   input: {
-    flex: 1, backgroundColor: "rgba(255,255,255,0.6)", borderRadius: 999, borderWidth: 1, borderColor: "rgba(255,255,255,0.7)",
+    flex: 1, backgroundColor: T.glass, borderRadius: 999, borderWidth: 1, borderColor: T.glassLine,
     paddingHorizontal: 16, paddingVertical: 11, color: C.ink, maxHeight: 110, writingDirection: "rtl",
     fontFamily: FONT.body, fontSize: 14,
   },

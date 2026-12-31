@@ -1,3 +1,4 @@
+import { Halo } from "../components/Glow";
 import React, { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, Vibration, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
@@ -168,9 +169,11 @@ export default function Timer({ onClose }: { onClose?: () => void }) {
               <Text style={{ fontFamily: F.xbold, fontSize: 15, color: T.softInk }}>وقّف مؤقتًا</Text>
             </Pressable>
           ) : (
-            <Pressable onPress={start} disabled={remaining === 0} style={{ flex: 1, backgroundColor: T.brick, borderRadius: 12, paddingVertical: 15, alignItems: "center" }}>
+            <Halo style={{ flex: 1 }} radius={12}>
+            <Pressable onPress={start} disabled={remaining === 0} style={{ backgroundColor: T.brick, borderRadius: 12, paddingVertical: 15, alignItems: "center" }}>
               <Text style={{ fontFamily: F.xbold, fontSize: 16, color: T.onBrick }}>{remaining === total ? "ابدأ" : "كمّل"}</Text>
             </Pressable>
+            </Halo>
           )}
           <Pressable onPress={() => reset()} style={{ flex: 1, backgroundColor: onDark ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.7)", borderRadius: 12, paddingVertical: 15, alignItems: "center" }}>
             <Text style={{ fontFamily: F.xbold, fontSize: 15, color: onDark ? "#FFFFFF" : T.ink }}>من الأول</Text>

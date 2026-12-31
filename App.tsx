@@ -1,5 +1,6 @@
+import { GlowBackground } from "./src/components/Glow";
 import React, { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Alert, Dimensions, I18nManager, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
+import { BackHandler, ActivityIndicator, Alert, Dimensions, I18nManager, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
 import type { Session } from "@supabase/supabase-js";
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
@@ -167,6 +168,18 @@ function Shell() {
     setTheme(PALETTES[(i + 1) % PALETTES.length].id);
   };
 
+  // زرار الرجوع: يقفل اللي مفتوح الأول، وميخرجش من التطبيق غير من الرئيسية
+  useEffect(() => {
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (reading) { setReading(null); setVisit((v) => v + 1); return true; }
+      if (drawerArmed) { setDrawerArmed(false); return true; }
+      if (overlay) { setOverlay(null); return true; }
+      if (tab !== "home") { setTab("home"); setVisit((v) => v + 1); return true; }
+      return false;
+    });
+    return () => sub.remove();
+  }, [reading, drawerArmed, overlay, tab]);
+
   // مفيش شاشة انتظار: الهوم بيرسم فورًا من الكاش، والجلسة بتتأكد في الخلفية
 
 
@@ -174,6 +187,7 @@ function Shell() {
     return (
       <View style={{ flex: 1, backgroundColor: C.bg }}>
         <StatusBar barStyle="light-content" />
+        <GlowBackground />
         <Login />
       </View>
     );
@@ -184,6 +198,8 @@ function Shell() {
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <StatusBar barStyle="light-content" />
+
+      {!reading && <GlowBackground />}
 
       {reading ? (
         <Reader uri={reading.uri} title={reading.title} onClose={() => { setReading(null); setVisit((v) => v + 1); }} />

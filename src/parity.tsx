@@ -1,7 +1,6 @@
 import React from "react";
 import { Image, Pressable, Text, TextInput, View, ViewStyle, TextStyle, StyleProp } from "react-native";
 import { Ionicons, Feather } from "@expo/vector-icons";
-import { BlurView } from "expo-blur";
 
 /**
  * قيم المنصة الحقيقية (design-g4) — مأخوذة من styles.css بتاع www:
@@ -36,6 +35,10 @@ export const T = {
   headerBtn: "#FFFAF1",
   placeholder: "#8B7A68",
   softInk: "#4A3626",
+  glass: "rgba(255,255,255,0.07)",
+  glassLine: "rgba(255,255,255,0.13)",
+  glowA: "#2F6BFF",
+  glowB: "#F2C14E",
 };
 
 /**
@@ -75,6 +78,10 @@ export function applyTheme(p: {
   T.headerBtn = p.onAccent;
   T.placeholder = p.muted;
   T.softInk = p.muted;
+  T.glass = p.dark ? "rgba(255,255,255,0.07)" : "rgba(255,255,255,0.45)";
+  T.glassLine = p.dark ? "rgba(255,255,255,0.13)" : "rgba(255,255,255,0.6)";
+  T.glowA = p.dark ? "#2F6BFF" : p.accent;
+  T.glowB = p.gold;
 }
 
 export const F = {
@@ -105,41 +112,11 @@ export const shadowBtn: ViewStyle = {
  * كارت المنصة بقى سطح زجاجي حقيقي: blur خلفي + طبقة شفافة + حد رقيق + ظل ناعم.
  * `blur={false}` للكروت اللي بتتكرر بالعشرات جوه القوايم (أداء).
  */
-export function Card({
-  children,
-  style,
-  blur = true,
-  intensity = 45,
-}: {
-  children?: React.ReactNode;
-  style?: StyleProp<ViewStyle>;
-  blur?: boolean;
-  intensity?: number;
-}) {
-  const radius = 18;
-  if (!blur) {
-    return (
-      <View style={[{ backgroundColor: "rgba(255,255,255,0.45)", borderRadius: radius, borderWidth: 1, borderColor: "rgba(255,255,255,0.45)" }, shadowCard, style]}>
-        {children}
-      </View>
-    );
-  }
+export function Card({ children, style }: { children?: React.ReactNode; style?: StyleProp<ViewStyle>; blur?: boolean; intensity?: number }) {
+  // زجاج من غير blur: شفافية + حد رفيع، والنور اللي ورا بيبان من خلاله
   return (
-    <View style={[{ borderRadius: radius }, shadowCard, style]}>
-      <BlurView
-        intensity={intensity}
-        tint="light"
-        experimentalBlurMethod="dimezisBlurView"
-        style={{
-          borderRadius: radius,
-          overflow: "hidden",
-          borderWidth: 1,
-          borderColor: "rgba(255,255,255,0.45)",
-          backgroundColor: "rgba(255,255,255,0.28)",
-        }}
-      >
-        {children}
-      </BlurView>
+    <View style={[{ backgroundColor: T.glass, borderRadius: 20, borderWidth: 1, borderColor: T.glassLine, overflow: "hidden" }, style]}>
+      {children}
     </View>
   );
 }
@@ -178,8 +155,9 @@ export function Btn({
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      style={[
+      style={({ pressed }) => [
         {
+          transform: [{ scale: pressed ? 0.97 : 1 }],
           backgroundColor: bg,
           borderRadius: 12,
           minHeight: 46,

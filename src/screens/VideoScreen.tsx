@@ -49,6 +49,7 @@ export default function VideoScreen({
   const source = yt
     ? {
         uri: `https://www.youtube.com/embed/${yt}?autoplay=1&playsinline=1&rel=0&modestbranding=1`,
+        headers: { Referer: "https://www.mansitk.workers.dev/" },
       }
     : { html: htmlFor(url, poster), baseUrl: "https://www.mansitk.workers.dev" };
 

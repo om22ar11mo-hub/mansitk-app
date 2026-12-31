@@ -91,7 +91,7 @@ export default function Support({ onClose }: { onClose: () => void }) {
 }
 
 const makeStyles = (C: PaletteAlias) => StyleSheet.create({
-  wrap: { flex: 1, backgroundColor: C.bg },
+  wrap: { flex: 1, backgroundColor: "transparent" },
   header: { flexDirection: "row-reverse", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingTop: 14 },
   close: { color: C.accent, fontWeight: "700" },
   title: { color: C.ink, fontSize: 18, fontWeight: "800", writingDirection: "rtl" },

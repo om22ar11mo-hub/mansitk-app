@@ -20,7 +20,7 @@ export const GLASS = {
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.12,
     shadowRadius: 18,
-    elevation: 6,
+    elevation: 0,
   },
 };
 
@@ -28,7 +28,7 @@ export const GLASS = {
 export function GlassSurface({
   children,
   style,
-  dark = false,
+  dark = T.glowA === "#2F6BFF" || undefined,
   padding = 16,
 }: {
   children: React.ReactNode;
@@ -41,7 +41,6 @@ export function GlassSurface({
       <BlurView
         intensity={dark ? 42 : 55}
         tint={dark ? "dark" : "light"}
-        experimentalBlurMethod="dimezisBlurView"
         style={{
           borderRadius: GLASS.radius,
           padding,

@@ -118,16 +118,16 @@ export default function AccountView(props: Props) {
         </Card>
 
         {/* مفتاح الوضع الليلي الزجاجي (زي الفيديو المرجعي) */}
-        <GlassSurface dark={data.themeId === "night"} style={{ marginTop: 16, flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+        <GlassSurface dark={data.themeId === "night" || data.themeId === "glow"} style={{ marginTop: 16, flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
           <View style={{ flexShrink: 1 }}>
-            <Text style={{ fontFamily: F.bold, fontSize: 13.5, color: data.themeId === "night" ? "#EAF3F1" : T.ink, textAlign: "right" }}>الوضع</Text>
-            <Text style={{ fontFamily: F.body, fontSize: 11, color: data.themeId === "night" ? "rgba(234,243,241,0.65)" : T.inkSoft, textAlign: "right" }}>
-              {data.themeId === "night" ? "غامق" : "فاتح"}
+            <Text style={{ fontFamily: F.bold, fontSize: 13.5, color: data.themeId === "night" || data.themeId === "glow" ? "#EAF3F1" : T.ink, textAlign: "right" }}>الوضع</Text>
+            <Text style={{ fontFamily: F.body, fontSize: 11, color: data.themeId === "night" || data.themeId === "glow" ? "rgba(234,243,241,0.65)" : T.inkSoft, textAlign: "right" }}>
+              {data.themeId === "night" || data.themeId === "glow" ? "غامق" : "فاتح"}
             </Text>
           </View>
           <GlassThemeSwitch
-            dark={data.themeId === "night"}
-            onChange={(next) => props.onPickTheme?.(next ? "night" : "paper")}
+            dark={data.themeId === "night" || data.themeId === "glow"}
+            onChange={(next) => props.onPickTheme?.(next ? "glow" : "paper")}
           />
         </GlassSurface>
 
@@ -143,7 +143,7 @@ export default function AccountView(props: Props) {
         </View>
         <GlassPanel
           open={themeOpen}
-          dark={data.themeId === "night"}
+          dark={data.themeId === "night" || data.themeId === "glow"}
           header={<View />}
         >
           <View style={{ padding: 4 }}>
@@ -384,7 +384,7 @@ function FlatRow({ label, pill, onPress }: { label: string; pill?: string; onPre
   return (
     <Pressable
       onPress={onPress}
-      style={[{ marginTop: 20, backgroundColor: "rgba(255,255,255,0.45)", borderRadius: 18, borderWidth: 1, borderColor: "rgba(255,255,255,0.45)", padding: 16, flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" }, shadowCard]}
+      style={[{ marginTop: 20, backgroundColor: T.glass, borderRadius: 18, borderWidth: 1, borderColor: T.glassLine, padding: 16, flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" }]}
     >
       <Text style={{ fontFamily: F.xbold, fontSize: 14, color: T.ink }}>{label}</Text>
       {!!pill && (

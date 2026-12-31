@@ -111,9 +111,9 @@ export function BottomNav({ active, onChange, bottomInset = 0, onLongPressHome }
     <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 8, paddingBottom: Math.max(8, bottomInset) }} pointerEvents="box-none">
       <View
         style={{
-          backgroundColor: T.card,
+          backgroundColor: T.card + "EB",
           borderWidth: 1,
-          borderColor: T.border,
+          borderColor: T.glassLine,
           borderRadius: 999,
           paddingVertical: 4,
           paddingHorizontal: 10,
@@ -135,6 +135,7 @@ export function BottomNav({ active, onChange, bottomInset = 0, onLongPressHome }
               delayLongPress={280}
               style={{ flex: 1, minHeight: 56, alignItems: "center", justifyContent: "center", gap: 3 }}
             >
+              {on && <View style={{ position: "absolute", top: 6, width: 46, height: 30, borderRadius: 15, backgroundColor: T.brick, opacity: 0.16 }} />}
               <Ionicons name={t.icon} size={24} color={on ? T.brick : T.inkSoft} />
               <Text style={{ fontFamily: on ? F.xbold : F.semi, fontSize: 11, lineHeight: 14, color: on ? T.brick : T.inkSoft }}>{t.label}</Text>
               {on && <View style={{ position: "absolute", bottom: 2, width: "60%", height: 3, borderRadius: 3, backgroundColor: T.brick }} />}

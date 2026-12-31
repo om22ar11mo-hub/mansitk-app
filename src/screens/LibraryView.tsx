@@ -124,7 +124,7 @@ export default function LibraryView(props: Props) {
         <View style={{ paddingHorizontal: 16, marginTop: 20 }}>
           {(() => {
             return (
-            <View key={b.id} style={[{ backgroundColor: "rgba(255,255,255,0.45)", borderRadius: 18, borderWidth: 1, borderColor: "rgba(255,255,255,0.45)", padding: 16 }, shadowCard]}>
+            <View key={b.id} style={[{ backgroundColor: T.glass, borderRadius: 18, borderWidth: 1, borderColor: T.glassLine, padding: 16 }]}>
               <View style={{ position: "absolute", top: -13, left: "50%", marginLeft: -40, width: 80, height: 14, borderTopLeftRadius: 7, borderTopRightRadius: 7, borderBottomLeftRadius: 2, borderBottomRightRadius: 2, backgroundColor: "#E8C98F" }} />
               <View style={{ flexDirection: "row-reverse", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                 <Text style={{ fontFamily: F.xbold, fontSize: 15, lineHeight: 22, color: T.ink, textAlign: "right", flexShrink: 1 }}>{b.title}</Text>
