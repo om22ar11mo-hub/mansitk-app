@@ -5,6 +5,7 @@ import Svg, { Path } from "react-native-svg";
 import { F, T, shadowCard } from "../parity";
 import { ScreenBackdrop } from "../chrome";
 import { useTheme } from "../theme";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export type DailyData = {
   prayer?: { label: string; time: string; inMinutes: number } | null;
@@ -66,6 +67,7 @@ const STRIP_OPEN = 300;
 export default function HomeView(props: Props) {
   const { data } = props;
   const { C } = useTheme();
+  const insets = useSafeAreaInsets();
 
   const greeting = useMemo(() => {
     const h = new Date().getHours();
@@ -84,6 +86,8 @@ export default function HomeView(props: Props) {
       {/* خلفية full-bleed: بلوم طالع من تحت الشاشة ورا الكروت، وبيغيّر لونه مع الثيم */}
       <ScreenBackdrop />
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+        {/* مساحة الهيدر المطلق فوق المحتوى */}
+        <View style={{ height: insets.top + 76 }} />
         <PrayerStrip daily={daily} startOpen={!!props.initialPrayerOpen} onPress={() => props.onOpenTimer?.()} />
         <View style={{ paddingHorizontal: 16 }}>
           {/* بار البحث — زي المرجع */}

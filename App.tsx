@@ -254,7 +254,12 @@ function Shell() {
         <Reader uri={reading.uri} title={reading.title} onClose={() => { setReading(null); setVisit((v) => v + 1); }} />
       ) : (
         <>
-          {!fullScreen && isHome && <AppHeader unread={unread} onAccount={() => setOverlay("account")} />}
+          {/* الهيدر والستارة طبقة فوق المحتوى: الكروت بتعدي وراها وهي بتتحرك */}
+          {!fullScreen && isHome && (
+            <View style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 30, elevation: 30 }} pointerEvents="box-none">
+              <AppHeader unread={unread} onAccount={() => setOverlay("account")} />
+            </View>
+          )}
       {!fullScreen && !isHome && <ScreenBar title={barTitle} onBack={barBack} />}
 
           <View style={{ flex: 1, paddingBottom: insets.bottom }}>
