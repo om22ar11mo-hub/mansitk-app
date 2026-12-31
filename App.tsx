@@ -145,9 +145,10 @@ function Shell() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
+  // مرة واحدة عند الفتح: التنقل بين الشاشات مش المفروض يعمل طلب شبكة جديد
   useEffect(() => {
     fetchAnnouncements(9).then((rows) => setUnread(rows.length));
-  }, [visit]);
+  }, []);
 
   // مزامنة طابور الأوفلاين وتسجيل توكن الإشعارات (بيتجاهلوا الفشل بهدوء)
   useEffect(() => {
@@ -179,10 +180,10 @@ function Shell() {
   // زرار الرجوع: يقفل اللي مفتوح الأول، وميخرجش من التطبيق غير من الرئيسية
   useEffect(() => {
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (reading) { setReading(null); setVisit((v) => v + 1); return true; }
+      if (reading) { setReading(null); return true; }
       if (drawerArmed) { setDrawerArmed(false); return true; }
       if (overlay) { setOverlay(null); return true; }
-      if (tab !== "home") { setTab("home"); setVisit((v) => v + 1); return true; }
+      if (tab !== "home") { setTab("home"); return true; }
       return false;
     });
     return () => sub.remove();
@@ -194,7 +195,7 @@ function Shell() {
   if (!session) {
     return (
       <View style={{ flex: 1, backgroundColor: C.bg }}>
-        <StatusBar barStyle="light-content" />
+        <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
         <GlowBackground />
         <Login />
       </View>
@@ -203,9 +204,14 @@ function Shell() {
 
   const openBook = (uri: string, title: string) => setReading({ uri, title });
 
+  // التاب المظلل لازم يطابق اللي على الشاشة: «حسابي» مش تاب من الخمسة،
+  // ومحادثة أبو العريف/دردشة الطلاب تبع تاب «الدردشة».
+  const navActive: TabKey | null =
+    overlay === "account" ? null : overlay === "assistant" || overlay === "students" ? "chat" : tab;
+
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
 
       {!reading && <GlowBackground />}
 
@@ -255,7 +261,6 @@ function Shell() {
               <HadithScreen />
             ) : tab === "home" ? (
               <Home
-                key={`home-${visit}`}
                 onOpenBook={openBook}
                 onStartSession={() => setOverlay("tools")}
                 onOpenLibrary={() => go("library")}
@@ -295,7 +300,7 @@ function Shell() {
                 }}
               />
             ) : (
-              <Settings key={`settings-${visit}`} onOpenLibrary={() => go("library")} onSupport={() => setOverlay("support")} />
+              <Settings onOpenLibrary={() => go("library")} onSupport={() => setOverlay("support")} />
             )}
           </View>
 
@@ -315,7 +320,7 @@ function Shell() {
             ]}
           />
 
-          {!fullScreen && <G4Nav active={tab} onChange={go} onLongPressHome={() => setDrawerArmed(true)} />}
+          {!fullScreen && <G4Nav active={navActive} onChange={go} onLongPressHome={() => setDrawerArmed(true)} />}
           <DialogHost />
         </>
       )}

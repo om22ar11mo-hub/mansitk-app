@@ -3,6 +3,7 @@ import { Animated, Easing, Image, PanResponder, Pressable, StyleSheet, Text, Vie
 import { Feather, Ionicons } from "@expo/vector-icons";
 import { T, F } from "./parity";
 import { useTheme } from "./theme";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const logo = require("../assets/site/logo-white.png");
 
@@ -49,7 +50,7 @@ const TABS: { key: TabKey; label: string; icon: any }[] = [
 ];
 
 /** .g4-bottomnav — كبسولة فيها ٥ تابات */
-export function BottomNav({ active, onChange, bottomInset = 0, onLongPressHome }: { active: TabKey; onChange: (t: TabKey) => void; bottomInset?: number; onLongPressHome?: () => void }) {
+export function BottomNav({ active, onChange, bottomInset = 0, onLongPressHome }: { active?: TabKey | null; onChange: (t: TabKey) => void; bottomInset?: number; onLongPressHome?: () => void }) {
   return (
     <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 14, paddingBottom: Math.max(12, bottomInset + 8) }} pointerEvents="box-none">
       <View
@@ -262,8 +263,10 @@ export function ThemeSwitch() {
 
 /** هيدر التطبيق الجديد: أيقونة الحساب + مفتاح الوضع. */
 export function AppHeader({ onAccount, unread = 0 }: { onAccount: () => void; unread?: number }) {
+  // safe area: الهيدر بيرسم جوه الشاشة مش تحت شريط الحالة
+  const insets = useSafeAreaInsets();
   return (
-    <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 10, paddingBottom: 8 }}>
+    <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: insets.top + 10, paddingBottom: 8 }}>
       <ThemeSwitch />
       <Pressable onPress={onAccount} accessibilityLabel="حسابي" style={{ width: 46, height: 46, borderRadius: 15, backgroundColor: T.card, borderWidth: 1, borderColor: T.border, alignItems: "center", justifyContent: "center" }}>
         <Feather name="user" size={22} color={T.brick} />

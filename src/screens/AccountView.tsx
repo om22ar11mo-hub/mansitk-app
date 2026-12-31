@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { T, F, shadowCard } from "../parity";
+import EmailCard from "./EmailCard";
+import type { AccountEmailApi } from "../lib/accountEmail";
 
 export type AccountData = {
   notice?: any;
@@ -37,6 +39,7 @@ type Props = {
   onCheckUpdate?: () => void;
   onEnableNotifications?: () => void;
   onLogout?: () => void;
+  emailApi?: AccountEmailApi;
 };
 
 /** حسابي — بسيط: بياناتي، ودراستي/الإعدادات/المساعدة كل واحدة بتفتح وتقفل. */
@@ -46,12 +49,12 @@ export default function AccountView(props: Props) {
 
   return (
     <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 170 }} showsVerticalScrollIndicator={false}>
-      <View style={{ alignItems: "center", marginTop: 8 }}>
+      <View style={{ alignItems: "center", marginTop: 8, paddingHorizontal: 10 }}>
         <View style={{ width: 92, height: 92, borderRadius: 46, backgroundColor: T.brick, alignItems: "center", justifyContent: "center" }}>
           <Text style={{ fontFamily: F.xbold, fontSize: 34, color: T.onBrick }}>{data.initial || "ط"}</Text>
         </View>
-        <Text style={{ fontFamily: F.xbold, fontSize: 21, lineHeight: 32, color: T.onBg, marginTop: 10 }}>{data.name || "طالب"}</Text>
-        <Text style={{ fontFamily: F.body, fontSize: 12, color: T.onBg, opacity: 0.7, marginTop: 2 }}>
+        <Text numberOfLines={1} style={{ fontFamily: F.xbold, fontSize: 21, lineHeight: 32, color: T.onBg, marginTop: 10 }}>{data.name || "طالب"}</Text>
+        <Text numberOfLines={2} style={{ fontFamily: F.body, fontSize: 12, lineHeight: 20, color: T.onBg, opacity: 0.7, marginTop: 2, textAlign: "center" }}>
           {[data.grade, data.track].filter(Boolean).join(" · ") || "بياناتك الدراسية"}
         </Text>
       </View>
@@ -61,6 +64,8 @@ export default function AccountView(props: Props) {
         <Row label="اللي نزّلته" value={data.downloads.length ? `${data.downloads.length} ملف` : "مفيش"} onPress={props.onOpenLibrary} />
         <Row label="اسمي" value={data.name} onPress={() => props.onRename?.(data.name)} />
       </Section>
+
+      <EmailCard api={props.emailApi} />
 
       <Section title="الإعدادات" id="settings" open={open} onToggle={setOpen}>
         <Row label="الإشعارات" value="مفعّلة" onPress={props.onEnableNotifications} />
@@ -98,10 +103,12 @@ function Section({ title, id, open, onToggle, children }: { title: string; id: s
 
 function Row({ label, value, onPress }: { label: string; value?: string; onPress?: () => void }) {
   return (
-    <Pressable onPress={onPress} style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: T.border }}>
-      <Text style={{ fontFamily: F.bold, fontSize: 13.5, color: T.ink }}>{label}</Text>
-      <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 6 }}>
-        {!!value && <Text style={{ fontFamily: F.body, fontSize: 12, color: T.inkSoft }}>{value}</Text>}
+    <Pressable onPress={onPress} style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingVertical: 13, gap: 12, borderBottomWidth: 1, borderBottomColor: T.border }}>
+      <Text style={{ fontFamily: F.bold, fontSize: 13.5, color: T.ink, flexShrink: 0 }}>{label}</Text>
+      <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 6, flexShrink: 1 }}>
+        {!!value && (
+          <Text numberOfLines={1} ellipsizeMode="tail" style={{ fontFamily: F.body, fontSize: 12, color: T.inkSoft, flexShrink: 1, textAlign: "right" }}>{value}</Text>
+        )}
         <Feather name="chevron-left" size={15} color={T.inkSoft} />
       </View>
     </Pressable>

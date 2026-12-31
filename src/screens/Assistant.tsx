@@ -5,11 +5,13 @@ import {
 } from "react-native";
 import { ChatTurn, askAssistant } from "../lib/ai";
 import { PaletteAlias, radius, useTheme } from "../theme";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const GREETING = "أنا أبو العريف ✨ مساعدك في المنصة. اسألني في أي مادة، أو قوللي إيه اللي واقف معاك.";
 
 export default function Assistant() {
   const { C } = useTheme();
+  const insets = useSafeAreaInsets();
   const s = useMemo(() => makeStyles(C), [C]);
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [text, setText] = useState("");
@@ -38,8 +40,8 @@ export default function Assistant() {
   const rows: ChatTurn[] = turns.length ? turns : [{ role: "assistant", content: GREETING }];
 
   return (
-    <KeyboardAvoidingView style={s.wrap} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <View style={s.header}>
+    <KeyboardAvoidingView style={[s.wrap, { paddingBottom: 84 + insets.bottom }]} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <View style={[s.header, { paddingTop: insets.top + 14 }]}>
         <View style={s.owlBadge}>
           <Image source={require("../../assets/logo/mansitk-owl-normal.png")} style={s.owl} />
         </View>
@@ -99,8 +101,8 @@ const makeStyles = (C: PaletteAlias) => StyleSheet.create({
   header: { flexDirection: "row-reverse", alignItems: "center", gap: 10, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 8 },
   owlBadge: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.surface, borderWidth: 1.5, borderColor: C.line, alignItems: "center", justifyContent: "center", overflow: "hidden" },
   owl: { width: 40, height: 40, resizeMode: "contain" },
-  title: { color: C.ink, fontSize: 18, fontWeight: "800", textAlign: "right", writingDirection: "rtl" },
-  sub: { color: C.muted, fontSize: 11, textAlign: "right", writingDirection: "rtl", marginTop: 2 },
+  title: { color: C.creamText, fontSize: 18, lineHeight: 26, fontWeight: "800", textAlign: "right", writingDirection: "rtl", flexShrink: 1 },
+  sub: { color: C.creamText, opacity: 0.7, fontSize: 11, lineHeight: 17, textAlign: "right", writingDirection: "rtl", marginTop: 2 },
   error: { color: C.brick, textAlign: "center", fontSize: 12, paddingHorizontal: 16, marginBottom: 6 },
   list: { padding: 12, gap: 8, paddingBottom: 16 },
   row: { flexDirection: "row" },

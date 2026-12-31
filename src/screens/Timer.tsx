@@ -8,6 +8,7 @@ import { cancel, scheduleInSeconds } from "../lib/notify";
 import { WALLPAPERS, savedWallpaper } from "../lib/wallpapers";
 import { T, F } from "../parity";
 import { setFullscreen } from "../ui/fullscreen";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const SESSIONS = [
   { label: "بومودورو ٢٥", minutes: 25 },
@@ -34,6 +35,7 @@ export default function Timer({
     return () => setFullscreen(false);
   }, []);
 
+  const insets = useSafeAreaInsets();
   const [stats, setStats] = useState<Stats | null>(null);
   const [index, setIndex] = useState(1);
   const [remaining, setRemaining] = useState(SESSIONS[1].minutes * 60);
@@ -109,7 +111,7 @@ export default function Timer({
     <View style={{ flex: 1, backgroundColor: wall.from }}>
       <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "55%", backgroundColor: wall.to }} />
 
-      <ScrollView contentContainerStyle={{ paddingTop: 18, paddingBottom: 130 }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 18, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16 }}>
           <Text style={{ fontFamily: F.display, fontSize: 24, color: onDark ? "#FFFFFF" : T.ink }}>جلسة تركيز</Text>
           {!!onClose && (
@@ -125,7 +127,7 @@ export default function Timer({
           </Text>
         ) : null}
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingVertical: 14, flexDirection: "row" }} style={{ direction: "rtl" }}>
+        <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", justifyContent: "center", gap: 8, paddingHorizontal: 16, paddingVertical: 14 }}>
           {SESSIONS.map((session, i) => {
             const on = i === index;
             return (
@@ -144,7 +146,7 @@ export default function Timer({
               </Pressable>
             );
           })}
-        </ScrollView>
+        </View>
 
         <View style={{ alignItems: "center", justifyContent: "center", marginTop: 6 }}>
           <Svg width={240} height={240}>
@@ -203,6 +205,11 @@ export default function Timer({
             })}
           </View>
         ) : null}
+
+        <View style={{ flex: 1 }} />
+        <Text style={{ fontFamily: F.body, fontSize: 11.5, lineHeight: 20, color: onDark ? "rgba(255,255,255,0.7)" : T.inkSoft, textAlign: "center", paddingHorizontal: 28, paddingBottom: 8 }}>
+          الجلسة بتتحفظ لوحدها · الإشعار بيوصلك حتى لو الشاشة قفلت
+        </Text>
       </ScrollView>
     </View>
   );
