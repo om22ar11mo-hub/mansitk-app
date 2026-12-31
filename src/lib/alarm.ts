@@ -1,38 +1,58 @@
 import { NativeModules, Platform } from "react-native";
 
 type AlarmNative = {
-  schedule: (atMillis: number, label: string) => Promise<boolean>;
-  cancel: () => Promise<boolean>;
-  next: () => Promise<number>;
+  scheduleAt: (id: string, atMillis: number, label: string) => Promise<boolean>;
+  scheduleDaily: (id: string, hour: number, minute: number, label: string) => Promise<boolean>;
+  cancel: (id: string) => Promise<boolean>;
+  cancelAll: () => Promise<boolean>;
+  next: (id: string) => Promise<number>;
 };
 
-const native: AlarmNative | undefined = Platform.OS === "android" ? NativeModules.MansitkAlarm : undefined;
+const native: AlarmNative | undefined = Platform.OS === "android" ? (NativeModules.MansitkAlarm as AlarmNative) : undefined;
 
-/** منبه المسألة: بيشتغل بكود أندرويد أصلي (شاشة كاملة فوق القفل). */
+/** منبه المسألة: كود أندرويد أصلي — شاشة كاملة فوق القفل بترن لحد ما تتحل ٣ مسائل. */
 export function alarmAvailable(): boolean {
   return !!native;
 }
 
-export async function scheduleAlarm(at: Date, label = "منبه المسألة"): Promise<boolean> {
+/** منبه لوقت محدد (مرة واحدة). */
+export async function scheduleAlarmAt(id: string, at: Date, label = "منبه المسألة"): Promise<boolean> {
   if (!native) return false;
   try {
-    return await native.schedule(at.getTime(), label);
+    return await native.scheduleAt(id, at.getTime(), label);
   } catch {
     return false;
   }
 }
 
-export async function cancelAlarm(): Promise<void> {
+/** منبه كل يوم على الساعة والدقيقة دي (منبه الصلاة). */
+export async function scheduleAlarmDaily(id: string, hour: number, minute: number, label: string): Promise<boolean> {
+  if (!native) return false;
+  try {
+    return await native.scheduleDaily(id, hour, minute, label);
+  } catch {
+    return false;
+  }
+}
+
+export async function cancelAlarm(id: string): Promise<void> {
   if (!native) return;
   try {
-    await native.cancel();
+    await native.cancel(id);
   } catch {}
 }
 
-export async function nextAlarmAt(): Promise<number> {
+export async function cancelAllAlarms(): Promise<void> {
+  if (!native) return;
+  try {
+    await native.cancelAll();
+  } catch {}
+}
+
+export async function nextAlarmAt(id: string): Promise<number> {
   if (!native) return 0;
   try {
-    return await native.next();
+    return await native.next(id);
   } catch {
     return 0;
   }

@@ -1,4 +1,5 @@
 import * as FileSystem from "expo-file-system/legacy";
+import { localTimings } from "./prayerCalc";
 
 // مواقيت الصلاة من Aladhan (مجاني، من غير مفتاح) — نفس المصدر اللي الموقع بيستخدمه.
 // بنخزّن مواقيت اليوم على الجهاز، فبتشتغل من غير نت، وبنحدّثها مرة كل يوم.
@@ -87,9 +88,12 @@ export async function getTimings(cityId: string): Promise<Timings | null> {
     await FileSystem.writeAsStringAsync(FILE, JSON.stringify({ dateKey: today, cityId, timings }));
     return timings;
   } catch {
-    // من غير نت: بنرجّع آخر مواقيت محفوظة لو كانت لنفس المدينة
-    if (cache && cache.cityId === cityId && cache.timings) return cache.timings;
-    return null;
+    // من غير نت: بنحسبها على الجهاز — عشان منبه الصلاة يضرب من غير ما يعتمد على النت
+    const local = localTimings(city.lat, city.lng);
+    try {
+      await FileSystem.writeAsStringAsync(FILE, JSON.stringify({ dateKey: today, cityId, timings: local }));
+    } catch {}
+    return local;
   }
 }
 

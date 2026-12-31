@@ -18,14 +18,7 @@ export default function AdhkarScreen({ onClose }: { onClose: () => void }) {
   const done = MORNING_EVENING.filter((a) => (counts[a.id] ?? 0) >= a.repeat).length;
 
   return (
-    <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 20, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
-      <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-        <Title size={24}>أذكار الصباح والمساء</Title>
-        <Pressable onPress={onClose} hitSlop={8} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: T.card, alignItems: "center", justifyContent: "center" }}>
-          <Feather name="x" size={18} color={T.inkSoft} />
-        </Pressable>
-      </View>
-      <Small style={{ marginBottom: 14 }}>
+    <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 20, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>      <Small style={{ marginBottom: 14 }}>
         خلّصت {done} من {MORNING_EVENING.length} — دوس على الذكر عشان تعدّه.
       </Small>
 

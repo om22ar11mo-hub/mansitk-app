@@ -40,18 +40,7 @@ export default function Assistant() {
   const rows: ChatTurn[] = turns.length ? turns : [{ role: "assistant", content: GREETING }];
 
   return (
-    <KeyboardAvoidingView style={s.wrap} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <View style={[s.header, { paddingTop: insets.top + 14 }]}>
-        <View style={s.owlBadge}>
-          <Image source={require("../../assets/logo/mansitk-owl-normal.png")} style={s.owl} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={s.title}>أبو العريف</Text>
-          <Text style={s.sub}>مساعدك في المنصة</Text>
-        </View>
-      </View>
-
-      {error ? <Text style={s.error}>{error}</Text> : null}
+    <KeyboardAvoidingView style={s.wrap} behavior={Platform.OS === "ios" ? "padding" : undefined}>      {error ? <Text style={s.error}>{error}</Text> : null}
 
       <FlatList
         ref={listRef}

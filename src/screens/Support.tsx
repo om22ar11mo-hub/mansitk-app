@@ -45,13 +45,6 @@ export default function Support({ onClose }: { onClose: () => void }) {
 
   return (
     <View style={s.wrap}>
-      <View style={s.header}>
-        <Pressable onPress={onClose} hitSlop={12}>
-          <Text style={s.close}>رجوع</Text>
-        </Pressable>
-        <Text style={s.title}>نفسي ومعنوي</Text>
-      </View>
-
       <ScrollView contentContainerStyle={s.content}>
         <Text style={s.sectionTitle}>إيه مزاجك النهارده؟</Text>
         <View style={s.moods}>

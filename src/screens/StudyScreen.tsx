@@ -16,8 +16,6 @@ type Props = {
 export default function StudyScreen(props: Props) {
   return (
     <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
-      <Text style={{ fontFamily: F.xbold, fontSize: 23, color: T.onBg, textAlign: "right", marginTop: 6 }}>ذاكر</Text>
-
       <Head title="ابدأ" />
       <Row icon="clock" title="مساعد الدراسة" sub="جلسة تركيز بمؤقت" onPress={props.onTimer} />
       <Row icon="calendar" title="منظّم المذاكرة" sub="خطة يومك وأسبوعك" onPress={props.onTimer} />

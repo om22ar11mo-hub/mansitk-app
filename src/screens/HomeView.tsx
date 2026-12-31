@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import React, { useMemo, useRef, useState } from "react";
+import { Animated, Easing, PanResponder, Pressable, ScrollView, Text, View } from "react-native";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import Svg, { Path } from "react-native-svg";
 import { F, T, shadowCard } from "../parity";
@@ -35,6 +35,7 @@ type Props = {
   onOpenQuran?: () => void;
   onOpenSign?: () => void;
   onOpenPeer?: () => void;
+  onOpenStudy?: () => void;
   onOpenSubject?: (s: string) => void;
   onAddSubject?: () => void;
   onExplain?: () => void;
@@ -43,7 +44,8 @@ type Props = {
   onDismissNotice?: () => void;
 };
 
-const SKY_H = 176;
+const STRIP_H = 68;
+const STRIP_OPEN = 272;
 
 /** الرئيسية — «يلا نكمّل» وكروت النهارده، ومنظر السما بيتكشف لما تسحب لتحت. */
 export default function HomeView(props: Props) {
@@ -64,14 +66,14 @@ export default function HomeView(props: Props) {
   return (
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
-        <SkyScene daily={daily} onPress={() => props.onOpenTimer?.()} />
+        <PrayerStrip daily={daily} onPress={() => props.onOpenTimer?.()} />
         <View style={{ paddingHorizontal: 16 }}>
           <Text style={{ fontFamily: F.body, fontSize: 12, color: T.onBg, opacity: 0.75, textAlign: "right", marginTop: 14 }}>{greeting}</Text>
           <Text style={{ fontFamily: F.xbold, fontSize: 24, lineHeight: 36, color: T.onBg, textAlign: "right" }}>يلا نكمّل</Text>
 
           {!!last && (
-            <Pressable onPress={props.onOpenBook} style={[{ marginTop: 14, borderRadius: 22, borderWidth: 1, borderColor: T.border, backgroundColor: T.card, padding: 16 }, shadowCard]}>
-              <Text style={{ fontFamily: F.body, fontSize: 12, color: T.inkSoft, textAlign: "right" }}>كمّل من مكانك</Text>
+            <Pressable onPress={props.onOpenBook} style={[{ marginTop: 12, borderRadius: 22, borderWidth: 1, borderColor: T.border, backgroundColor: T.card, padding: 16 }, shadowCard]}>
+              <Text style={{ fontFamily: F.body, fontSize: 13, color: T.inkSoft, textAlign: "right" }}>كمّل من مكانك</Text>
               <Text numberOfLines={1} style={{ fontFamily: F.xbold, fontSize: 18, lineHeight: 28, color: T.ink, textAlign: "right", marginTop: 2 }}>{last.title}</Text>
               <View style={{ height: 6, borderRadius: 6, backgroundColor: T.border, marginVertical: 10, overflow: "hidden" }}>
                 <View style={{ height: 6, width: `${Math.round((last.page / Math.max(1, last.pages)) * 100)}%`, backgroundColor: T.brick }} />
@@ -84,6 +86,27 @@ export default function HomeView(props: Props) {
               </View>
             </Pressable>
           )}
+
+          {/* مداخل الأقسام — التنقل بقى من هنا بدل الشريط السفلي */}
+          <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
+            {[
+              { key: "library", label: "المكتبة", icon: "book-open", onPress: props.onOpenLibrary },
+              { key: "study", label: "ذاكر", icon: "clipboard", onPress: props.onOpenStudy },
+              { key: "reviews", label: "المراجعات", icon: "film", onPress: props.onOpenTeachers },
+              { key: "chat", label: "الدردشة", icon: "message-circle", onPress: props.onOpenPeer },
+            ].map((sec) => (
+              <Pressable
+                key={sec.key}
+                onPress={sec.onPress}
+                style={[{ width: "48.5%", borderRadius: 20, borderWidth: 1, borderColor: T.border, backgroundColor: T.card, padding: 13, flexDirection: "row-reverse", alignItems: "center", gap: 10 }, shadowCard]}
+              >
+                <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: T.surface2, alignItems: "center", justifyContent: "center" }}>
+                  <Feather name={sec.icon as any} size={19} color={T.brick} />
+                </View>
+                <Text style={{ fontFamily: F.xbold, fontSize: 14, color: T.ink, flex: 1, textAlign: "right" }}>{sec.label}</Text>
+              </Pressable>
+            ))}
+          </View>
 
           <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 10, alignItems: "stretch" }}>
             <Pressable onPress={props.onOpenTimer} style={[{ flex: 1, borderRadius: 22, borderWidth: 1, borderColor: T.border, backgroundColor: T.card, padding: 16 }, shadowCard]}>
@@ -227,30 +250,83 @@ function Collapsible({
   );
 }
 
-/** منظر السما + مواقيت اليوم — بيتكشف لما تسحب لتحت أو تدوس كارت الصلاة. */
-function SkyScene({ daily, onPress }: { daily: DailyData; onPress: () => void }) {
+/** شريط الصلاة — رفيع في الأول (الصلاة الجاية بس)، وبيتفتح بالسحب لتحت على الخمس صلوات. */
+function PrayerStrip({ daily, onPress }: { daily: DailyData; onPress: () => void }) {
+  const [open, setOpen] = useState(false);
+  const anim = useRef(new Animated.Value(STRIP_H)).current;
+
+  const toggle = (to: boolean) => {
+    if (to === open) return;
+    setOpen(to);
+    Animated.timing(anim, {
+      toValue: to ? STRIP_OPEN : STRIP_H,
+      duration: 280,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    }).start();
+  };
+
+  const pan = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_e, g) => Math.abs(g.dy) > 6,
+      onPanResponderRelease: (_e, g) => {
+        if (g.dy > 16) toggle(true);
+        else if (g.dy < -16) toggle(false);
+      },
+    }),
+  ).current;
+
+  const rows = (daily.times ?? []).filter((t) => t.label !== "الشروق");
+  const nextLabel = daily.prayer?.label;
+
   return (
-    <View style={{ height: SKY_H, backgroundColor: T.tealDeep, overflow: "hidden" }}>
-      <Svg width="100%" height={120} style={{ position: "absolute", bottom: 0, left: 0 }} viewBox="0 0 400 110" preserveAspectRatio="none">
-        <Path d="M0 70Q90 20 190 70T400 50V110H0z" fill={T.headerTop} opacity={0.85} />
-        <Path d="M0 95Q120 50 240 92T400 85V110H0z" fill={T.cream} />
-      </Svg>
-      <Pressable onPress={onPress} style={{ paddingTop: 18, paddingHorizontal: 16 }}>
-        <Text style={{ fontFamily: F.body, fontSize: 11.5, color: T.creamText, textAlign: "center", opacity: 0.85 }}>الصلاة الجاية</Text>
-        <Text style={{ fontFamily: F.xbold, fontSize: 24, color: T.creamText, textAlign: "center" }}>
-          {daily.prayer ? `${daily.prayer.label} ${daily.prayer.time}` : "—"}
-        </Text>
-        <View style={{ flexDirection: "row-reverse", justifyContent: "center", gap: 12, marginTop: 8 }}>
-          {(daily.times ?? []).slice(0, 4).map((t) => (
-            <Text key={t.label} style={{ fontFamily: F.body, fontSize: 11, color: T.creamText, opacity: 0.8 }}>
-              {t.label} {t.time}
+    <Animated.View style={{ height: anim, backgroundColor: T.tealDeep, overflow: "hidden" }} {...pan.panHandlers}>
+      <Pressable
+        onPress={() => toggle(!open)}
+        style={{ height: STRIP_H, flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16 }}
+      >
+        <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 10 }}>
+          <View style={{ width: 34, height: 34, borderRadius: 12, backgroundColor: "rgba(246,236,220,0.14)", alignItems: "center", justifyContent: "center" }}>
+            <Feather name="bell" size={16} color={T.creamText} />
+          </View>
+          <View>
+            <Text style={{ fontFamily: F.body, fontSize: 11, color: T.creamText, opacity: 0.75, textAlign: "right" }}>الصلاة الجاية</Text>
+            <Text style={{ fontFamily: F.xbold, fontSize: 15, color: T.creamText, textAlign: "right" }}>
+              {daily.prayer ? `${daily.prayer.label} · ${daily.prayer.time}` : "مواقيت الصلاة"}
             </Text>
-          ))}
+          </View>
         </View>
+        <Feather name={open ? "chevron-up" : "chevron-down"} size={18} color={T.creamText} />
       </Pressable>
-      <View style={{ position: "absolute", top: SKY_H - 34, left: 0, right: 0, alignItems: "center" }} pointerEvents="none">
-        <Text style={{ fontFamily: F.body, fontSize: 10, color: T.creamText, opacity: 0.45 }}>اسحب لتحت تشوف المنظر</Text>
+
+      <View style={{ paddingHorizontal: 16, paddingBottom: 12, gap: 4 }}>
+        {rows.map((t) => {
+          const on = t.label === nextLabel;
+          return (
+            <Pressable
+              key={t.label}
+              onPress={onPress}
+              style={{
+                flexDirection: "row-reverse",
+                alignItems: "center",
+                justifyContent: "space-between",
+                paddingVertical: 8,
+                paddingHorizontal: 12,
+                borderRadius: 12,
+                backgroundColor: on ? "rgba(246,236,220,0.16)" : "transparent",
+              }}
+            >
+              <Text style={{ fontFamily: on ? F.xbold : F.body, fontSize: 13, color: T.creamText }}>{t.label}</Text>
+              <Text style={{ fontFamily: on ? F.xbold : F.body, fontSize: 13, color: T.creamText, opacity: on ? 1 : 0.8 }}>{t.time}</Text>
+            </Pressable>
+          );
+        })}
+        {!rows.length && (
+          <Text style={{ fontFamily: F.body, fontSize: 12, color: T.creamText, opacity: 0.75, textAlign: "right" }}>
+            افتح «مواقيت الصلاة» من أدوات ذاكر عشان تظبط المدينة.
+          </Text>
+        )}
       </View>
-    </View>
+    </Animated.View>
   );
 }

@@ -283,3 +283,21 @@ export function AppHeader({ onAccount, unread = 0 }: { onAccount: () => void; un
     </View>
   );
 }
+
+/** شريط علوي ثابت لكل شاشة غير الرئيسية: سهم رجوع + عنوان الشاشة. */
+export function ScreenBar({ title, onBack }: { title: string; onBack: () => void }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 10, paddingHorizontal: 12, paddingTop: insets.top + 8, paddingBottom: 8 }}>
+      <Pressable
+        onPress={onBack}
+        hitSlop={10}
+        accessibilityLabel="رجوع"
+        style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: T.card, borderWidth: 1, borderColor: T.border, alignItems: "center", justifyContent: "center" }}
+      >
+        <Feather name="chevron-right" size={22} color={T.brick} />
+      </Pressable>
+      <Text numberOfLines={1} style={{ flex: 1, fontFamily: F.xbold, fontSize: 18, lineHeight: 26, color: T.onBg, textAlign: "right" }}>{title}</Text>
+    </View>
+  );
+}

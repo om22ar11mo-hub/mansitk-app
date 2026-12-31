@@ -17,14 +17,7 @@ const TOOLS: { key: ToolKey; icon: string; label: string; sub: string }[] = [
 /** أدوات التطبيق الزيادة — نفس لغة المنصة البصرية. */
 export default function ToolsScreen({ onOpen, onClose }: { onOpen: (k: ToolKey) => void; onClose: () => void }) {
   return (
-    <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 20, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
-      <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-        <Title size={24}>أدواتي</Title>
-        <Pressable onPress={onClose} hitSlop={8} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: T.card, alignItems: "center", justifyContent: "center" }}>
-          <Feather name="x" size={18} color={T.inkSoft} />
-        </Pressable>
-      </View>
-      <Small style={{ marginBottom: 14 }}>كل الأدوات دي بتشتغل من غير إنترنت.</Small>
+    <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 20, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>      <Small style={{ marginBottom: 14 }}>كل الأدوات دي بتشتغل من غير إنترنت.</Small>
 
       <View style={{ gap: 11 }}>
         {[0, 2, 4].map((start) => (

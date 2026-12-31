@@ -38,9 +38,6 @@ export default function LibraryView(props: Props) {
       showsVerticalScrollIndicator={false}
       ListHeaderComponent={
         <View>
-          <Text style={{ fontFamily: F.xbold, fontSize: 24, lineHeight: 36, color: T.onBg, textAlign: "right", marginTop: 6 }}>المكتبة</Text>
-          <Text style={{ fontFamily: F.body, fontSize: 12, color: T.onBg, opacity: 0.7, textAlign: "right", marginTop: 2 }}>{data.total}</Text>
-
           <View style={{ gap: 9, marginTop: 14 }}>
             <Row icon="edit-3" title="ملاحظاتي" sub="اللي كتبته" onPress={props.onOpenNotes} />
             <Row icon="book-open" title="أحاديث وآيات" sub="لكل يوم" onPress={props.onOpenHadith} />

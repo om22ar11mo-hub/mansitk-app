@@ -123,8 +123,8 @@ class AlarmActivity : Activity() {
   }
 
   private fun nextProblem() {
-    val a = Random.nextInt(11, 49)
-    val b = Random.nextInt(11, 49)
+    val a = Random.nextInt(11, 50)
+    val b = Random.nextInt(11, 50)
     answer = a + b
     question.text = "$a + $b"
     input.setText("")
@@ -143,8 +143,9 @@ class AlarmActivity : Activity() {
         nextProblem()
       }
     } else {
-      message.text = "غلط، جرّب مسألة تانية"
-      nextProblem()
+      // غلط: الرنين بيفضل شغال والسؤال نفسه بيتكرر — مفيش مؤقت ومفيش إغلاق غير بالحل
+      message.text = "غلط — ركز تاني"
+      input.setText("")
     }
   }
 

@@ -43,13 +43,6 @@ export default function NotesScreen() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-      <View style={{ paddingHorizontal: 16, paddingTop: 6 }}>
-        <Text style={{ fontFamily: F.xbold, fontSize: 24, lineHeight: 36, color: T.onBg, textAlign: "right" }}>ملاحظاتي</Text>
-        <Text style={{ fontFamily: F.body, fontSize: 12, color: T.onBg, opacity: 0.7, textAlign: "right", marginTop: 2 }}>
-          {notes.length ? `${notes.length} ملاحظة على جهازك` : "لسه مفيش ملاحظات"}
-        </Text>
-      </View>
-
       <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
         <View style={[{ borderRadius: 20, borderWidth: 1, borderColor: T.border, backgroundColor: T.card, padding: 12 }, shadowCard]}>
           <TextInput

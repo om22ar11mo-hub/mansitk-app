@@ -28,6 +28,7 @@ type Props = {
   onOpenLibrary: () => void;
   onOpenReviews: () => void;
   onOpenChat: () => void;
+  onOpenStudy?: () => void;
   onOpenAssistant: () => void;
   onOpenSupport: () => void;
   onOpenAccount: () => void;
@@ -148,6 +149,7 @@ export default function Home(props: Props) {
       onOpenQuran={props.onOpenQuran}
       onOpenSign={() => alertDialog("لغة الإشارة", "هتيجي في التحديث الجاي.")}
       onOpenPeer={props.onOpenChat}
+      onOpenStudy={props.onOpenStudy}
       onOpenSubject={() => props.onOpenLibrary()}
       onAddSubject={() => props.onOpenLibrary()}
       onExplain={() => props.onOpenAssistant()}

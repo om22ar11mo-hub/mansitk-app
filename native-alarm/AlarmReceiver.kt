@@ -10,26 +10,31 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 
-/** لما المنبه يضرب: بنحاول نفتح شاشة المسألة فوق القفل، ولو مش ممكن بنبعت إشعار بصوت. */
+/** لما المنبه يضرب: بنفتح شاشة المسألة فوق القفل، وبنبعت إشعار بصوت كخطة بديلة. */
 class AlarmReceiver : BroadcastReceiver() {
   override fun onReceive(ctx: Context, intent: Intent?) {
-    val label = AlarmScheduler.label(ctx)
+    val id = intent?.getStringExtra("id") ?: "manual"
+    val label = AlarmScheduler.label(ctx, id)
     val full = Intent(ctx, AlarmActivity::class.java)
       .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+      .putExtra("id", id)
       .putExtra("label", label)
 
-    var opened = false
     try {
       ctx.startActivity(full)
-      opened = true
     } catch (_: Exception) {
     }
 
-    notifyFallback(ctx, label)
-    if (opened) { /* الشاشة نفسها هي التجربة الأساسية */ }
+    notifyFallback(ctx, id, label)
+
+    // منبه الصلاة بيتعاد لوحده بكرة على نفس الساعة
+    try {
+      AlarmScheduler.rearmIfDaily(ctx, id)
+    } catch (_: Exception) {
+    }
   }
 
-  private fun notifyFallback(ctx: Context, label: String) {
+  private fun notifyFallback(ctx: Context, id: String, label: String) {
     val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
       val ch = NotificationChannel("mansitk_alarm", "منبه المسألة", NotificationManager.IMPORTANCE_HIGH)
@@ -37,7 +42,8 @@ class AlarmReceiver : BroadcastReceiver() {
       nm.createNotificationChannel(ch)
     }
     val open = PendingIntent.getActivity(
-      ctx, 4244, Intent(ctx, AlarmActivity::class.java).putExtra("label", label),
+      ctx, 4244 + id.hashCode(),
+      Intent(ctx, AlarmActivity::class.java).putExtra("id", id).putExtra("label", label),
       PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
     val n = NotificationCompat.Builder(ctx, "mansitk_alarm")
@@ -51,7 +57,7 @@ class AlarmReceiver : BroadcastReceiver() {
       .addAction(0, "افتح وحل", open)
       .build()
     try {
-      NotificationManagerCompat.from(ctx).notify(4245, n)
+      NotificationManagerCompat.from(ctx).notify(4245 + id.hashCode(), n)
     } catch (_: SecurityException) {
     }
   }

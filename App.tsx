@@ -32,8 +32,7 @@ import StudyScreen from "./src/screens/StudyScreen";
 import NotesScreen from "./src/screens/NotesScreen";
 import HadithScreen from "./src/screens/HadithScreen";
 import Reader from "./src/screens/Reader";
-import G4Nav, { TabKey } from "./src/components/G4Nav";
-import { NAV_PILL_HEIGHT } from "./src/chrome";
+import { ScreenBar, TabKey } from "./src/chrome";
 import { SideDrawer, AppHeader } from "./src/chrome";
 import ToolsScreen from "./src/screens/ToolsScreen";
 import PrayerScreen from "./src/screens/PrayerScreen";
@@ -112,8 +111,6 @@ type Overlay = "notes" | "hadith" | "students" | "account" | "assistant" | "time
 function Shell() {
   const { C, themeId, setTheme } = useTheme();
   const insets = useSafeAreaInsets();
-  // مساحة الشريط العايم: المحتوى مبيوصلش تحته خالص
-  const navSpace = NAV_PILL_HEIGHT + Math.max(12, insets.bottom + 8) + 8;
   const fullScreen = useFullscreen();
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
@@ -122,7 +119,6 @@ function Shell() {
   const [reading, setReading] = useState<{ uri: string; title: string } | null>(null);
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [unread, setUnread] = useState(0);
-  const [drawerArmed, setDrawerArmed] = useState(false);
   const [room, setRoom] = useState<{ key: string | null; name: string } | null>(null);
   const winW = Dimensions.get("window").width;
 
@@ -185,13 +181,12 @@ function Shell() {
   useEffect(() => {
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       if (reading) { setReading(null); return true; }
-      if (drawerArmed) { setDrawerArmed(false); return true; }
       if (overlay) { setOverlay(null); return true; }
       if (tab !== "home") { setTab("home"); return true; }
       return false;
     });
     return () => sub.remove();
-  }, [reading, drawerArmed, overlay, tab]);
+  }, [reading, overlay, tab]);
 
   // مفيش شاشة انتظار: الهوم بيرسم فورًا من الكاش، والجلسة بتتأكد في الخلفية
 
@@ -208,10 +203,34 @@ function Shell() {
 
   const openBook = (uri: string, title: string) => setReading({ uri, title });
 
-  // التاب المظلل لازم يطابق اللي على الشاشة: «حسابي» مش تاب من الخمسة،
-  // ومحادثة أبو العريف/دردشة الطلاب تبع تاب «الدردشة».
-  const navActive: TabKey | null =
-    overlay === "account" ? null : overlay === "assistant" || overlay === "students" ? "chat" : tab;
+  // عنوان الشريط العلوي + سلوك سهم الرجوع لكل شاشة
+  const OVERLAY_TITLES: Record<string, string> = {
+    account: "حسابي",
+    assistant: "أبو العريف",
+    students: room?.name ?? "دردشة الطلاب",
+    notes: "ملاحظاتي",
+    hadith: "أحاديث وآيات",
+    tools: "أدواتي",
+    prayer: "مواقيت الصلاة",
+    stats: "إحصائياتي",
+    adhkar: "أذكار",
+    wallpapers: "خلفيات",
+    alarm: "المنبه",
+    support: "نفسي ومعنوي",
+    announcements: "الإعلانات",
+    timer: "جلسة تركيز",
+  };
+  const TAB_TITLES: Record<string, string> = {
+    home: "الرئيسية",
+    library: "المكتبة",
+    study: "ذاكر",
+    reviews: "المراجعات",
+    chat: "الدردشة",
+  };
+  const isHome = !overlay && tab === "home" && !reading;
+  const barTitle = overlay ? OVERLAY_TITLES[overlay] ?? "" : TAB_TITLES[tab] ?? "الرئيسية";
+  // الرجوع: من الشاشة الفرعية لأبوها، ومن أي تاب للرئيسية
+  const barBack = () => (overlay ? setOverlay(null) : go("home"));
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
@@ -223,9 +242,10 @@ function Shell() {
         <Reader uri={reading.uri} title={reading.title} onClose={() => { setReading(null); setVisit((v) => v + 1); }} />
       ) : (
         <>
-          {!fullScreen && <AppHeader unread={unread} onAccount={() => setOverlay("account")} />}
+          {!fullScreen && isHome && <AppHeader unread={unread} onAccount={() => setOverlay("account")} />}
+      {!fullScreen && !isHome && <ScreenBar title={barTitle} onBack={barBack} />}
 
-          <View style={{ flex: 1, paddingBottom: fullScreen ? 0 : navSpace }}>
+          <View style={{ flex: 1, paddingBottom: insets.bottom }}>
             {overlay === "tools" ? (
               <ToolsScreen
                 onClose={() => setOverlay(null)}
@@ -270,6 +290,7 @@ function Shell() {
                 onOpenLibrary={() => go("library")}
                 onOpenReviews={() => go("reviews")}
                 onOpenChat={() => go("chat")}
+                onOpenStudy={() => go("study")}
                 onOpenAssistant={() => setOverlay("assistant")}
                 onOpenSupport={() => setOverlay("support")}
                 onOpenAccount={() => go("account")}
@@ -308,23 +329,7 @@ function Shell() {
             )}
           </View>
 
-          <SideDrawer
-            width={Math.round(winW * 0.78)}
-            armed={drawerArmed}
-            onArmedChange={setDrawerArmed}
-            onClose={() => setDrawerArmed(false)}
-            items={[
-              { key: "home", label: "الرئيسية", icon: "home", onPress: () => go("home") },
-              { key: "library", label: "المكتبة", icon: "book-open", onPress: () => go("library") },
-              { key: "reviews", label: "المراجعات", icon: "film", onPress: () => go("reviews") },
-              { key: "chat", label: "الدردشة", icon: "message-circle", onPress: () => go("chat") },
-              { key: "tools", label: "أدواتي", icon: "grid", onPress: () => setOverlay("tools") },
-              { key: "announcements", label: "الإعلانات", icon: "bell", onPress: () => setOverlay("announcements") },
-              { key: "account", label: "تثبيت التطبيق", icon: "download", onPress: () => go("account") },
-            ]}
-          />
 
-          {!fullScreen && <G4Nav active={navActive} onChange={go} onLongPressHome={() => setDrawerArmed(true)} />}
           <DialogHost />
         </>
       )}

@@ -18,8 +18,6 @@ export default function ChatList({ onOpenAssistant, onOpenRoom }: Props) {
   }, []);
   return (
     <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
-      <Text style={{ fontFamily: F.xbold, fontSize: 24, lineHeight: 36, color: T.onBg, textAlign: "right", marginTop: 6 }}>الدردشة</Text>
-
       <View style={{ gap: 10, marginTop: 16 }}>
         <Row icon="zap" title="أبو العريف" sub="اسألني في أي درس" onPress={onOpenAssistant} />
         <Row
