@@ -50,7 +50,7 @@ export default function NotesScreen() {
         </Text>
       </View>
 
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
         <View style={[{ borderRadius: 20, borderWidth: 1, borderColor: T.border, backgroundColor: T.card, padding: 12 }, shadowCard]}>
           <TextInput
             value={text}

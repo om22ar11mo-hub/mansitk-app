@@ -34,7 +34,7 @@ export default function LibraryView(props: Props) {
     <FlatList
       data={data.books}
       keyExtractor={(b) => b.id}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 170 }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 }}
       showsVerticalScrollIndicator={false}
       ListHeaderComponent={
         <View>

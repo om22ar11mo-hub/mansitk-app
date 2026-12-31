@@ -111,7 +111,7 @@ export default function Reviews() {
       data={list}
       keyExtractor={(v, i) => String(v.id ?? i)}
       ListHeaderComponent={header}
-      contentContainerStyle={{ paddingBottom: 110, gap: 12 }}
+      contentContainerStyle={{ paddingBottom: 24, gap: 12 }}
       initialNumToRender={8}
       maxToRenderPerBatch={8}
       windowSize={5}

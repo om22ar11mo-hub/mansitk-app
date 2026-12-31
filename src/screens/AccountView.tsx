@@ -48,7 +48,7 @@ export default function AccountView(props: Props) {
   const [open, setOpen] = useState<string | null>("study");
 
   return (
-    <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 170 }} showsVerticalScrollIndicator={false}>
+    <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
       <View style={{ alignItems: "center", marginTop: 8, paddingHorizontal: 10 }}>
         <View style={{ width: 92, height: 92, borderRadius: 46, backgroundColor: T.brick, alignItems: "center", justifyContent: "center" }}>
           <Text style={{ fontFamily: F.xbold, fontSize: 34, color: T.onBrick }}>{data.initial || "ط"}</Text>

@@ -142,7 +142,7 @@ const makeStyles = (C: PaletteAlias) => StyleSheet.create({
   center: { flex: 1, backgroundColor: "transparent", alignItems: "center", justifyContent: "center" },
   title: { color: C.ink, fontSize: 20, fontFamily: FONT.display, textAlign: "center", paddingTop: 16, writingDirection: "rtl" },
   error: { color: C.brick, textAlign: "center", fontSize: 12, marginTop: 6, paddingHorizontal: 16 },
-  list: { padding: 12, gap: 8, paddingBottom: 104 },
+  list: { padding: 12, gap: 8, paddingBottom: 20 },
   row: { flexDirection: "row-reverse" },
   rowMine: { flexDirection: "row" },
   bubble: { maxWidth: "80%", borderRadius: 16, paddingHorizontal: 12, paddingVertical: 9 },

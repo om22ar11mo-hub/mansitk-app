@@ -28,7 +28,7 @@ function fileHtml(src: string, poster?: string | null): string {
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <style>html,body{margin:0;height:100%;background:#0d0d0d;}video{width:100%;height:100%;background:#000;}</style>
 </head><body>
-<video src="${safe}" controls autoplay playsinline preload="metadata"${poster ? ` poster="${String(poster).replace(/"/g, "&quot;")}"` : ""}></video>
+<video src="${safe}" controls autoplay playsinline preload="metadata" onerror="window.ReactNativeWebView&&window.ReactNativeWebView.postMessage('error')"${poster ? ` poster="${String(poster).replace(/"/g, "&quot;")}"` : ""}></video>
 </body></html>`;
 }
 
@@ -133,6 +133,12 @@ export default function VideoScreen({
               setLoading(false);
               setFailed(true);
             }}
+            onMessage={(e: any) => {
+              if (String(e?.nativeEvent?.data ?? "").indexOf("error") === 0) {
+                setLoading(false);
+                setFailed(true);
+              }
+            }}
           />
         )}
         {loading && !failed && (
@@ -141,6 +147,14 @@ export default function VideoScreen({
           </View>
         )}
       </View>
+
+      {/* مخرج دايمًا موجود: لو يوتيوب رفض التشغيل، الزرار ده تحت إيده على طول */}
+      {!failed && (
+        <Pressable onPress={open} style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 12, paddingBottom: 12 + insets.bottom, backgroundColor: T.cream, borderTopWidth: 1, borderTopColor: T.border }}>
+          <Feather name="external-link" size={14} color={T.brick} />
+          <Text style={{ fontFamily: F.bold, fontSize: 12.5, color: T.brick }}>الفيديو مش شغال؟ افتحه على يوتيوب</Text>
+        </Pressable>
+      )}
     </View>
   );
 }

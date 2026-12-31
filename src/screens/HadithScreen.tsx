@@ -23,7 +23,7 @@ export default function HadithScreen() {
   const ahadith = hadith as Hadith[];
 
   return (
-    <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
+    <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
       <Text style={{ fontFamily: F.xbold, fontSize: 24, lineHeight: 36, color: T.onBg, textAlign: "right" }}>أحاديث وآيات</Text>
 
       <View style={{ flexDirection: "row-reverse", gap: 8, marginTop: 14 }}>

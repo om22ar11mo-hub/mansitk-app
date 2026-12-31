@@ -7,6 +7,7 @@ import { addSession, lastSevenDays, loadStats, minutesToday, streak, Stats } fro
 import { cancel, scheduleInSeconds } from "../lib/notify";
 import { WALLPAPERS, savedWallpaper } from "../lib/wallpapers";
 import { T, F } from "../parity";
+import { Gradient } from "../chrome";
 import { setFullscreen } from "../ui/fullscreen";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -108,8 +109,7 @@ export default function Timer({
   const onDark = wall.id !== "sand";
 
   return (
-    <View style={{ flex: 1, backgroundColor: wall.from }}>
-      <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "55%", backgroundColor: wall.to }} />
+    <Gradient from={wall.from} to={wall.to} style={{ flex: 1 }}>
 
       <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 18, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16 }}>
@@ -211,6 +211,6 @@ export default function Timer({
           الجلسة بتتحفظ لوحدها · الإشعار بيوصلك حتى لو الشاشة قفلت
         </Text>
       </ScrollView>
-    </View>
+    </Gradient>
   );
 }

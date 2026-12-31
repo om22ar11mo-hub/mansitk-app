@@ -10,13 +10,13 @@ const logo = require("../assets/site/logo-white.png");
 const img = (src: any) => (typeof src === "string" ? { uri: src } : src);
 
 /** تدرّج بسيط من غير مكتبة زيادة: شرايط لون متدرّجة فوق بعض. */
-function Gradient({ from, to, children, style }: { from: string; to: string; children: React.ReactNode; style?: any }) {
+export function Gradient({ from, to, children, style }: { from: string; to: string; children: React.ReactNode; style?: any }) {
   const mix = (a: string, b: string, t: number) => {
     const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
     const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
     return `#${pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, "0")).join("")}`;
   };
-  const steps = 10;
+  const steps = 40;
   return (
     <View style={style}>
       <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, overflow: "hidden" }}>
@@ -28,6 +28,10 @@ function Gradient({ from, to, children, style }: { from: string; to: string; chi
     </View>
   );
 }
+
+/** ارتفاع الشريط السفلي العايم: الكبسولة (٦٤) + الهامش السفلي (١٢). */
+export const NAV_PILL_HEIGHT = 64;
+export const NAV_SPACE = NAV_PILL_HEIGHT + 12 + 8;
 
 type HeaderProps = {
   unread?: number;

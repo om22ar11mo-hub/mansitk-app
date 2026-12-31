@@ -7,7 +7,7 @@ import { ChatTurn, askAssistant } from "../lib/ai";
 import { PaletteAlias, radius, useTheme } from "../theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-const GREETING = "أنا أبو العريف ✨ مساعدك في المنصة. اسألني في أي مادة، أو قوللي إيه اللي واقف معاك.";
+const GREETING = "أنا أبو العريف، مساعدك في المنصة. اسألني في أي مادة، أو قوللي إيه اللي واقف معاك.";
 
 export default function Assistant() {
   const { C } = useTheme();
@@ -40,7 +40,7 @@ export default function Assistant() {
   const rows: ChatTurn[] = turns.length ? turns : [{ role: "assistant", content: GREETING }];
 
   return (
-    <KeyboardAvoidingView style={[s.wrap, { paddingBottom: 84 + insets.bottom }]} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView style={s.wrap} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <View style={[s.header, { paddingTop: insets.top + 14 }]}>
         <View style={s.owlBadge}>
           <Image source={require("../../assets/logo/mansitk-owl-normal.png")} style={s.owl} />
@@ -89,7 +89,7 @@ export default function Assistant() {
           multiline
         />
         <Pressable style={[s.send, (!text.trim() || busy) && s.sendOff]} onPress={send} disabled={!text.trim() || busy}>
-          <Text style={s.sendText}>إرسال</Text>
+          <Text style={[s.sendText, (!text.trim() || busy) && s.sendTextOff]}>إرسال</Text>
         </Pressable>
       </View>
     </KeyboardAvoidingView>
@@ -117,7 +117,8 @@ const makeStyles = (C: PaletteAlias) => StyleSheet.create({
   thinkingText: { color: C.muted, fontSize: 12, writingDirection: "rtl" },
   composer: { flexDirection: "row-reverse", alignItems: "flex-end", gap: 8, padding: 10, borderTopWidth: 1.5, borderTopColor: C.line, backgroundColor: C.surface },
   input: { flex: 1, backgroundColor: C.bg, borderWidth: 1.5, borderColor: C.line, borderRadius: radius.button, paddingHorizontal: 14, paddingVertical: 11, color: C.ink, maxHeight: 110, writingDirection: "rtl" },
-  send: { backgroundColor: C.accent, borderRadius: radius.button, paddingHorizontal: 18, paddingVertical: 12 },
-  sendOff: { opacity: 0.4 },
+  send: { backgroundColor: C.accent, borderRadius: radius.button, paddingHorizontal: 18, paddingVertical: 12, alignItems: "center", justifyContent: "center" },
+  sendOff: { backgroundColor: C.accentSoft, borderWidth: 1.5, borderColor: C.line },
   sendText: { color: C.onAccent, fontWeight: "800" },
+  sendTextOff: { color: C.muted },
 });

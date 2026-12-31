@@ -15,7 +15,7 @@ type Props = {
 /** ذاكر — ابدأ / اختبر نفسك / أدوات */
 export default function StudyScreen(props: Props) {
   return (
-    <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 170 }} showsVerticalScrollIndicator={false}>
+    <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
       <Text style={{ fontFamily: F.xbold, fontSize: 23, color: T.onBg, textAlign: "right", marginTop: 6 }}>ذاكر</Text>
 
       <Head title="ابدأ" />

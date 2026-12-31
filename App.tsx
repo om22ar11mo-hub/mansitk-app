@@ -9,7 +9,7 @@ import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 import { Cairo_400Regular, Cairo_600SemiBold, Cairo_700Bold, Cairo_800ExtraBold } from "@expo-google-fonts/cairo";
 import { Lalezar_400Regular } from "@expo-google-fonts/lalezar";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { supabase } from "./src/lib/supabase";
 import { PALETTES, ThemeProvider, useTheme } from "./src/theme";
 import { Card, FONT, Title } from "./src/ui";
@@ -33,6 +33,7 @@ import NotesScreen from "./src/screens/NotesScreen";
 import HadithScreen from "./src/screens/HadithScreen";
 import Reader from "./src/screens/Reader";
 import G4Nav, { TabKey } from "./src/components/G4Nav";
+import { NAV_PILL_HEIGHT } from "./src/chrome";
 import { SideDrawer, AppHeader } from "./src/chrome";
 import ToolsScreen from "./src/screens/ToolsScreen";
 import PrayerScreen from "./src/screens/PrayerScreen";
@@ -110,6 +111,9 @@ type Overlay = "notes" | "hadith" | "students" | "account" | "assistant" | "time
 
 function Shell() {
   const { C, themeId, setTheme } = useTheme();
+  const insets = useSafeAreaInsets();
+  // مساحة الشريط العايم: المحتوى مبيوصلش تحته خالص
+  const navSpace = NAV_PILL_HEIGHT + Math.max(12, insets.bottom + 8) + 8;
   const fullScreen = useFullscreen();
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
@@ -221,7 +225,7 @@ function Shell() {
         <>
           {!fullScreen && <AppHeader unread={unread} onAccount={() => setOverlay("account")} />}
 
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, paddingBottom: fullScreen ? 0 : navSpace }}>
             {overlay === "tools" ? (
               <ToolsScreen
                 onClose={() => setOverlay(null)}
@@ -336,7 +340,7 @@ function Announcements() {
     fetchAnnouncements(30).then(setRows);
   }, []);
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 110, gap: 10 }}>
+    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24, gap: 10 }}>
       <Title>الإعلانات 📢</Title>
       {rows.length === 0 && <Text style={{ fontFamily: FONT.body, color: C.muted, textAlign: "right" }}>مفيش إعلانات دلوقتي.</Text>}
       {rows.map((a) => (
