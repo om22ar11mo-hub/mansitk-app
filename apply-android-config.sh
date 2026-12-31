@@ -94,6 +94,11 @@ PY3
 grep -q 'android:largeHeap' app/src/main/AndroidManifest.xml || sed -i 's/<application /<application android:largeHeap="true" /' app/src/main/AndroidManifest.xml
 
 # ٧) إعدادات Firebase (FCM): الملف + بلجن جوجل، وإلا التوكن مش هيتولّد
+# google-services.json مش في git — بنجيبه من مجلد المفاتيح لو مش موجود في جذر المشروع
+if [ ! -f google-services.json ] && [ -f /workspace/mansitk-app-keys/google-services.json ]; then
+  cp /workspace/mansitk-app-keys/google-services.json ./google-services.json
+fi
+
 if [ -f google-services.json ]; then
   cp google-services.json android/app/google-services.json
 fi

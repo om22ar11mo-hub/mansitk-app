@@ -120,3 +120,20 @@ google-chrome --headless=new --disable-gpu --no-sandbox --hide-scrollbars --forc
 - بعد أي `expo prebuild` **لازم** `apply-android-config.sh` و`apply-alarm.sh`، وإلا التوقيع والحزمة والمنبه بيرجعوا للافتراضي.
 - المستخدم (عمر) بيحكم من تليفونه بصوت — مفيش تأكيد من غير تجربة على جهاز، ومينفعش نبعت معاينة كإثبات.
 - أي توكن GitHub يظهر في أي مخرَج لازم يتغير فورًا (اتعمل مرة).
+
+## google-services.json (إشعارات FCM)
+
+**المكان:** `/workspace/mansitk-app-keys/google-services.json` (صلاحيات ٦٠٠، خارج git — `.gitignore` بيمنعه).
+`apply-android-config.sh` بينسخه لجذر المشروع بعدين لـ`android/app/google-services.json` لو مش موجود.
+
+**القيم اللي جواه (من Firebase Console، مشروع `mansitk-app`):**
+- project_number: `312533656604` · project_id: `mansitk-app` · storage_bucket: `mansitk-app.appspot.com`
+- mobilesdk_app_id: `1:312533656604:android:ba4a59aaf5dea03c9c6bd9` · package: `com.mansitk.app`
+- API key: مفتاح «Android key (auto created by Firebase)» من Google Cloud Console.
+
+**لو البيئة اتمسحت ورجع الملف ناقص:**
+1. Firebase Console → المشروع `mansitk-app` → ⚙️ Project settings → General → تطبيق أندرويد `com.mansitk.app`.
+2. زر **Download google-services.json** (لو التحميل مش واصل للقرص، خد القيم من نفس الصفحة: Project number وApp ID).
+3. مفتاح الـAPI: Google Cloud Console → APIs & Services → Credentials → «Android key (auto created by Firebase)» → **Show key**.
+4. اكتب الملف بنفس السكيما (project_info / client[0].client_info + api_key[0].current_key / configuration_version "1") في `/workspace/mansitk-app-keys/google-services.json`.
+5. تحقق: بعد `expo prebuild` لازم `android/app/build.gradle` يبقى فيه `apply plugin: "com.google.gms.google-services"` و`android/app/src/main/res/values/strings.xml` فيه `google_app_id`.
