@@ -24,3 +24,6 @@ export MANSITK_KEYSTORE_PASSWORD="${MANSITK_KEYSTORE_PASSWORD:-$(cat /workspace/
 echo "EXIT=$?" >> "$LOG"
 tail -3 "$LOG"
 ls -l app/build/outputs/apk/release/app-release.apk
+
+# نسخة الكود على GitHub بعد كل بناء (رسالة الكوميت فيها رقم الإصدار)
+bash "$(dirname "$0")/push-build.sh" || echo "push skipped"
