@@ -11,13 +11,28 @@ async function token(): Promise<string | null> {
   return data.session?.access_token ?? null;
 }
 
+/**
+ * بننادي السيرفر بتوكن الطالب. لو التوكن قديم/منتهي السيرفر بيرجّع 401،
+ * فبنعمل تحديث للجلسة ونحاول تاني مرة واحدة — قبل كده كان بيرجع فاضي في السكات.
+ */
+export async function authFetch(path: string, init?: RequestInit): Promise<Response | null> {
+  let t = await token();
+  if (!t) return null;
+  let res = await fetch(`${API_BASE}${path}`, { ...init, headers: { ...(init?.headers ?? {}), Authorization: `Bearer ${t}` } });
+  if (res.status === 401) {
+    const { data } = await supabase.auth.refreshSession();
+    t = data.session?.access_token ?? null;
+    if (!t) return res;
+    res = await fetch(`${API_BASE}${path}`, { ...init, headers: { ...(init?.headers ?? {}), Authorization: `Bearer ${t}` } });
+  }
+  return res;
+}
+
 /** غرف الدردشة من السيرفر: العامة + غرفة لكل مادة. */
 export async function fetchChannels(): Promise<ChatChannels> {
   try {
-    const t = await token();
-    if (!t) return EMPTY;
-    const res = await fetch(`${API_BASE}/api/app/chat/channels`, { headers: { Authorization: `Bearer ${t}` } });
-    if (!res.ok) return EMPTY;
+    const res = await authFetch("/api/app/chat/channels");
+    if (!res || !res.ok) return EMPTY;
     const body = await res.json();
     const map = (r: any): ChatRoom => ({
       key: r?.key ?? null,
@@ -39,11 +54,9 @@ export type ChatMessage = { id: string; user_id: string; name: string; text: str
 
 export async function fetchMessages(subject: string | null, limit = 50): Promise<ChatMessage[]> {
   try {
-    const t = await token();
-    if (!t) return [];
     const q = subject ? `?subject=${encodeURIComponent(subject)}&limit=${limit}` : `?limit=${limit}`;
-    const res = await fetch(`${API_BASE}/api/app/chat/messages${q}`, { headers: { Authorization: `Bearer ${t}` } });
-    if (!res.ok) return [];
+    const res = await authFetch(`/api/app/chat/messages${q}`);
+    if (!res || !res.ok) return [];
     const body = await res.json();
     return Array.isArray(body?.messages) ? body.messages : [];
   } catch {
