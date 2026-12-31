@@ -27,20 +27,31 @@ export default function Reviews() {
   const [subject, setSubject] = useState<string>("الكل");
   const [loading, setLoading] = useState(true);
   const [broken, setBroken] = useState<Record<string, boolean>>({});
+  const [error, setError] = useState<string | null>(null);
   const [playing, setPlaying] = useState<Video | null>(null);
 
   useEffect(() => {
     let alive = true;
-    supabase
-      .from("videos")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(200)
-      .then(({ data }) => {
-        if (!alive) return;
-        setRows(((data as Video[]) ?? []).filter((v) => v.url || v.youtube_url));
-        setLoading(false);
-      });
+    // نفس استعلام الموقع: كل الفيديوهات، والفلترة بعد كده في التطبيق.
+    // لو الاستعلام رجّع خطأ بنعرضه بدل صفر صامت، وبنحاول تاني من غير ترتيب.
+    (async () => {
+      const first = await supabase.from("videos").select("*").order("created_at", { ascending: false }).limit(200);
+      let data = first.data as Video[] | null;
+      let message = first.error?.message ?? null;
+      if (!data || !data.length) {
+        const plain = await supabase.from("videos").select("*").limit(200);
+        if (plain.data?.length) {
+          data = plain.data as Video[];
+          message = null;
+        } else if (plain.error?.message) {
+          message = plain.error.message;
+        }
+      }
+      if (!alive) return;
+      setError(message);
+      setRows(((data as Video[]) ?? []).filter((v) => v.url || v.youtube_url));
+      setLoading(false);
+    })();
     return () => {
       alive = false;
     };
@@ -74,6 +85,11 @@ export default function Reviews() {
         <Title>المراجعات 🎬</Title>
         <Text style={{ fontFamily: FONT.body, fontSize: 12.5, color: C.muted }}>{rows.length} مراجعة</Text>
       </View>
+      {!!error && (
+        <Text style={{ fontFamily: FONT.body, fontSize: 12, color: C.brick, textAlign: "right" }}>
+          مش قادر أجيب المراجعات: {error}
+        </Text>
+      )}
 
       <SearchPill value={q} onChange={setQ} placeholder="ابحث باسم المراجعة أو المادة..." />
 
