@@ -5,7 +5,7 @@ import { getReligion, Religion } from "../lib/prefs";
 import quran from "../data/quran.json";
 import hadith from "../data/hadith.json";
 
-type Hadith = { collection?: string; number?: string | number; text: string };
+type Hadith = { collection?: string; number?: string | number; text: string; source?: string };
 
 /** أحاديث وآيات — الآيات بتختفي للطالب المسيحي. */
 export default function HadithScreen() {
@@ -55,7 +55,7 @@ export default function HadithScreen() {
             <View key={i} style={[{ borderRadius: 20, borderWidth: 1, borderColor: T.border, backgroundColor: T.card, padding: 16 }, shadowCard]}>
               <Text style={{ fontFamily: F.body, fontSize: 17, lineHeight: 32, color: T.ink, textAlign: "right" }}>{h.text}</Text>
               {!!h.collection && (
-                <Text style={{ fontFamily: F.bold, fontSize: 11, color: T.inkSoft, textAlign: "left", marginTop: 8 }}>
+                <Text style={{ fontFamily: F.bold, fontSize: 11, lineHeight: 18, color: T.inkSoft, textAlign: "left", marginTop: 8 }}>
                   {h.collection} {h.number ? `· ${h.number}` : ""}
                 </Text>
               )}
