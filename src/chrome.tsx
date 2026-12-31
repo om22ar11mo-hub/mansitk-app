@@ -260,7 +260,8 @@ export function AppHeader({ onAccount, unread = 0 }: { onAccount: () => void; un
   // safe area: الهيدر بيرسم جوه الشاشة مش تحت شريط الحالة
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: insets.top + 10, paddingBottom: 8 }}>
+    <View>
+      <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: insets.top + 10, paddingBottom: 8, backgroundColor: T.tealDeep }}>
       <ThemeSwitch />
       <Pressable onPress={onAccount} accessibilityLabel="حسابي" style={{ width: 46, height: 46, borderRadius: 15, backgroundColor: T.card, borderWidth: 1, borderColor: T.border, alignItems: "center", justifyContent: "center" }}>
         <Feather name="user" size={22} color={T.brick} />
@@ -270,9 +271,16 @@ export function AppHeader({ onAccount, unread = 0 }: { onAccount: () => void; un
           </View>
         )}
       </Pressable>
+      </View>
+      <View style={{ height: 9, overflow: "hidden", flexDirection: "row-reverse", backgroundColor: T.tealDeep }}>
+        {Array.from({ length: 18 }).map((_, i) => (
+          <View key={i} style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: T.brick, marginTop: -12, marginHorizontal: -2 }} />
+        ))}
+      </View>
     </View>
   );
 }
+
 
 /** شريط علوي ثابت لكل شاشة غير الرئيسية: سهم رجوع + عنوان الشاشة. */
 export function ScreenBar({ title, onBack }: { title: string; onBack: () => void }) {

@@ -38,6 +38,7 @@ type Props = {
   onOpenSign?: () => void;
   onOpenPeer?: () => void;
   onOpenStudy?: () => void;
+  initialPrayerOpen?: boolean;
   onOpenSubject?: (s: string) => void;
   onAddSubject?: () => void;
   onExplain?: () => void;
@@ -83,11 +84,15 @@ export default function HomeView(props: Props) {
       <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, overflow: "hidden" }} pointerEvents="none">
         <Gradient from={C.bg} to={C.surface} style={{ flex: 1 }} />
         {/* بلوم نور ناعم ورا الكروت */}
-        <View style={{ position: "absolute", top: 150, left: -80, right: -80, height: 460, borderRadius: 400, backgroundColor: "rgba(255,255,255,0.55)" }} />
-        <View style={{ position: "absolute", top: 420, left: -40, right: -40, height: 420, borderRadius: 400, backgroundColor: "rgba(255,255,255,0.35)" }} />
+        {!C.dark && (
+          <>
+            <View style={{ position: "absolute", top: 150, left: -80, right: -80, height: 460, borderRadius: 400, backgroundColor: "rgba(255,255,255,0.55)" }} />
+            <View style={{ position: "absolute", top: 420, left: -40, right: -40, height: 420, borderRadius: 400, backgroundColor: "rgba(255,255,255,0.35)" }} />
+          </>
+        )}
       </View>
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
-        <PrayerStrip daily={daily} onPress={() => props.onOpenTimer?.()} />
+        <PrayerStrip daily={daily} startOpen={!!props.initialPrayerOpen} onPress={() => props.onOpenTimer?.()} />
         <View style={{ paddingHorizontal: 16 }}>
           <Text style={{ fontFamily: F.body, fontSize: 12, color: T.onBg, opacity: 0.75, textAlign: "right", marginTop: 14 }}>{greeting}</Text>
           <Text style={{ fontFamily: F.xbold, fontSize: 24, lineHeight: 36, color: T.onBg, textAlign: "right" }}>يلا نكمّل</Text>
@@ -256,9 +261,9 @@ function Collapsible({
 }
 
 /** شريط الصلاة — رفيع في الأول (الصلاة الجاية بس)، وبيتفتح بالسحب لتحت على الخمس صلوات. */
-function PrayerStrip({ daily, onPress }: { daily: DailyData; onPress: () => void }) {
-  const [open, setOpen] = useState(false);
-  const anim = useRef(new Animated.Value(STRIP_H)).current;
+function PrayerStrip({ daily, onPress, startOpen = false }: { daily: DailyData; onPress: () => void; startOpen?: boolean }) {
+  const [open, setOpen] = useState(startOpen);
+  const anim = useRef(new Animated.Value(startOpen ? STRIP_OPEN : STRIP_H)).current;
 
   const toggle = (to: boolean) => {
     if (to === open) return;
