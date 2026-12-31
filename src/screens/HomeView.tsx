@@ -96,8 +96,13 @@ export default function HomeView(props: Props) {
 
           {!!last && (
             <Pressable onPress={props.onOpenBook} style={[{ marginTop: 12, borderRadius: 22, backgroundColor: C.tealDeep, padding: 16 }, shadowCard]}>
+              <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 10 }}>
+                <Image source={plant} style={{ width: 54, height: 64, resizeMode: "contain" }} />
+                <View style={{ flex: 1 }}>
               <Text style={{ fontFamily: F.body, fontSize: 13, color: "#F7F1E6", opacity: 0.8, textAlign: "right" }}>كمّل من مكانك</Text>
               <Text numberOfLines={1} style={{ fontFamily: F.xbold, fontSize: 19, lineHeight: 30, color: "#F7F1E6", textAlign: "right", marginTop: 2 }}>{last.title}</Text>
+                </View>
+              </View>
               <View style={{ height: 6, borderRadius: 6, backgroundColor: "rgba(255,255,255,0.22)", marginVertical: 10, overflow: "hidden" }}>
                 <View style={{ height: 6, width: `${Math.round((last.page / Math.max(1, last.pages)) * 100)}%`, backgroundColor: "#F7F1E6" }} />
               </View>
@@ -121,10 +126,10 @@ export default function HomeView(props: Props) {
               <Pressable
                 key={sec.key}
                 onPress={sec.onPress}
-                style={[{ width: "48.5%", borderRadius: 20, borderWidth: 1, borderColor: T.border, backgroundColor: T.card, padding: 13, flexDirection: "row-reverse", alignItems: "center", gap: 10 }, shadowCard]}
+                style={[{ width: "48.5%", borderRadius: 20, borderWidth: 1, borderColor: T.border, backgroundColor: T.card, paddingVertical: 16, paddingHorizontal: 10, alignItems: "center", justifyContent: "center", gap: 8 }, shadowCard]}
               >
-                <Text style={{ fontSize: 30, lineHeight: 38 }}>{sec.emoji}</Text>
-                <Text style={{ fontFamily: F.xbold, fontSize: 14, color: T.ink, flex: 1, textAlign: "right" }}>{sec.label}</Text>
+                <Text style={{ fontSize: 40, lineHeight: 48 }}>{sec.emoji}</Text>
+                <Text style={{ fontFamily: F.xbold, fontSize: 15, color: T.ink, textAlign: "center" }}>{sec.label}</Text>
               </Pressable>
             ))}
           </View>

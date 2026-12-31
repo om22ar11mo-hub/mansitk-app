@@ -62,9 +62,9 @@ export function ScreenBackdrop() {
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       <Gradient from={top} to={bottom} style={{ flex: 1 }} />
       {/* النور الأساسي: مرساه تحت الشاشة */}
-      <BottomBloom color={bloomColor} opacity={C.dark ? 1 : 1} cy="92%" r="98%" />
+      <BottomBloom color={bloomColor} opacity={C.dark ? 1 : 1} cy="100%" r="86%" />
       {/* هالة أوسع بترفع النور في المساحة الفاضية بين المواقيت و«يلا نكمّل» */}
-      <BottomBloom color={bloomColor} opacity={C.dark ? 0.75 : 0.95} cy="62%" r="72%" />
+      <BottomBloom color={bloomColor} opacity={C.dark ? 0.85 : 1} cy="60%" r="66%" />
     </View>
   );
 }
