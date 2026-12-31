@@ -217,7 +217,7 @@ export function ThemeSwitch() {
     }).start();
   }, [dark, x]);
 
-  const slide = x.interpolate({ inputRange: [0, 1], outputRange: [0, 40] });
+  const slide = x.interpolate({ inputRange: [0, 1], outputRange: [0, 28] });
   const coverX = x.interpolate({ inputRange: [0, 1], outputRange: [24, -2] });
   const coverY = x.interpolate({ inputRange: [0, 1], outputRange: [-24, -3] });
 
@@ -225,15 +225,15 @@ export function ThemeSwitch() {
     <Pressable
       onPress={() => setTheme(dark ? "glowDay" : "glow")}
       accessibilityLabel="فاتح أو غامق"
-      style={{ width: 92, height: 40, borderRadius: 30, backgroundColor: T.card, borderWidth: 1, borderColor: T.border, justifyContent: "center" }}
+      style={{ width: 58, height: 28, borderRadius: 20, backgroundColor: T.card, borderWidth: 1, borderColor: T.border, justifyContent: "center" }}
     >
       <Animated.View
         style={{
-          width: 52,
-          height: 52,
-          borderRadius: 26,
+          width: 24,
+          height: 24,
+          borderRadius: 12,
           marginStart: slide,
-          marginTop: -7,
+          marginTop: 0,
           backgroundColor: T.card,
           borderWidth: 1,
           borderColor: T.border,
@@ -246,15 +246,15 @@ export function ThemeSwitch() {
           elevation: 8,
         }}
       >
-        <View style={{ width: 24, height: 24, borderRadius: 12, overflow: "hidden", backgroundColor: dark ? "#F4F1E8" : "#E8A317" }}>
+        <View style={{ width: 16, height: 16, borderRadius: 8, overflow: "hidden", backgroundColor: dark ? "#F4F1E8" : "#E8A317" }}>
           <Animated.View
             style={{
               position: "absolute",
               left: 0,
               top: 0,
-              width: 24,
-              height: 24,
-              borderRadius: 12,
+              width: 16,
+              height: 16,
+              borderRadius: 8,
               backgroundColor: T.card,
               transform: [{ translateX: coverX }, { translateY: coverY }],
             }}
