@@ -52,6 +52,10 @@ const CREAM = "#F5ECDB";
 const BAND = "#123C38";
 const OPEN_H = 196;
 
+/** أرقام عربية-هندية موحّدة، عشان الشريط والقايمة ما يتناقضوش في الشكل */
+const AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+const ar = (s: string) => String(s).replace(/[0-9]/g, (d) => AR[Number(d)]);
+
 /** الرئيسية — زي الصورة اللي عمر بعتها بالحرف. */
 export default function HomeView(props: Props) {
   const { data } = props;
@@ -61,6 +65,10 @@ export default function HomeView(props: Props) {
   const goal = daily.goalMinutes ?? 90;
   const done = daily.minutesToday ?? 0;
   const streak = daily.streakDays ?? 0;
+  const times = daily.times ?? [];
+  const nextLabel = daily.prayer?.label ?? "";
+  const nextTime = times.find((x) => x.label === nextLabel)?.time ?? daily.prayer?.time ?? "";
+  const nextText = nextLabel && nextTime ? `${nextLabel} ${ar(nextTime)}` : "—";
 
   // السحب لتحت: بيتكشف منظر المواقيت، ومفيش أي حاجة منه ظاهرة في الحالة العادية
   const h = useRef(new Animated.Value(props.initialPrayerOpen ? OPEN_H : 0)).current;
@@ -108,15 +116,15 @@ export default function HomeView(props: Props) {
         <View style={{ paddingTop: 18, alignItems: "center" }}>
           <Text style={{ fontFamily: F.body, fontSize: 14, color: CREAM, opacity: 0.8 }}>الصلاة الجاية</Text>
           <Text style={{ fontFamily: F.xbold, fontSize: 30, lineHeight: 46, color: CREAM, marginTop: 4 }}>
-            {daily.prayer ? `${daily.prayer.label} ${daily.prayer.time}` : "—"}
+            {nextText}
           </Text>
         </View>
         <Animated.View style={{ height: h, overflow: "hidden" }}>
           <View style={{ paddingHorizontal: 18, paddingTop: 8 }}>
-            {(daily.times ?? []).map((t) => (
+            {times.map((t) => (
               <View key={t.label} style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: "rgba(245,236,219,0.14)" }}>
                 <Text style={{ fontFamily: F.bold, fontSize: 13.5, color: CREAM }}>{t.label}</Text>
-                <Text style={{ fontFamily: F.body, fontSize: 13.5, color: CREAM, opacity: 0.85 }}>{t.time}</Text>
+                <Text style={{ fontFamily: F.body, fontSize: 13.5, color: CREAM, opacity: 0.85 }}>{ar(t.time)}</Text>
               </View>
             ))}
           </View>
@@ -142,7 +150,7 @@ export default function HomeView(props: Props) {
       {/* ٢×٢ كروت */}
       <View style={{ paddingHorizontal: 15, marginTop: 10, gap: 10 }}>
         {[0, 2].map((r) => (
-          <View key={r} style={{ flexDirection: "row-reverse", gap: 10 }}>
+          <View key={r} style={{ flexDirection: "row", gap: 10 }}>
             {tiles.slice(r, r + 2).map((t) => (
               <Pressable key={t.key} onPress={t.onPress} style={{ flex: 1, height: 60, borderRadius: 18, backgroundColor: CREAM, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12 }}>
                 <View style={{ width: 28, height: 28, borderRadius: 9, backgroundColor: "#F7E7DC", alignItems: "center", justifyContent: "center" }}>
