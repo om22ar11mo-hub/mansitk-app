@@ -1,0 +1,254 @@
+import React from "react";
+import { Animated, Image, PanResponder, Pressable, StyleSheet, Text, View } from "react-native";
+import { Feather, Ionicons } from "@expo/vector-icons";
+import { T, F } from "./parity";
+
+const logo = require("../assets/site/logo-white.png");
+
+const img = (src: any) => (typeof src === "string" ? { uri: src } : src);
+
+/** تدرّج بسيط من غير مكتبة زيادة: شرايط لون متدرّجة فوق بعض. */
+function Gradient({ from, to, children, style }: { from: string; to: string; children: React.ReactNode; style?: any }) {
+  const mix = (a: string, b: string, t: number) => {
+    const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+    const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+    return `#${pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, "0")).join("")}`;
+  };
+  const steps = 10;
+  return (
+    <View style={style}>
+      <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, overflow: "hidden" }}>
+        {Array.from({ length: steps }).map((_, i) => (
+          <View key={i} style={{ flex: 1, backgroundColor: mix(from, to, i / (steps - 1)) }} />
+        ))}
+      </View>
+      {children}
+    </View>
+  );
+}
+
+type HeaderProps = {
+  unread?: number;
+  topInset?: number;
+  onAvatar?: () => void;
+  onInstall?: () => void;
+  onBell?: () => void;
+  onInfo?: () => void;
+};
+
+/** .g4-appheader — تدرّج teal + لوجو المنصة + ٤ دواير فاتحة + الحرف المشرشر */
+export function AppHeader({ unread = 0, topInset = 0, onAvatar, onInstall, onBell, onInfo }: HeaderProps) {
+  const btn = {
+    width: 40,
+    height: 40,
+    borderRadius: 999,
+    backgroundColor: T.headerBtn,
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 2,
+    elevation: 2,
+  };
+  return (
+    <View style={{ backgroundColor: T.headerBottom }}>
+      <Gradient from={T.headerTop} to={T.headerBottom} style={{ paddingTop: topInset + 10, paddingBottom: 10, paddingHorizontal: 16 }}>
+        <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+          <Image source={img(logo)} style={{ height: 34, width: 111 }} resizeMode="contain" />
+          <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 8 }}>
+            {/* الهيدر بقى فيه اللي الطالب بيستخدمه بس: الجرس. الباقي اتشال
+                (سؤال/تحميل/سباركل) لأنه كان بيفتح صفحات مش مفيدة أو مكسورة. */}
+            <Pressable onPress={onBell} hitSlop={6} style={btn}>
+              <Ionicons name="notifications-outline" size={19} color={T.teal} />
+              {unread > 0 && (
+                <View
+                  style={{
+                    position: "absolute",
+                    top: -2,
+                    left: -2,
+                    minWidth: 18,
+                    height: 18,
+                    borderRadius: 999,
+                    paddingHorizontal: 4,
+                    backgroundColor: T.red,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Text style={{ fontFamily: F.xbold, fontSize: 10, color: "#fff" }}>{unread > 9 ? "9+" : unread}</Text>
+                </View>
+              )}
+            </Pressable>
+          </View>
+        </View>
+      </Gradient>
+
+      <View style={{ position: "absolute", left: 0, right: 0, bottom: -10, height: 11, flexDirection: "row", overflow: "hidden" }} pointerEvents="none">
+        {Array.from({ length: 22 }).map((_, i) => (
+          <View key={i} style={{ flex: 1, alignItems: "center", height: 11, overflow: "hidden" }}>
+            <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: T.brick, marginTop: -8 }} />
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+export type TabKey = "home" | "library" | "reviews" | "chat" | "account";
+
+const TABS: { key: TabKey; label: string; icon: any }[] = [
+  { key: "home", label: "الرئيسية", icon: "home-outline" },
+  { key: "library", label: "المكتبة", icon: "book-outline" },
+  { key: "reviews", label: "مراجعات", icon: "film-outline" },
+  { key: "chat", label: "الدردشة", icon: "chatbubble-ellipses-outline" },
+  { key: "account", label: "حسابي", icon: "person-outline" },
+];
+
+/** .g4-bottomnav — كبسولة فيها ٥ تابات */
+export function BottomNav({ active, onChange, bottomInset = 0, onLongPressHome }: { active: TabKey; onChange: (t: TabKey) => void; bottomInset?: number; onLongPressHome?: () => void }) {
+  return (
+    <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 8, paddingBottom: Math.max(8, bottomInset) }} pointerEvents="box-none">
+      <View
+        style={{
+          backgroundColor: T.card,
+          borderWidth: 1,
+          borderColor: T.border,
+          borderRadius: 999,
+          paddingVertical: 4,
+          paddingHorizontal: 10,
+          flexDirection: "row-reverse",
+          shadowColor: "#000",
+          shadowOffset: { width: 0, height: 6 },
+          shadowOpacity: 0.16,
+          shadowRadius: 11,
+          elevation: 10,
+        }}
+      >
+        {TABS.map((t) => {
+          const on = t.key === active;
+          return (
+            <Pressable
+              key={t.key}
+              onPress={() => onChange(t.key)}
+              onLongPress={t.key === "home" ? onLongPressHome : undefined}
+              delayLongPress={280}
+              style={{ flex: 1, minHeight: 56, alignItems: "center", justifyContent: "center", gap: 3 }}
+            >
+              <Ionicons name={t.icon} size={24} color={on ? T.brick : T.inkSoft} />
+              <Text style={{ fontFamily: on ? F.xbold : F.semi, fontSize: 11, lineHeight: 14, color: on ? T.brick : T.inkSoft }}>{t.label}</Text>
+              {on && <View style={{ position: "absolute", bottom: 2, width: "60%", height: 3, borderRadius: 3, backgroundColor: T.brick }} />}
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+/**
+ * درج جانبي زي تليجرام على أندرويد:
+ * - مفيش فتح بسحب من حرف الشاشة خالص.
+ * - الفتح: ضغطة طويلة على أيقونة الرئيسية في البار السفلي، وبعدها سحب لليسار
+ *   وهو لسه ضاغط — الدرج بيتحرك مع الصباع بالظبط.
+ * - السيبة: لو عدّى نص المسافة بيفتح، وإلا بيرجع، كله بـspring قصير مش طويل.
+ */
+export function SideDrawer({
+  width,
+  items,
+  onClose,
+  armed,
+  onArmedChange,
+}: {
+  width: number;
+  items: { key: string; label: string; icon: string; onPress: () => void }[];
+  onClose: () => void;
+  armed: boolean;
+  onArmedChange: (v: boolean) => void;
+}) {
+  const x = React.useRef(new Animated.Value(width)).current;
+  const [open, setOpen] = React.useState(false);
+  const startX = React.useRef(0);
+
+  const snap = (toOpen: boolean) => {
+    setOpen(toOpen);
+    // spring قصير ومشدود: بيقفل بسرعة من غير تمايل
+    Animated.spring(x, {
+      toValue: toOpen ? 0 : width,
+      useNativeDriver: true,
+      friction: 9,
+      tension: 160,
+      overshootClamping: true,
+    }).start();
+    if (!toOpen) onClose();
+  };
+
+  const pan = React.useMemo(
+    () =>
+      PanResponder.create({
+        // مفيش استجابة غير لما يكون في وضع السحب (بعد الضغطة الطويلة) أو الدرج مفتوح
+        onMoveShouldSetPanResponder: (_e, g) => (armed || open) && Math.abs(g.dx) > 4,
+        onPanResponderGrant: () => {
+          startX.current = open ? 0 : width;
+        },
+        onPanResponderMove: (_e, g) => {
+          const next = Math.min(width, Math.max(0, startX.current + g.dx));
+          x.setValue(next);
+        },
+        onPanResponderRelease: (_e, g) => {
+          const moved = startX.current + g.dx;
+          const shouldOpen = g.vx < -0.25 ? true : g.vx > 0.25 ? false : moved < width * 0.55;
+          onArmedChange(false);
+          snap(shouldOpen);
+        },
+        onPanResponderTerminate: () => {
+          onArmedChange(false);
+          snap(open);
+        },
+      }),
+    [armed, open, width],
+  );
+
+  if (!armed && !open) return null;
+
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="box-none" {...pan.panHandlers}>
+      <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(20,14,10,0.35)" }]} onPress={() => snap(false)} />
+      <Animated.View
+        style={{
+          position: "absolute",
+          top: 0,
+          bottom: 0,
+          right: 0,
+          width,
+          transform: [{ translateX: x }],
+          backgroundColor: "rgba(255,251,244,0.92)",
+          borderLeftWidth: 1,
+          borderLeftColor: "rgba(255,255,255,0.7)",
+          shadowColor: "#000",
+          shadowOffset: { width: -8, height: 0 },
+          shadowOpacity: 0.18,
+          shadowRadius: 18,
+          elevation: 16,
+          paddingTop: 56,
+          paddingHorizontal: 18,
+          gap: 6,
+        }}
+      >
+        {items.map((it) => (
+          <Pressable
+            key={it.key}
+            onPress={() => {
+              snap(false);
+              it.onPress();
+            }}
+            style={{ flexDirection: "row-reverse", alignItems: "center", gap: 12, paddingVertical: 14, paddingHorizontal: 12, borderRadius: 14 }}
+          >
+            <Feather name={it.icon as any} size={19} color={T.teal} />
+            <Text style={{ fontFamily: F.xbold, fontSize: 14.5, color: T.ink, textAlign: "right" }}>{it.label}</Text>
+          </Pressable>
+        ))}
+      </Animated.View>
+    </View>
+  );
+}

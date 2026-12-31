@@ -1,0 +1,147 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { ActivityIndicator, FlatList, Image, Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { Feather } from "@expo/vector-icons";
+import { supabase } from "../lib/supabase";
+import VideoScreen from "./VideoScreen";
+import { useTheme } from "../theme";
+import { Card, Chip, FONT, SearchPill, Title, shadowCard } from "../ui";
+
+type Video = {
+  id: string;
+  title?: string | null;
+  name?: string | null;
+  subject?: string | null;
+  grade?: string | null;
+  url?: string | null;
+  youtube_url?: string | null;
+  thumbnail_url?: string | null;
+  icon_url?: string | null;
+};
+
+/** المراجعات — نفس جدول الفيديوهات اللي المنصة بتقرا منه. */
+export default function Reviews() {
+  const { C } = useTheme();
+  const [rows, setRows] = useState<Video[]>([]);
+  const [q, setQ] = useState("");
+  const [subject, setSubject] = useState<string>("الكل");
+  const [loading, setLoading] = useState(true);
+  const [broken, setBroken] = useState<Record<string, boolean>>({});
+  const [playing, setPlaying] = useState<Video | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    supabase
+      .from("videos")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(200)
+      .then(({ data }) => {
+        if (!alive) return;
+        setRows(((data as Video[]) ?? []).filter((v) => v.url || v.youtube_url));
+        setLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const subjects = useMemo(() => {
+    const set = new Set<string>();
+    rows.forEach((r) => r.subject && set.add(r.subject));
+    return ["الكل", ...Array.from(set).slice(0, 8)];
+  }, [rows]);
+
+  const list = rows.filter((r) => {
+    const t = `${r.title ?? r.name ?? ""} ${r.subject ?? ""}`;
+    return (subject === "الكل" || r.subject === subject) && (!q.trim() || t.includes(q.trim()));
+  });
+
+  // FlatList مش ScrollView: ٢٠٠ كارت مرة واحدة كانت بتجمّد الأجهزة الضعيفة
+  // (ANR) وبعدها أندرويد بيقفل التطبيق.
+  const header = (
+    <View style={{ paddingHorizontal: 16, paddingTop: 22, gap: 12 }}>
+      <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" }}>
+        <Title>المراجعات 🎬</Title>
+        <Text style={{ fontFamily: FONT.body, fontSize: 12.5, color: C.muted }}>{rows.length} مراجعة</Text>
+      </View>
+
+      <SearchPill value={q} onChange={setQ} placeholder="ابحث باسم المراجعة أو المادة..." />
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: "row-reverse", gap: 8 }}>
+        {subjects.map((s) => (
+          <Chip key={s} label={s} on={s === subject} onPress={() => setSubject(s)} />
+        ))}
+      </ScrollView>
+    </View>
+  );
+
+  if (loading) {
+    return (
+      <View>
+        {header}
+        <ActivityIndicator color={C.accent} style={{ marginTop: 24 }} />
+      </View>
+    );
+  }
+
+  if (playing) {
+    const src = playing.url ?? playing.youtube_url ?? "";
+    return (
+      <VideoScreen
+        url={src}
+        title={playing.title ?? playing.name ?? "مراجعة"}
+        poster={playing.thumbnail_url ?? playing.icon_url ?? null}
+        onClose={() => setPlaying(null)}
+      />
+    );
+  }
+
+  return (
+    <FlatList
+      data={list}
+      keyExtractor={(v, i) => String(v.id ?? i)}
+      ListHeaderComponent={header}
+      contentContainerStyle={{ paddingBottom: 110, gap: 12 }}
+      initialNumToRender={8}
+      maxToRenderPerBatch={8}
+      windowSize={5}
+      removeClippedSubviews
+      ListEmptyComponent={
+        <Text style={{ fontFamily: FONT.body, color: C.muted, textAlign: "center", marginTop: 24 }}>مفيش مراجعات هنا لسه.</Text>
+      }
+      renderItem={({ item: v }) => {
+        const thumb = v.thumbnail_url || v.icon_url || "";
+        return (
+        <Pressable
+          onPress={() => {
+            const url = v.url ?? v.youtube_url;
+            if (url) setPlaying(v);
+          }}
+          style={[{ backgroundColor: "rgba(255,255,255,0.45)", borderRadius: 18, borderWidth: 1, borderColor: "rgba(255,255,255,0.45)", padding: 12, marginHorizontal: 16, flexDirection: "row-reverse", alignItems: "center", gap: 12 }, shadowCard]}
+        >
+          <View style={{ width: 52, height: 52, borderRadius: 14, backgroundColor: C.brickSoft, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+            {thumb && !broken[String(v.id)] ? (
+              <Image
+                source={{ uri: thumb }}
+                style={{ width: "100%", height: "100%" }}
+                resizeMode="cover"
+                onError={() => setBroken((b) => ({ ...b, [String(v.id)]: true }))}
+              />
+            ) : (
+              <Feather name="play" size={22} color={C.brick} />
+            )}
+          </View>
+          <View style={{ flex: 1, flexShrink: 1, minWidth: 0, gap: 3 }}>
+            <Text numberOfLines={2} style={{ fontFamily: FONT.bold, fontSize: 14, color: C.ink, textAlign: "right", lineHeight: 21 }}>
+              {v.title ?? v.name ?? "مراجعة"}
+            </Text>
+            <Text style={{ fontFamily: FONT.body, fontSize: 12, color: C.muted, textAlign: "right" }}>
+              {[v.subject, v.grade].filter(Boolean).join(" · ")}
+            </Text>
+          </View>
+        </Pressable>
+        );
+      }}
+    />
+  );
+}

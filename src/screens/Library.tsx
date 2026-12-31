@@ -1,0 +1,202 @@
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Alert } from "react-native";
+import { Book, TicketEndpointMissing, fetchBooks, getBookDownloadUrl } from "../lib/api";
+import { downloadBook, listDownloads } from "../lib/downloads";
+import { ResearchPaper, fetchResearch, researchDownloadUrl } from "../lib/research";
+import { cacheRead, cacheWrite } from "../lib/offline";
+import { fetchAnnouncements } from "../lib/announcements";
+import type { NoticeData } from "../parity";
+import LibraryView, { LibBook, LibraryData } from "./LibraryView";
+
+const GRADES = ["الصف الأول الثانوي", "الصف الثاني الثانوي", "الصف الثالث الثانوي"];
+const TRACKS = ["كل المسارات", "مسار الهندسة وعلوم الحاسب", "مسار العلوم الطبيعية", "مسار الأعمال"];
+const TERMS = ["كل الترمات", "الترم الأول", "الترم الثاني"];
+const TYPES = ["كل الملفات", "كتاب", "مراجعة", "ملخص", "تقييمات أسبوعية", "تقييمات الوزارة", "ملفات امتحانية"];
+
+type Item = { book?: Book; paper?: ResearchPaper; slug: string; title: string };
+
+export default function Library({ onOpen }: { onOpen: (uri: string, title: string) => void }) {
+  const [books, setBooks] = useState<Book[]>([]);
+  const [papers, setPapers] = useState<ResearchPaper[]>([]);
+  const [filters, setFilters] = useState<string[]>(["الصف الثاني الثانوي", "البكالوريا", "كل المسارات", "كل الترمات", "كل الملفات"]);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [progress, setProgress] = useState<Record<string, number>>({});
+
+  const [notice, setNotice] = useState<NoticeData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  /** تحميل المكتبة من المنصة — ٣ محاولات، وبعدها رسالة واضحة بدل صفر صامت. */
+  const load = useCallback(async () => {
+    setError(null);
+    let booksOut: Book[] = [];
+    let papersOut: ResearchPaper[] = [];
+    let lastError: unknown = null;
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        [booksOut, papersOut] = await Promise.all([
+          fetchBooks(),
+          fetchResearch().catch(() => [] as ResearchPaper[]),
+        ]);
+        lastError = null;
+        if (booksOut.length) break;
+      } catch (e) {
+        lastError = e;
+      }
+      await new Promise((r) => setTimeout(r, 700 * (attempt + 1)));
+    }
+
+    if (booksOut.length) setBooks(booksOut);
+    if (papersOut.length) setPapers(papersOut);
+    if (booksOut.length || papersOut.length) {
+      void cacheWrite("library", { books: booksOut, papers: papersOut });
+      setError(null);
+    } else {
+      const raw = lastError instanceof Error ? lastError.message : "";
+      const friendly = /fetch|network|timeout|aborted/i.test(raw) || !raw ? "محتاج نت عشان تحمّل المكتبة" : raw;
+      setError(friendly);
+    }
+
+    const grade = booksOut.find((x) => x.grade)?.grade;
+    if (grade) setFilters((f) => [grade, f[1], f[2], f[3], f[4]]);
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+
+    // ١) كاش الجهاز يظهر فورًا (أوفلاين) — بس مش بيمسح بيانات النت لو وصلت قبله
+    void (async () => {
+      const cached = await cacheRead<{ books: Book[]; papers: ResearchPaper[] }>("library");
+      if (!alive || !cached) return;
+      const cachedBooks = cached.books ?? [];
+      const cachedPapers = cached.papers ?? [];
+      if (!cachedBooks.length && !cachedPapers.length) return;
+      setBooks((prev) => (prev.length ? prev : cachedBooks));
+      setPapers((prev) => (prev.length ? prev : cachedPapers));
+    })();
+
+    // ٢) الإعلان الحقيقي من المنصة (مفيش إعلان مزيف)
+    void (async () => {
+      const list = await fetchAnnouncements(1).catch(() => []);
+      const a = list[0];
+      if (!alive || !a) return;
+      setNotice({
+        variant: "announcement",
+        tag: "إعلان مهم",
+        time: "منصتك",
+        title: a.title?.trim() || a.content.slice(0, 60),
+      });
+    })();
+
+    // ٣) تحديث من المنصة
+    void load();
+
+    return () => {
+      alive = false;
+    };
+  }, [load]);
+
+  const subjects = useMemo(() => {
+    const set = new Set<string>();
+    books.forEach((b) => b.subject && set.add(b.subject));
+    return Array.from(set).sort((a, b) => a.localeCompare(b, "ar"));
+  }, [books]);
+
+  const rows: LibBook[] = useMemo(() => {
+    const fromBooks: LibBook[] = books.map((b) => ({
+      id: b.slug,
+      title: b.title,
+      meta: [b.subject, b.grade, b.section].filter(Boolean).join(" · "),
+    }));
+    const fromPapers: LibBook[] = papers.map((p) => ({
+      id: p.slug,
+      title: p.title,
+      meta: [p.subject, p.grade, "أبحاث ومشروعات البكالوريا"].filter(Boolean).join(" · "),
+      badge: "أبحاث",
+    }));
+    return [...fromPapers, ...fromBooks];
+  }, [books, papers]);
+
+  const open = async (b: LibBook) => {
+    const book = books.find((x) => x.slug === b.id);
+    const paper = papers.find((x) => x.slug === b.id);
+    setBusy(b.id);
+    try {
+      const url = book ? await getBookDownloadUrl(book) : paper ? await researchDownloadUrl(paper) : null;
+      if (!url) throw new Error("الملف مش متاح");
+      const entry = await downloadBook(
+        book ?? ({ ...(paper as any), title: paper!.title, slug: paper!.slug } as any),
+        url,
+        (r) => setProgress((p) => ({ ...p, [b.id]: r })),
+      );
+      onOpen(entry.localUri, entry.title);
+    } catch (e: any) {
+      if (e instanceof TicketEndpointMissing) Alert.alert("مش متاح", "المنصة مش بترجّع تذكرة تنزيل للملف ده دلوقتي.");
+      else Alert.alert("مش قادر أفتح الملف", e?.message ?? "حاول تاني.");
+    } finally {
+      setBusy(null);
+      setProgress((p) => {
+        const next = { ...p };
+        delete next[b.id];
+        return next;
+      });
+    }
+  };
+
+  const save = async (b: LibBook) => {
+    const book = books.find((x) => x.slug === b.id);
+    const paper = papers.find((x) => x.slug === b.id);
+    setBusy(b.id);
+    try {
+      const url = book ? await getBookDownloadUrl(book) : paper ? await researchDownloadUrl(paper) : null;
+      if (!url) throw new Error("الملف مش متاح");
+      await downloadBook(
+        book ?? ({ ...(paper as any), title: paper!.title, slug: paper!.slug } as any),
+        url,
+        (r) => setProgress((p) => ({ ...p, [b.id]: r })),
+      );
+      Alert.alert("اتحفظ", "الملف بقى على جهازك ويفتح من غير نت.");
+    } catch (e: any) {
+      if (e instanceof TicketEndpointMissing) Alert.alert("مش متاح", "المنصة مش بترجّع تذكرة تنزيل للملف ده دلوقتي.");
+      else Alert.alert("التنزيل فشل", e?.message ?? "حاول تاني.");
+    } finally {
+      setBusy(null);
+      setProgress((p) => {
+        const next = { ...p };
+        delete next[b.id];
+        return next;
+      });
+    }
+  };
+
+  const data: LibraryData = {
+    notice,
+    total: `${books.length + papers.length} كتاب وملف`,
+    subjects,
+    filters,
+    books: rows,
+  };
+
+  return (
+    <LibraryView
+      data={data}
+      onRead={open}
+      onDownload={save}
+      onSave={save}
+      error={error}
+      onRetry={() => void load()}
+      busy={busy}
+      progress={progress}
+      onPickFilter={(i) =>
+        setFilters((f) => {
+          const next = [...f];
+          const lists = [GRADES, ["البكالوريا", "الثانوية العامة"], TRACKS, TERMS, TYPES];
+          const list = lists[i] ?? [];
+          const at = list.indexOf(next[i]);
+          next[i] = list[(at + 1) % list.length];
+          return next;
+        })
+      }
+    />
+  );
+}
