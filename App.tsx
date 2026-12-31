@@ -38,6 +38,7 @@ import ToolsScreen from "./src/screens/ToolsScreen";
 import PrayerScreen from "./src/screens/PrayerScreen";
 import StatsScreen from "./src/screens/StatsScreen";
 import AdhkarScreen from "./src/screens/AdhkarScreen";
+import MorningAdhkar, { shouldShowMorningAdhkar } from "./src/screens/MorningAdhkar";
 import WallpapersScreen from "./src/screens/WallpapersScreen";
 import AlarmScreen from "./src/screens/AlarmScreen";
 
@@ -113,6 +114,15 @@ function Shell() {
   const insets = useSafeAreaInsets();
   const fullScreen = useFullscreen();
   const [session, setSession] = useState<Session | null>(null);
+  const [morning, setMorning] = useState(false);
+
+  // أذكار الصباح: مرة واحدة في اليوم، ومسلم بس (نفس قاعدة تاب الآيات)
+  useEffect(() => {
+    if (!session) return;
+    void shouldShowMorningAdhkar().then((v) => {
+      if (v) setMorning(true);
+    });
+  }, [session]);
   const [ready, setReady] = useState(false);
   const [tab, setTab] = useState<TabKey>("home");
   const [visit, setVisit] = useState(0);
@@ -329,6 +339,8 @@ function Shell() {
             )}
           </View>
 
+
+          {morning && <MorningAdhkar onDone={() => setMorning(false)} />}
 
           <DialogHost />
         </>
