@@ -160,15 +160,17 @@ export default function HomeView(props: Props) {
 
 
           <Collapsible title="أدوات سريعة" defaultOpen>
-          <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
+          <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", justifyContent: "space-between", marginTop: 12 }}>
             {QUICK.map((q) => (
               <Pressable
                 key={q.key}
                 onPress={() => quickPress(props, q.key)}
-                style={{ width: "31.5%", borderRadius: 18, borderWidth: 1, borderColor: T.border, backgroundColor: T.card, paddingVertical: 12, alignItems: "center", gap: 6 }}
+                style={{ width: "23%", alignItems: "center", gap: 7 }}
               >
-                <Feather name={q.icon as any} size={21} color={T.brick} />
-                <Text style={{ fontFamily: F.bold, fontSize: 11, color: T.inkSoft }}>{q.label}</Text>
+                <View style={[{ width: 62, height: 62, borderRadius: 31, backgroundColor: T.card, alignItems: "center", justifyContent: "center" }, shadowCard]}>
+                  <Feather name={q.icon as any} size={26} color={T.brick} />
+                </View>
+                <Text style={{ fontFamily: F.bold, fontSize: 11.5, color: T.ink, textAlign: "center" }}>{q.label}</Text>
               </Pressable>
             ))}
           </View>
