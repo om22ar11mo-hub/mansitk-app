@@ -114,6 +114,8 @@ export default function Login() {
       if (res.status === 404) setError("الرقم/الإيميل ده مش مسجل عندنا.");
       else if (res.status === 409 || body?.error === "no_verified_email")
         setError("مفيش إيميل متحقق على الحساب ده. افتح «حسابي» على المنصة وأضف إيميلك وأكّده، وبعدها جرّب تاني.");
+      else if (res.status === 503 || body?.error === "email_unavailable")
+        setError("الإرسال مش متاح دلوقتي، جرّب بعد شوية.");
       else if (!res.ok) setError(body?.error === "rate_limited" ? "طلبت كود كتير — استنى دقيقة وجرّب." : "مش قادر أبعت الكود دلوقتي.");
       else {
         setMasked(body?.email ?? null);

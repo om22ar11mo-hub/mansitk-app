@@ -5,18 +5,19 @@ import {
   StyleSheet, Text, TextInput, View,
 } from "react-native";
 import { supabase } from "../lib/supabase";
+import { fetchMessages, sendMessage, ChatMessage } from "../lib/chatRooms";
 import { PaletteAlias, radius, useTheme } from "../theme";
 import { FONT } from "../ui";
 import { EmptyState } from "../ui/EmptyState";
 
-type Msg = { id: string; user_id: string; name: string; text: string; created_at: string };
+type Msg = ChatMessage;
 
 function hhmm(iso: string) {
   const d = new Date(iso);
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
 
-export default function Chat() {
+export default function Chat({ subject = null, title = "دردشة الطلاب" }: { subject?: string | null; title?: string }) {
   const { C } = useTheme();
   const s = useMemo(() => makeStyles(C), [C]);
   const [messages, setMessages] = useState<Msg[]>([]);
@@ -28,53 +29,60 @@ export default function Chat() {
 
   useEffect(() => {
     let channel: ReturnType<typeof supabase.channel> | null = null;
+    let alive = true;
 
     (async () => {
       const { data: auth } = await supabase.auth.getUser();
       const user = auth.user;
       if (!user) return setLoading(false);
-
-      // الاسم اللي بيظهر للطلبة التانيين — نفس اللي الموقع بيستخدمه
       const { data: profile } = await supabase.from("profiles").select("name").eq("id", user.id).maybeSingle();
       setMe({ id: user.id, name: (profile as any)?.name ?? "طالب" });
 
-      const { data, error: loadError } = await supabase
-        .from("chat_messages")
-        .select("*")
-        .order("created_at", { ascending: true })
-        .limit(200);
-      if (loadError) setError(loadError.message);
-      setMessages(((data as Msg[]) ?? []));
+      const rows = await fetchMessages(subject);
+      if (!alive) return;
+      setMessages(rows);
       setLoading(false);
 
-      // نفس قناة الموقع: الرسائل بتوصل لحظياً
+      // نفس قناة السيرفر: العامة chat:general، والمادة chat:<المادة>
+      const room = subject ? `chat:${subject}` : "chat:general";
+      const filter = subject ? `subject=eq.${subject}` : "subject=is.null";
       channel = supabase
-        .channel(`app-chat-${Math.random().toString(36).slice(2)}`)
-        .on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_messages" }, (p) =>
-          setMessages((m) => [...m, p.new as Msg]),
+        .channel(room)
+        .on(
+          "postgres_changes",
+          { event: "INSERT", schema: "public", table: "chat_messages", filter },
+          (p) => setMessages((m) => [...m, p.new as Msg]),
         )
-        .on("postgres_changes", { event: "DELETE", schema: "public", table: "chat_messages" }, (p) =>
-          setMessages((m) => m.filter((x) => x.id !== (p.old as Msg).id)),
+        .on(
+          "postgres_changes",
+          { event: "DELETE", schema: "public", table: "chat_messages", filter },
+          (p) => setMessages((m) => m.filter((x) => x.id !== (p.old as Msg).id)),
         )
         .subscribe();
     })();
 
     return () => {
+      alive = false;
       if (channel) void supabase.removeChannel(channel);
     };
-  }, []);
+  }, [subject]);
 
   const send = useCallback(async () => {
     const value = text.trim();
     if (!value || !me) return;
     setText("");
-    const { error: sendError } = await supabase.from("chat_messages").insert({
-      user_id: me.id,
-      name: me.name,
-      text: value,
-    });
-    if (sendError) setError(sendError.message);
-  }, [text, me]);
+    const res = await sendMessage(subject, value);
+    if (!res.ok) {
+      setError(
+        res.error === "rate_limited"
+          ? "بتبعت بسرعة — استنى شوية وجرّب."
+          : res.error === "forbidden_channel"
+          ? "مش مسموحلك تكتب في الغرفة دي."
+          : "الرسالة مابعتتش — جرّب تاني.",
+      );
+      setText(value);
+    }
+  }, [text, me, subject]);
 
   if (loading) {
     return <View style={s.center}><ActivityIndicator color={C.teal} size="large" /></View>;

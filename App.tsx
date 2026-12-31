@@ -119,6 +119,7 @@ function Shell() {
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [unread, setUnread] = useState(0);
   const [drawerArmed, setDrawerArmed] = useState(false);
+  const [room, setRoom] = useState<{ key: string | null; name: string } | null>(null);
   const winW = Dimensions.get("window").width;
 
   useEffect(() => {
@@ -247,7 +248,7 @@ function Shell() {
             ) : overlay === "announcements" ? (
               <Announcements />
             ) : overlay === "students" ? (
-              <Chat />
+              <Chat subject={room?.key ?? null} title={room?.name ?? "دردشة الطلاب"} />
             ) : overlay === "notes" ? (
               <NotesScreen />
             ) : overlay === "hadith" ? (
@@ -286,7 +287,13 @@ function Shell() {
                 onSign={() => setOverlay("assistant")}
               />
             ) : tab === "chat" ? (
-              <ChatList onOpenAssistant={() => setOverlay("assistant")} onOpenStudents={() => setOverlay("students")} />
+              <ChatList
+                onOpenAssistant={() => setOverlay("assistant")}
+                onOpenRoom={(r) => {
+                  setRoom({ key: r.key, name: r.name });
+                  setOverlay("students");
+                }}
+              />
             ) : (
               <Settings key={`settings-${visit}`} onOpenLibrary={() => go("library")} onSupport={() => setOverlay("support")} />
             )}
