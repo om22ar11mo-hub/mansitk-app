@@ -57,8 +57,8 @@ function alpha(hex: string, a: number) {
   return `rgba(${r},${g},${b},${a})`;
 }
 
-const STRIP_H = 68;
-const STRIP_OPEN = 272;
+const STRIP_H = 104;
+const STRIP_OPEN = 300;
 
 /** الرئيسية — «يلا نكمّل» وكروت النهارده، ومنظر السما بيتكشف لما تسحب لتحت. */
 export default function HomeView(props: Props) {
@@ -80,9 +80,16 @@ export default function HomeView(props: Props) {
   return (
     <View style={{ flex: 1 }}>
       {/* خلفية full-bleed: مستمرة ورا الكروت ومش مربوطة بالسكرول */}
-      <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} pointerEvents="none">
-        <Gradient from={C.headerTop} to={C.bg} style={{ flex: 1 }} />
-        <Image source={plant} resizeMode="cover" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 340, opacity: 0.85 }} />
+      <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, overflow: "hidden" }} pointerEvents="none">
+        <Gradient from={C.tealDeep} to={C.bg} style={{ flex: 1 }} />
+        {/* شريط سماوي فاتح = بنية واضحة في الخلفية */}
+        <View style={{ position: "absolute", top: 0, left: 0, right: 0, height: 300 }}>
+          <Svg width="100%" height={300} viewBox="0 0 400 300" preserveAspectRatio="none">
+            <Path d="M0 210Q100 150 200 205T400 180V300H0z" fill={C.headerTop} opacity={0.55} />
+            <Path d="M0 250Q120 195 240 245T400 225V300H0z" fill={C.headerTop} opacity={0.35} />
+          </Svg>
+        </View>
+        <Image source={plant} resizeMode="contain" style={{ position: "absolute", left: 0, right: 0, bottom: -20, height: 460 }} />
       </View>
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
         <PrayerStrip daily={daily} onPress={() => props.onOpenTimer?.()} />
@@ -91,7 +98,7 @@ export default function HomeView(props: Props) {
           <Text style={{ fontFamily: F.xbold, fontSize: 24, lineHeight: 36, color: T.onBg, textAlign: "right" }}>يلا نكمّل</Text>
 
           {!!last && (
-            <Pressable onPress={props.onOpenBook} style={[{ marginTop: 12, borderRadius: 22, borderWidth: 1, borderColor: T.border, backgroundColor: alpha(T.card, 0.9), padding: 16 }, shadowCard]}>
+            <Pressable onPress={props.onOpenBook} style={[{ marginTop: 12, borderRadius: 22, borderWidth: 1, borderColor: T.border, backgroundColor: alpha(T.card, 0.62), padding: 16 }, shadowCard]}>
               <Text style={{ fontFamily: F.body, fontSize: 13, color: T.inkSoft, textAlign: "right" }}>كمّل من مكانك</Text>
               <Text numberOfLines={1} style={{ fontFamily: F.xbold, fontSize: 18, lineHeight: 28, color: T.ink, textAlign: "right", marginTop: 2 }}>{last.title}</Text>
               <View style={{ height: 6, borderRadius: 6, backgroundColor: T.border, marginVertical: 10, overflow: "hidden" }}>
@@ -117,7 +124,7 @@ export default function HomeView(props: Props) {
               <Pressable
                 key={sec.key}
                 onPress={sec.onPress}
-                style={[{ width: "48.5%", borderRadius: 20, borderWidth: 1, borderColor: T.border, backgroundColor: alpha(T.card, 0.9), padding: 13, flexDirection: "row-reverse", alignItems: "center", gap: 10 }, shadowCard]}
+                style={[{ width: "48.5%", borderRadius: 20, borderWidth: 1, borderColor: T.border, backgroundColor: alpha(T.card, 0.62), padding: 13, flexDirection: "row-reverse", alignItems: "center", gap: 10 }, shadowCard]}
               >
                 <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: T.surface2, alignItems: "center", justifyContent: "center" }}>
                   <Feather name={sec.icon as any} size={19} color={T.brick} />
@@ -128,7 +135,7 @@ export default function HomeView(props: Props) {
           </View>
 
           <View style={{ flexDirection: "row-reverse", gap: 10, marginTop: 10, alignItems: "stretch" }}>
-            <Pressable onPress={props.onOpenTimer} style={[{ flex: 1, borderRadius: 22, borderWidth: 1, borderColor: T.border, backgroundColor: alpha(T.card, 0.9), padding: 16 }, shadowCard]}>
+            <Pressable onPress={props.onOpenTimer} style={[{ flex: 1, borderRadius: 22, borderWidth: 1, borderColor: T.border, backgroundColor: alpha(T.card, 0.62), padding: 16 }, shadowCard]}>
               <Text style={{ fontFamily: F.body, fontSize: 12, color: T.inkSoft, textAlign: "right" }}>هدف النهارده</Text>
               <Text style={{ fontFamily: F.xbold, fontSize: 19, lineHeight: 28, color: T.ink, textAlign: "right", marginTop: 2 }}>
                 {Math.round(daily.minutesToday || 0)} / {goal} د
@@ -137,7 +144,7 @@ export default function HomeView(props: Props) {
                 <View style={{ height: 6, width: `${Math.round(done * 100)}%`, backgroundColor: T.brick }} />
               </View>
             </Pressable>
-            <View style={[{ flex: 1, borderRadius: 22, borderWidth: 1, borderColor: T.border, backgroundColor: alpha(T.card, 0.9), padding: 16 }, shadowCard]}>
+            <View style={[{ flex: 1, borderRadius: 22, borderWidth: 1, borderColor: T.border, backgroundColor: alpha(T.card, 0.62), padding: 16 }, shadowCard]}>
               <Text style={{ fontFamily: F.body, fontSize: 12, color: T.inkSoft, textAlign: "right" }}>ستريك</Text>
               <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 6, marginTop: 2 }}>
                 <Ionicons name="flame" size={20} color={T.brick} />
@@ -154,7 +161,7 @@ export default function HomeView(props: Props) {
               <Pressable
                 key={q.key}
                 onPress={() => quickPress(props, q.key)}
-                style={{ width: "31.5%", borderRadius: 18, borderWidth: 1, borderColor: T.border, backgroundColor: alpha(T.card, 0.9), paddingVertical: 12, alignItems: "center", gap: 6 }}
+                style={{ width: "31.5%", borderRadius: 18, borderWidth: 1, borderColor: T.border, backgroundColor: alpha(T.card, 0.62), paddingVertical: 12, alignItems: "center", gap: 6 }}
               >
                 <Feather name={q.icon as any} size={21} color={T.brick} />
                 <Text style={{ fontFamily: F.bold, fontSize: 11, color: T.inkSoft }}>{q.label}</Text>
@@ -166,7 +173,7 @@ export default function HomeView(props: Props) {
           <Collapsible title="أحدث الكتب" action="كل المكتبة" onAction={props.onOpenLibrary} defaultOpen>
           <View style={{ gap: 9, marginTop: 10 }}>
             {data.books.slice(0, 4).map((b, i) => (
-              <Pressable key={`${b.title}-${i}`} onPress={props.onOpenLibrary} style={[{ borderRadius: 18, borderWidth: 1, borderColor: T.border, backgroundColor: alpha(T.card, 0.9), padding: 12, flexDirection: "row-reverse", alignItems: "center", gap: 12 }, shadowCard]}>
+              <Pressable key={`${b.title}-${i}`} onPress={props.onOpenLibrary} style={[{ borderRadius: 18, borderWidth: 1, borderColor: T.border, backgroundColor: alpha(T.card, 0.62), padding: 12, flexDirection: "row-reverse", alignItems: "center", gap: 12 }, shadowCard]}>
                 <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: T.surface2, alignItems: "center", justifyContent: "center" }}>
                   <Feather name="book" size={18} color={T.brick} />
                 </View>
@@ -183,7 +190,7 @@ export default function HomeView(props: Props) {
           <Collapsible title="قنوات المدرسين" action="الكل" onAction={props.onOpenTeachers}>
           <View style={{ gap: 9, marginTop: 10 }}>
             {data.teachers.slice(0, 4).map((t, i) => (
-              <Pressable key={`${t.name}-${i}`} onPress={props.onOpenTeachers} style={[{ borderRadius: 18, borderWidth: 1, borderColor: T.border, backgroundColor: alpha(T.card, 0.9), padding: 12, flexDirection: "row-reverse", alignItems: "center", gap: 12 }, shadowCard]}>
+              <Pressable key={`${t.name}-${i}`} onPress={props.onOpenTeachers} style={[{ borderRadius: 18, borderWidth: 1, borderColor: T.border, backgroundColor: alpha(T.card, 0.62), padding: 12, flexDirection: "row-reverse", alignItems: "center", gap: 12 }, shadowCard]}>
                 <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: T.surface2, alignItems: "center", justifyContent: "center" }}>
                   <Text style={{ fontFamily: F.xbold, fontSize: 15, color: T.brick }}>{t.initial}</Text>
                 </View>
@@ -285,28 +292,18 @@ function PrayerStrip({ daily, onPress }: { daily: DailyData; onPress: () => void
   const nextLabel = daily.prayer?.label;
 
   return (
-    <Animated.View style={{ height: anim, backgroundColor: T.tealDeep, overflow: "hidden" }} {...pan.panHandlers}>
-      <Pressable
-        onPress={() => toggle(!open)}
-        style={{ height: STRIP_H, flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16 }}
-      >
-        <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 10 }}>
-          <View style={{ width: 34, height: 34, borderRadius: 12, backgroundColor: "rgba(246,236,220,0.14)", alignItems: "center", justifyContent: "center" }}>
-            <Feather name="bell" size={16} color={T.creamText} />
-          </View>
-          <View>
-            <Text style={{ fontFamily: F.body, fontSize: 11, color: T.creamText, opacity: 0.75, textAlign: "right" }}>الصلاة الجاية</Text>
-            <Text style={{ fontFamily: F.xbold, fontSize: 15, color: T.creamText, textAlign: "right" }}>
-              {daily.prayer ? `${daily.prayer.label} · ${daily.prayer.time}` : "مواقيت الصلاة"}
-            </Text>
-          </View>
-        </View>
-        <View style={{ alignItems: "center" }}>
-          <Text style={{ fontFamily: F.body, fontSize: 10, color: T.creamText, opacity: 0.6 }}>
-            {new Date().toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" })}
+    <Animated.View style={{ height: anim, backgroundColor: "transparent", overflow: "hidden" }} {...pan.panHandlers}>
+      <Pressable onPress={() => toggle(!open)} style={{ paddingTop: 6, paddingBottom: 10, paddingHorizontal: 16, alignItems: "center" }}>
+        <Text style={{ fontFamily: F.body, fontSize: 11.5, color: T.creamText, opacity: 0.7 }}>
+          {new Date().toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" })}
+        </Text>
+        <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 8, marginTop: 6 }}>
+          <Feather name="bell" size={14} color={T.creamText} style={{ opacity: 0.75 }} />
+          <Text style={{ fontFamily: F.xbold, fontSize: 17, color: T.creamText }}>
+            {daily.prayer ? `${daily.prayer.label} · ${daily.prayer.time}` : "مواقيت الصلاة"}
           </Text>
-          <Feather name={open ? "chevron-up" : "chevron-down"} size={13} color={T.creamText} style={{ opacity: 0.5, marginTop: 2 }} />
         </View>
+        <Feather name={open ? "chevron-up" : "chevron-down"} size={12} color={T.creamText} style={{ opacity: 0.45, marginTop: 4 }} />
       </Pressable>
 
       <View style={{ paddingHorizontal: 16, paddingBottom: 12, gap: 4 }}>

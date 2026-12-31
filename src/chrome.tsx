@@ -206,66 +206,56 @@ export function SideDrawer({
 export function ThemeSwitch() {
   const { themeId, setTheme } = useTheme();
   const dark = themeId !== "glowDay";
-  const x = React.useRef(new Animated.Value(dark ? 1 : 0)).current;
+  const startVal = dark ? 1 : 0;
+  const startRef = React.useRef(startVal);
+  startRef.current = startVal;
+  const pan = React.useRef(new Animated.Value(startVal)).current;
 
   React.useEffect(() => {
-    Animated.timing(x, {
-      toValue: dark ? 1 : 0,
-      duration: 700,
-      easing: Easing.bezier(0.6, 0, 0.25, 1),
-      useNativeDriver: false,
-    }).start();
-  }, [dark, x]);
+    Animated.spring(pan, { toValue: dark ? 1 : 0, useNativeDriver: false, friction: 7, tension: 55 }).start();
+  }, [dark, pan]);
 
-  const slide = x.interpolate({ inputRange: [0, 1], outputRange: [0, 28] });
-  const coverX = x.interpolate({ inputRange: [0, 1], outputRange: [24, -2] });
-  const coverY = x.interpolate({ inputRange: [0, 1], outputRange: [-24, -3] });
+  const settle = (dx: number) => {
+    const v = Math.min(1, Math.max(0, startRef.current + dx / 44));
+    const target = v > 0.5 ? 1 : 0;
+    Animated.spring(pan, { toValue: target, useNativeDriver: false, friction: 6, tension: 38 }).start();
+    setTheme(target === 1 ? "glow" : "glowDay");
+  };
+
+  const responder = React.useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: (_e, g) => Math.abs(g.dx) > 3,
+      onPanResponderMove: (_e, g) => {
+        pan.setValue(Math.min(1, Math.max(0, startRef.current + g.dx / 44)));
+      },
+      onPanResponderRelease: (_e, g) => settle(g.dx),
+      onPanResponderTerminate: (_e, g) => settle(g.dx),
+    }),
+  ).current;
+
+  const thumbX = pan.interpolate({ inputRange: [0, 1], outputRange: [0, 26] });
+  // الكسوف: ظل بيتحرك على القرص، ولونه بيتبدّل من شمس (ذهبي) لقمر (كريمي) في النص
+  const shadowX = pan.interpolate({ inputRange: [0, 1], outputRange: [-15, 15] });
+  const discColor = pan.interpolate({
+    inputRange: [0, 0.45, 0.55, 1],
+    outputRange: ["#E8A317", "#E8A317", "#F4F1E8", "#F4F1E8"],
+  });
 
   return (
-    <Pressable
-      onPress={() => setTheme(dark ? "glowDay" : "glow")}
+    <View
+      {...responder.panHandlers}
       accessibilityLabel="فاتح أو غامق"
-      style={{ width: 58, height: 28, borderRadius: 20, backgroundColor: T.card, borderWidth: 1, borderColor: T.border, justifyContent: "center" }}
+      style={{ width: 54, height: 26, borderRadius: 20, backgroundColor: T.card, borderWidth: 1, borderColor: T.border, justifyContent: "center", paddingHorizontal: 2 }}
     >
-      <Animated.View
-        style={{
-          width: 24,
-          height: 24,
-          borderRadius: 12,
-          marginStart: slide,
-          marginTop: 0,
-          backgroundColor: T.card,
-          borderWidth: 1,
-          borderColor: T.border,
-          alignItems: "center",
-          justifyContent: "center",
-          shadowColor: "#000",
-          shadowOffset: { width: 0, height: 8 },
-          shadowOpacity: 0.28,
-          shadowRadius: 18,
-          elevation: 8,
-        }}
-      >
-        <View style={{ width: 16, height: 16, borderRadius: 8, overflow: "hidden", backgroundColor: dark ? "#F4F1E8" : "#E8A317" }}>
-          <Animated.View
-            style={{
-              position: "absolute",
-              left: 0,
-              top: 0,
-              width: 16,
-              height: 16,
-              borderRadius: 8,
-              backgroundColor: T.card,
-              transform: [{ translateX: coverX }, { translateY: coverY }],
-            }}
-          />
-        </View>
+      <Animated.View style={{ width: 22, height: 22, borderRadius: 11, marginStart: thumbX, alignItems: "center", justifyContent: "center" }}>
+        <Animated.View style={{ position: "absolute", width: 16, height: 16, borderRadius: 8, backgroundColor: discColor }} />
+        <Animated.View style={{ position: "absolute", width: 16, height: 16, borderRadius: 8, backgroundColor: T.card, transform: [{ translateX: shadowX }] }} />
       </Animated.View>
-    </Pressable>
+    </View>
   );
 }
 
-/** هيدر التطبيق الجديد: أيقونة الحساب + مفتاح الوضع. */
 export function AppHeader({ onAccount, unread = 0 }: { onAccount: () => void; unread?: number }) {
   // safe area: الهيدر بيرسم جوه الشاشة مش تحت شريط الحالة
   const insets = useSafeAreaInsets();
