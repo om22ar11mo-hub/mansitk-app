@@ -6,6 +6,7 @@ import EmailCard from "./EmailCard";
 import { alarmAvailable, playAlarmPreview, stopAlarmPreview } from "../lib/alarm";
 import type { AccountEmailApi } from "../lib/accountEmail";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useTheme } from "../theme";
 import { NAV_SPACE } from "../chrome";
 
 export type AccountData = {
@@ -53,6 +54,7 @@ const MUTED = "#75665A";
 export default function AccountView(props: Props) {
   const { data } = props;
   const insets = useSafeAreaInsets();
+  const { C } = useTheme();
   const [open, setOpen] = useState<string | null>("study");
   const [playing, setPlaying] = useState(false);
 
@@ -77,9 +79,9 @@ export default function AccountView(props: Props) {
       {/* الاسم */}
       <View style={{ alignItems: "center", marginTop: 2, paddingHorizontal: 16 }}>
         <Feather name="chevron-down" size={26} color={T.brick} />
-        <Text numberOfLines={1} style={{ fontFamily: F.xbold, fontSize: 26, lineHeight: 40, color: T.onBg }}>{data.name || "طالب"}</Text>
+        <Text numberOfLines={1} style={{ fontFamily: F.xbold, fontSize: 26, lineHeight: 40, color: C.creamText }}>{data.name || "طالب"}</Text>
       </View>
-      <Text style={{ fontFamily: F.body, fontSize: 13, lineHeight: 22, color: T.onBg, opacity: 0.72, textAlign: "right", paddingHorizontal: 16, marginTop: 6 }}>
+      <Text style={{ fontFamily: F.body, fontSize: 13, lineHeight: 22, color: C.creamText, opacity: 0.72, textAlign: "right", paddingHorizontal: 16, marginTop: 6 }}>
         {line || "بياناتك الدراسية"}
       </Text>
 

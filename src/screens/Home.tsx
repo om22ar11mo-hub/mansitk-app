@@ -4,7 +4,7 @@ import { supabase } from "../lib/supabase";
 import { fetchAnnouncements } from "../lib/announcements";
 
 import { listDownloads } from "../lib/downloads";
-import { formatTime, nextPrayer, readCache as readPrayerCache } from "../lib/prayer";
+import { CITIES, formatTime, getTimings, nextPrayer, PRAYER_NAMES, readCache as readPrayerCache } from "../lib/prayer";
 import { loadStats, minutesToday, streak } from "../lib/stats";
 import { cacheRead, cacheReadAge, cacheWrite } from "../lib/offline";
 import HomeView, { HomeData } from "./HomeView";
@@ -119,11 +119,20 @@ export default function Home(props: Props) {
         loadStats().catch(() => null),
       ]);
       if (!alive) return;
-      const p = cached?.timings ? nextPrayer(cached.timings) : null;
+      // لو مفيش كاش مواقيت على الجهاز، بنجيبها أول ما الرئيسية تفتح
+      let timings = cached?.timings ?? null;
+      if (!timings) {
+        timings = await getTimings(cached?.cityId ?? CITIES[0].id).catch(() => null);
+      }
+      const p = timings ? nextPrayer(timings) : null;
+      const times = timings
+        ? PRAYER_NAMES.filter((x) => x.key !== "sunrise").map((x) => ({ label: x.label, time: formatTime(timings![x.key]) }))
+        : [];
       setData((prev) => ({
         ...prev,
         daily: {
           prayer: p ? { label: p.label, time: formatTime(p.time), inMinutes: p.inMinutes } : null,
+          times,
           minutesToday: st ? minutesToday(st) : 0,
           goalMinutes: st?.goalMinutes ?? 60,
           streakDays: st ? streak(st) : 0,

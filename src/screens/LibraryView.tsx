@@ -1,5 +1,5 @@
 import React from "react";
-import { FlatList, Pressable, Text, View } from "react-native";
+import { FlatList, Pressable, ScrollView, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { F, T, shadowCard } from "../parity";
 import { EmptyState } from "../ui/EmptyState";
@@ -44,7 +44,7 @@ export default function LibraryView(props: Props) {
       ListHeaderComponent={
         <View>
           {/* مساحة الهيدر المطلق فوق المحتوى */}
-          <View style={{ height: insets.top + 76 }} />
+          <View style={{ height: insets.top + 64 }} />
           {/* العنوان: نافذة + مكتبة الملفات */}
           <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", marginTop: 10 }}>
             <Text style={{ fontFamily: F.xbold, fontSize: 24, lineHeight: 34, color: T.ink }}>مكتبة الملفات</Text>
@@ -63,25 +63,29 @@ export default function LibraryView(props: Props) {
             <Text style={{ fontFamily: F.body, fontSize: 13.5, color: T.placeholder, flex: 1, textAlign: "right" }}>ابحث باسم الكتاب أو المادة...</Text>
           </View>
 
-          {/* فلاتر المواد */}
-          <View style={{ flexDirection: "row-reverse", gap: 8, marginTop: 14 }}>
-            {(props.data.filters?.length ? props.data.filters : ["الكل"]).slice(0, 5).map((f, i) => (
+          {/* فلاتر المواد: شريط بيتسحب، كل شريحة في سطر واحد */}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ flexDirection: "row", gap: 8, paddingVertical: 2 }}
+            style={{ marginTop: 14 }}
+          >
+            {(props.data.filters?.length ? props.data.filters : ["الكل"]).slice(0, 8).map((f, i) => (
               <Pressable
                 key={f}
                 onPress={() => props.onPickFilter?.(i)}
                 style={{
-                  flex: 1,
                   borderRadius: 12,
+                  paddingHorizontal: 14,
                   paddingVertical: 9,
-                  alignItems: "center",
                   backgroundColor: i === 0 ? T.brick : "transparent",
                 }}
               >
-                <Text style={{ fontFamily: F.bold, fontSize: 13, color: i === 0 ? T.onBrick : T.ink }}>{f}</Text>
+                <Text numberOfLines={1} style={{ fontFamily: F.bold, fontSize: 13, color: i === 0 ? T.onBrick : T.ink }}>{f}</Text>
                 {i !== 0 && <View style={{ position: "absolute", bottom: 0, left: 6, right: 6, height: 2, borderRadius: 2, backgroundColor: T.border }} />}
               </Pressable>
             ))}
-          </View>
+          </ScrollView>
 
           {/* فلترة / اللي حملته */}
           <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", marginTop: 14 }}>
@@ -99,6 +103,9 @@ export default function LibraryView(props: Props) {
           </View>
 
           {!!props.error && <EmptyState icon="wifi-off" title="محتاج نت عشان تحمّل المكتبة" sub={props.error} action="جرّب تاني" onAction={props.onRetry} />}
+          {!props.error && !props.data.books.length && (
+            <EmptyState icon="book" title="مفيش ملفات هنا" sub="جرّب تغيّر الفلتر أو اسحب لتحديث" action="تحديث" onAction={props.onRetry} />
+          )}
           <View style={{ height: 12 }} />
         </View>
       }

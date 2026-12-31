@@ -274,12 +274,11 @@ export function ThemeSwitch() {
   ).current;
 
   const thumbX = pan.interpolate({ inputRange: [0, 1], outputRange: [0, 26] });
-  // الكسوف: ظل بيتحرك على القرص، ولونه بيتبدّل من شمس (ذهبي) لقمر (كريمي) في النص
+  // القرص: شمس وقمر فوق بعض، واحدة بتختفي والتانية بتظهر في نص الحركة —
+  // من غير أي تدرّج لوني بينهم (التدرّج كان بيمرّ بدرجة زيتي/رمادي في النص)
+  const sunOpacity = pan.interpolate({ inputRange: [0, 0.49, 0.5, 1], outputRange: [1, 1, 0, 0] });
+  const moonOpacity = pan.interpolate({ inputRange: [0, 0.49, 0.5, 1], outputRange: [0, 0, 1, 1] });
   const shadowX = pan.interpolate({ inputRange: [0, 1], outputRange: [-15, 15] });
-  const discColor = pan.interpolate({
-    inputRange: [0, 0.45, 0.55, 1],
-    outputRange: ["#E8A317", "#E8A317", "#F4F1E8", "#F4F1E8"],
-  });
 
   return (
     <View
@@ -288,8 +287,9 @@ export function ThemeSwitch() {
       style={{ width: 54, height: 26, borderRadius: 20, backgroundColor: T.card, borderWidth: 1, borderColor: T.border, justifyContent: "center", paddingHorizontal: 2 }}
     >
       <Animated.View style={{ width: 22, height: 22, borderRadius: 11, marginStart: thumbX, alignItems: "center", justifyContent: "center" }}>
-        <Animated.View style={{ position: "absolute", width: 16, height: 16, borderRadius: 8, backgroundColor: discColor }} />
-        <Animated.View style={{ position: "absolute", width: 16, height: 16, borderRadius: 8, backgroundColor: T.card, transform: [{ translateX: shadowX }] }} />
+        <Animated.View style={{ position: "absolute", width: 16, height: 16, borderRadius: 8, backgroundColor: "#E8A317", opacity: sunOpacity }} />
+        <Animated.View style={{ position: "absolute", width: 16, height: 16, borderRadius: 8, backgroundColor: "#F4F1E8", opacity: moonOpacity }} />
+        <Animated.View style={{ position: "absolute", width: 16, height: 16, borderRadius: 8, backgroundColor: T.card, opacity: moonOpacity, transform: [{ translateX: shadowX }] }} />
       </Animated.View>
     </View>
   );
@@ -298,14 +298,14 @@ export function ThemeSwitch() {
 export function AppHeader({ onAccount, unread = 0 }: { onAccount: () => void; unread?: number }) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ backgroundColor: "#0E312D", paddingTop: insets.top + 8, paddingBottom: 10, paddingHorizontal: 16 }}>
+    <View style={{ backgroundColor: T.tealDeep, paddingTop: insets.top + 8, paddingBottom: 10, paddingHorizontal: 16 }}>
       <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" }}>
         {/* الأفاتار: مربع كريمي مدوّر شمال + شارة صغيرة */}
-        <Pressable onPress={onAccount} accessibilityLabel="حسابي" style={{ width: 46, height: 46, borderRadius: 15, backgroundColor: "#F5ECDB", alignItems: "center", justifyContent: "center" }}>
+        <Pressable onPress={onAccount} accessibilityLabel="حسابي" style={{ width: 46, height: 46, borderRadius: 15, backgroundColor: T.card, alignItems: "center", justifyContent: "center" }}>
           <Feather name="user" size={22} color={T.brick} />
           {unread > 0 && (
             <View style={{ position: "absolute", top: -5, left: -5, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: T.brick, alignItems: "center", justifyContent: "center", paddingHorizontal: 3 }}>
-              <Text style={{ fontFamily: F.bold, fontSize: 10, color: "#F5ECDB" }}>{unread > 9 ? "9+" : unread}</Text>
+              <Text style={{ fontFamily: F.bold, fontSize: 10, color: T.onAccent }}>{unread > 9 ? "9+" : unread}</Text>
             </View>
           )}
         </Pressable>
@@ -348,10 +348,10 @@ export function ThemeSwitchBig() {
   const knobX = pan.interpolate({ inputRange: [0, 1], outputRange: [40, 0] });
   return (
     <Pressable onPress={() => setTheme(dark ? "glowDay" : "glow")} accessibilityLabel="فاتح أو غامق">
-      <View {...responder.panHandlers} style={{ width: 76, height: 34, borderRadius: 999, backgroundColor: "#F5ECDB", justifyContent: "center", marginLeft: 10, marginRight: 4 }}>
-        <Animated.View style={{ width: 44, height: 44, borderRadius: 22, marginTop: -5, marginStart: knobX, backgroundColor: "#FBF4E6", alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.12, shadowRadius: 4, elevation: 3 }}>
+      <View {...responder.panHandlers} style={{ width: 76, height: 34, borderRadius: 999, backgroundColor: T.card, justifyContent: "center", marginLeft: 10, marginRight: 4 }}>
+        <Animated.View style={{ width: 44, height: 44, borderRadius: 22, marginTop: -5, marginStart: knobX, backgroundColor: T.surface, alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.12, shadowRadius: 4, elevation: 3 }}>
           <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: dark ? "#F1E6D2" : "#E8A317" }} />
-          {dark && <View style={{ position: "absolute", width: 20, height: 20, borderRadius: 10, backgroundColor: "#FBF4E6", transform: [{ translateX: 7 }, { translateY: -3 }] }} />}
+          {dark && <View style={{ position: "absolute", width: 20, height: 20, borderRadius: 10, backgroundColor: T.surface, transform: [{ translateX: 7 }, { translateY: -3 }] }} />}
         </Animated.View>
       </View>
     </Pressable>

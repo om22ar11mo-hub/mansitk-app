@@ -42,12 +42,12 @@ export function GlowBackground() {
   const { C } = useTheme();
   const dark = C.dark;
   const base = dark ? "#0E312D" : "#F6ECDC";
-  const blue = dark ? "#2E6FCC" : "#A9C9EE";
-  const teal = dark ? "#2C7A6E" : "#C3DCD3";
+  const blue = dark ? "#2E6FCC" : "#8FC0AE";
+  const teal = dark ? "#2C7A6E" : "#E8D6B4";
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: base }]} pointerEvents="none">
-      <Light id="low" color={blue} cx="2%" cy="104%" r="95%" opacity={dark ? 0.9 : 0.75} />
-      <Light id="side" color={teal} cx="62%" cy="120%" r="72%" opacity={dark ? 0.55 : 0.6} />
+      <Light id="low" color={blue} cx="2%" cy="104%" r="95%" opacity={dark ? 0.9 : 0.42} />
+      <Light id="side" color={teal} cx="62%" cy="120%" r="72%" opacity={dark ? 0.55 : 0.5} />
     </View>
   );
 }
