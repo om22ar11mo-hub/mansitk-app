@@ -306,6 +306,7 @@ function PrayerStrip({ daily, onPress }: { daily: DailyData; onPress: () => void
         <Feather name={open ? "chevron-up" : "chevron-down"} size={12} color={T.creamText} style={{ opacity: 0.45, marginTop: 4 }} />
       </Pressable>
 
+      {open && (
       <View style={{ paddingHorizontal: 16, paddingBottom: 12, gap: 4 }}>
         {rows.map((t) => {
           const on = t.label === nextLabel;
@@ -334,6 +335,7 @@ function PrayerStrip({ daily, onPress }: { daily: DailyData; onPress: () => void
           </Text>
         )}
       </View>
+      )}
     </Animated.View>
   );
 }
