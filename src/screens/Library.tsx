@@ -117,12 +117,23 @@ export default function Library({ onOpen, onOpenNotes, onOpenHadith }: { onOpen:
       grade: b.grade || undefined,
       term: b.term || undefined,
     }));
-    const fromPapers: LibBook[] = papers.map((p) => ({
-      id: p.slug,
-      title: p.title,
-      meta: [p.subject, p.grade, "أبحاث ومشروعات البكالوريا"].filter(Boolean).join(" · "),
-      badge: "أبحاث",
-    }));
+    const fromPapers: LibBook[] = papers.map((p) => {
+      // عنوان البحث جواه المادة والسؤال: «بحث بكالوريا — اللغة العربية: كيف ...؟»
+      const raw = String(p.title ?? "");
+      const SUBJECTS = ["اللغة العربية", "اللغة الإنجليزية", "اللغة الفرنسية", "فيزياء", "كيمياء", "أحياء", "رياضيات", "إحصاء", "تاريخ", "جغرافيا", "فلسفة", "علم النفس", "اجتماع"];
+      const subject = SUBJECTS.find((x) => raw.includes(x)) ?? "";
+      const kind = /استمارة/.test(raw) ? "استمارة مشروع" : "بحث بكالوريا";
+      const q = raw.split(":").slice(1).join(":").trim() || raw;
+      return {
+        id: p.slug,
+        title: q,
+        meta: [subject, p.grade].filter(Boolean).join(" · "),
+        badge: kind,
+        subject: subject || "أبحاث",
+        section: kind,
+        grade: p.grade ?? undefined,
+      };
+    });
     return [...fromPapers, ...fromBooks];
   }, [books, papers]);
 

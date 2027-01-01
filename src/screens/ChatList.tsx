@@ -19,7 +19,12 @@ export default function ChatList({ onOpenAssistant, onOpenRoom }: Props) {
   }, []);
   return (
     <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
-      <View style={{ gap: 10, marginTop: 16 }}>
+      {/* نفس شكل هيدر باقي التابات */}
+      <View style={{ flexDirection: "row-reverse", alignItems: "baseline", justifyContent: "space-between", paddingTop: 14, paddingBottom: 12 }}>
+        <Text style={{ fontFamily: F.xbold, fontSize: 24, lineHeight: 32, color: T.onBg, letterSpacing: -0.6 }}>الدردشة</Text>
+        <Text style={{ fontFamily: F.body, fontSize: 10, color: T.onBg, opacity: 0.6 }}>{rooms.length + 1} محادثة</Text>
+      </View>
+      <View style={{ gap: 10 }}>
         <Row icon="zap" title="أبو العريف" sub="اسألني في أي درس" onPress={onOpenAssistant} />
         <Row
           icon="message-square"

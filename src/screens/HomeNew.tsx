@@ -8,6 +8,7 @@ import { ThemeSwitchPill } from "../chrome";
 import { BatteryIcon, SignalIcon, WifiIcon } from "../design/Icons";
 import { useTheme } from "../theme";
 import { tok } from "../design/tokens";
+import { Ic } from "../design/FeatherIcon";
 
 /** أرقام عربية-هندية زي الموكاب */
 const AR = "٠١٢٣٤٥٦٧٨٩";
@@ -38,6 +39,7 @@ type Props = {
   onOpenSign?: () => void;
   onOpenExam?: () => void;
   onOpenTools?: () => void;
+  onOpenAccount?: () => void;
 };
 
 
@@ -141,7 +143,12 @@ export default function HomeNew(props: Props) {
             <BookIcon color={T.brick} />
             <Text style={{ fontFamily: F.xbold, fontSize: 17, color: T.ink, letterSpacing: -0.3 }}>منصتك</Text>
           </View>
-          <ThemeSwitchPill />
+          <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 10 }}>
+            <ThemeSwitchPill />
+            <Pressable onPress={props.onOpenAccount} accessibilityLabel="حسابي" style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 1, borderColor: T.lineStrong, alignItems: "center", justifyContent: "center" }}>
+              <Ic name="user" size={16} color={T.ink} />
+            </Pressable>
+          </View>
         </View>
       </View>
 

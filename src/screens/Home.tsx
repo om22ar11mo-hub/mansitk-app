@@ -233,9 +233,10 @@ export default function Home(props: Props) {
       onOpenAssistant={props.onOpenAssistant}
       onOpenTimer={props.onStartSession}
       onOpenTools={props.onOpenTools}
-      onOpenResearch={() => props.onOpenReviews()}
+      onOpenResearch={props.onOpenLibrary}
       onOpenExam={() => props.onOpenReviews()}
       onOpenSign={() => props.onOpenReviews()}
+      onOpenAccount={props.onOpenAccount}
     />
   );
 }

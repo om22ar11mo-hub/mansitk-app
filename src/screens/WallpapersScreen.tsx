@@ -25,12 +25,18 @@ export default function WallpapersScreen({ onClose }: { onClose: () => void }) {
           const on = current === w.id;
           return (
             <Pressable key={w.id} onPress={() => pick(w.id)} style={[{ borderRadius: 16, overflow: "hidden", borderWidth: on ? 2 : 0, borderColor: T.brick }, shadowCard]}>
-              <View style={{ height: 96, backgroundColor: w.from, justifyContent: "flex-end" }}>
-                <View style={{ height: 56, backgroundColor: w.to }} />
-                <View style={{ position: "absolute", left: 16, top: 16, flexDirection: "row-reverse", alignItems: "center", gap: 8 }}>
-                  <Text style={{ fontFamily: F.xbold, fontSize: 14, color: "#FFFFFF" }}>{w.name}</Text>
-                  {on && <Ic name="check-circle" size={16} color="#FFFFFF" />}
+              <View style={{ height: 112, backgroundColor: w.from, flexDirection: "row-reverse", alignItems: "center", paddingHorizontal: 14, gap: 12 }}>
+                {/* معاينة: نفس شكل مؤقت التركيز على ألوان الخلفية */}
+                <View style={{ width: 58, height: 58, borderRadius: 29, borderWidth: 2, borderColor: "rgba(255,255,255,.35)", alignItems: "center", justifyContent: "center", backgroundColor: w.to }}>
+                  <Text style={{ fontFamily: F.xbold, fontSize: 13, color: "#FFFFFF" }}>٢٥:٠٠</Text>
                 </View>
+                <View style={{ flex: 1, gap: 6 }}>
+                  <Text style={{ fontFamily: F.xbold, fontSize: 14, color: "#FFFFFF", textAlign: "right" }}>{w.name}</Text>
+                  <View style={{ height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,.22)", width: "70%", alignSelf: "flex-end" }}>
+                    <View style={{ height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,.75)", width: "45%" }} />
+                  </View>
+                </View>
+                {on && <Ic name="check-circle" size={18} color="#FFFFFF" />}
               </View>
             </Pressable>
           );

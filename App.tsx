@@ -311,8 +311,8 @@ function Shell() {
                 onOpenStudy={() => go("study")}
                 onOpenAssistant={() => setOverlay("assistant")}
                 onOpenTools={() => setOverlay("tools")}
+                onOpenAccount={() => setOverlay("account")}
                 onOpenSupport={() => setOverlay("support")}
-                onOpenAccount={() => go("account")}
                 onOpenNotes={() => setOverlay("notes")}
                 onOpenHadith={() => setOverlay("hadith")}
                 onOpenQuran={() => setOverlay("hadith")}

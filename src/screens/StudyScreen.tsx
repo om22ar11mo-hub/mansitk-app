@@ -95,6 +95,12 @@ export default function StudyScreen(props: Props) {
 
       {head("٢", "أدوات")}
       {row("message-circle", "لغة الإشارة", "اتعلم وترجم", props.onSign)}
+
+      <View style={{ marginTop: 18, paddingTop: 14, borderTopWidth: 1, borderTopColor: T.line }}>
+        <Text style={{ fontSize: 10.5, fontWeight: "600", color: T.muted, textAlign: "right", lineHeight: 18 }}>
+          المؤقت والمنظّم والعدّادات بيشتغلوا من غير إنترنت. دقايقك بتتسجّل على جهازك وتظهر في «إحصائياتي».
+        </Text>
+      </View>
     </ScrollView>
   );
 }

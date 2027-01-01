@@ -67,7 +67,7 @@ export default function LibraryNew({ data, onRead }: { data: LibraryData; onRead
                       {pct === null ? null : <View style={{ height: 3, width: `${Math.max(0, Math.min(100, pct))}%`, backgroundColor: T.brick2 }} />}
                     </View>
                   </View>
-                  <Text style={{ fontFamily: F.bold, fontSize: 11, color: T.ink, marginTop: 8 }} numberOfLines={1}>{b.title}</Text>
+                  <Text style={{ fontFamily: F.bold, fontSize: 11, lineHeight: 15, color: T.ink, marginTop: 8 }} numberOfLines={2} ellipsizeMode="tail">{b.title}</Text>
                   <Text style={{ fontFamily: F.reg, fontSize: 9, color: T.muted, marginTop: 1 }} numberOfLines={1}>
                     {metaLine}
                   </Text>

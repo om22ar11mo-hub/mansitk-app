@@ -73,7 +73,9 @@ export default function AccountView(props: Props) {
     setTimeout(() => setPlaying(false), 5200);
   };
 
-  const line = [data.grade, data.track, data.lang].filter(Boolean).join(" · ");
+  // «—» و«-» مش بيانات: بنشيلهم بدل ما نعرض «— · —»
+  const clean = (v?: string | null) => (v && !/^[\s—–-]+$/.test(v) ? v : "");
+  const line = [clean(data.grade), clean(data.track), clean(data.lang)].filter(Boolean).join(" · ");
 
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: NAV_SPACE + 8 }} showsVerticalScrollIndicator={false}>
@@ -81,11 +83,10 @@ export default function AccountView(props: Props) {
 
       {/* الاسم */}
       <View style={{ alignItems: "center", marginTop: 2, paddingHorizontal: 16 }}>
-        <Ic name="chevron-down" size={26} color={T.brick} />
         <Text numberOfLines={1} style={{ fontFamily: F.xbold, fontSize: 26, lineHeight: 40, color: C.creamText }}>{data.name || "طالب"}</Text>
       </View>
       <Text style={{ fontFamily: F.body, fontSize: 13, lineHeight: 22, color: C.creamText, opacity: 0.72, textAlign: "right", paddingHorizontal: 16, marginTop: 6 }}>
-        {line || "بياناتك الدراسية"}
+        {line || "بياناتك الدراسية: مش محددة"}
       </Text>
 
       {/* دراستي */}

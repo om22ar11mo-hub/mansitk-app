@@ -80,9 +80,9 @@ export default function MorningAdhkar({ onDone }: { onDone: () => void }) {
         <Pressable
           onPress={finish}
           disabled={!allDone}
-          style={[{ marginTop: 16, borderRadius: 14, minHeight: 50, alignItems: "center", justifyContent: "center", backgroundColor: allDone ? T.brick : T.surface2, opacity: allDone ? 1 : 0.6 }, allDone ? shadowCard : null]}
+          style={[{ marginTop: 16, borderRadius: 14, minHeight: 50, alignItems: "center", justifyContent: "center", backgroundColor: allDone ? T.brick : T.surface2, borderWidth: allDone ? 0 : 1.5, borderColor: T.border, opacity: allDone ? 1 : 0.9 }, allDone ? shadowCard : null]}
         >
-          <Text style={{ fontFamily: F.xbold, fontSize: 15, color: allDone ? T.onBrick : T.inkSoft }}>تم</Text>
+          <Text style={{ fontFamily: F.xbold, fontSize: 15, color: allDone ? T.onBrick : T.creamText, opacity: 1 }}>تم</Text>
         </Pressable>
 
         {!allDone && <Small style={{ marginTop: 8, textAlign: "center", color: T.creamText, opacity: 0.7 }}>علّم على التلاتة عشان الزرار يفتح.</Small>}
