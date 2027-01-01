@@ -42,6 +42,8 @@ type Props = {
   onDhikr?: () => void;
   onCheckUpdate?: () => void;
   onEnableNotifications?: () => void;
+  fajrAlarm?: boolean;
+  onFajrAlarm?: () => void;
   onLogout?: () => void;
   emailApi?: AccountEmailApi;
 };
@@ -111,6 +113,7 @@ export default function AccountView(props: Props) {
       {open === "settings" && (
         <Card style={{ marginTop: 8 }}>
           <Row label="الإشعارات" value="مفعّلة" onPress={props.onEnableNotifications} first />
+          <Row label="صحيني يا" value={props.fajrAlarm ? "شغّال — الفجر" : "مقفول"} onPress={props.onFajrAlarm} />
           <Row label="التذكير بالذكر" value="مفعّل" onPress={props.onDhikr} />
           <Row label="لغة الدراسة" value={data.lang || "عربي"} onPress={props.onChangeLang} />
           <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingVertical: 12, gap: 10 }}>

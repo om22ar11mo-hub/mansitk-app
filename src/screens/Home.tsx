@@ -5,6 +5,7 @@ import { fetchAnnouncements } from "../lib/announcements";
 
 import { listDownloads } from "../lib/downloads";
 import { CITIES, formatTime, getTimings, nextPrayer, PRAYER_NAMES, readCache as readPrayerCache } from "../lib/prayer";
+import { refreshFajrAlarm } from "../lib/salahAlert";
 import { loadStats, minutesToday, streak } from "../lib/stats";
 import { cacheRead, cacheReadAge, cacheWrite } from "../lib/offline";
 import HomeView, { HomeData } from "./HomeView";
@@ -128,6 +129,8 @@ export default function Home(props: Props) {
         // محاولة تانية قبل ما نستسلم — الشبكة بتفشل أحيانًا أول مرة بس
         timings = await getTimings(cached?.cityId ?? CITIES[0].id).catch(() => null);
       }
+      // «صحيني يا»: لو شغّال، بنثبّت منبه الفجر على معاد النهارده كل مرة نعرف المعاد
+      if (timings) void refreshFajrAlarm(timings).catch(() => {});
       const p = timings ? nextPrayer(timings) : null;
       const times = timings
         ? PRAYER_NAMES.filter((x) => x.key !== "sunrise").map((x) => ({ label: x.label, time: formatTime(timings![x.key]) }))

@@ -10,6 +10,7 @@ import { API_BASE } from "../config";
 import { outboxAdd } from "../lib/db";
 import { flushOutbox } from "../lib/sync";
 import AccountView, { AccountData } from "./AccountView";
+import { isFajrAlarmOn, turnOnFajrAlarm, turnOffFajrAlarm } from "../lib/salahAlert";
 import { alertDialog } from "../ui/dialog";
 
 const AVATARS = [
@@ -46,10 +47,12 @@ export default function Settings({ onOpenLibrary, onSupport }: { onOpenLibrary?:
   const [uid, setUid] = useState("");
   const [lang, setLang] = useState("عربي");
   const [religion, setReligion] = useState("مسلم");
+  const [fajrAlarm, setFajrAlarm] = useState(false);
 
   useEffect(() => {
     let alive = true;
     (async () => {
+      isFajrAlarmOn().then((on) => { if (alive) setFajrAlarm(on); }).catch(() => {});
       // ١) اللي محفوظ على الجهاز يظهر فورًا
       if (!memoryCache) {
         try {
@@ -162,6 +165,23 @@ export default function Settings({ onOpenLibrary, onSupport }: { onOpenLibrary?:
         } catch {
           alertDialog("تحديث", "مش قادر أتحقق دلوقتي.");
         }
+      }}
+      fajrAlarm={fajrAlarm}
+      onFajrAlarm={async () => {
+        if (fajrAlarm) {
+          await turnOffFajrAlarm();
+          setFajrAlarm(false);
+          alertDialog("صحيني يا", "المنبه اتقفل. مش هيرن الفجر لحد ما تشغّله تاني.");
+          return;
+        }
+        const ok = await turnOnFajrAlarm();
+        setFajrAlarm(true);
+        alertDialog(
+          "صحيني يا",
+          ok
+            ? "تمام. هيرنّك الفجر بصوت المنبه، حتى لو التليفون صامت أو الشاشة مقفولة. لو غيّرت المدينة هيتظبط على معاد مدينتك الجديدة."
+            : "الاختيار اتسجّل، بس لسه محتاج نت مرة واحدة عشان أعرف معاد الفجر عندك وأظبط المنبه.",
+        );
       }}
       onEnableNotifications={async () => {
         const ok = await ensurePermission();
