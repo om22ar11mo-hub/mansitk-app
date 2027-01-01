@@ -63,8 +63,8 @@ const KEY = "mansitk_theme";
 type Ctx = { C: PaletteAlias; themeId: string; setTheme: (id: string) => void };
 const ThemeContext = createContext<Ctx>({ C: PALETTES[0].palette, themeId: "glow", setTheme: () => {} });
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [themeId, setThemeId] = useState("glow");
+export function ThemeProvider({ children, initialThemeId }: { children: React.ReactNode; initialThemeId?: string }) {
+  const [themeId, setThemeId] = useState(initialThemeId ?? "glow");
 
   useEffect(() => {
     SecureStore.getItemAsync(KEY).then((saved) => {
