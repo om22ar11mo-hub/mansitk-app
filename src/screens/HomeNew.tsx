@@ -67,6 +67,7 @@ export default function HomeNew(props: Props) {
     }
   };
 
+  const dragY = useRef(0);
   const pan = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => false,
@@ -182,7 +183,22 @@ export default function HomeNew(props: Props) {
 
       <Animated.View style={{ flex: 1, opacity: contentOp, transform: [{ scale: contentScale }] }}>
       {/* الشريط الصغير + التحية — من هنا بتبدأ السحبة، ومش بيتحدد نص */}
-      <View {...pan.panHandlers} style={{ userSelect: "none" } as any}>
+      <View
+        onStartShouldSetResponder={() => true}
+        onMoveShouldSetResponder={() => true}
+        onResponderGrant={(e: any) => { dragY.current = e.nativeEvent.pageY; }}
+        onResponderMove={(e: any) => {
+          const dy = dragY.current - e.nativeEvent.pageY; /* لفوق = فتح */
+          const base = open ? SHEET_H : 0;
+          p.setValue(Math.max(0, Math.min(SHEET_H, base + dy)) / SHEET_H);
+        }}
+        onResponderRelease={(e: any) => {
+          const dy = dragY.current - e.nativeEvent.pageY;
+          const v = Math.max(0, Math.min(SHEET_H, (open ? SHEET_H : 0) + dy)) / SHEET_H;
+          animateTo(v >= 0.42 ? 1 : 0);
+        }}
+        style={{ userSelect: "none" } as any}
+      >
       <Pressable onPress={() => animateTo(open ? 0 : 1)} accessibilityLabel="مواقيت الصلاة">
       <Animated.View style={{ opacity: tickerOp, flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 18, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: T.line }}>
         <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 5 }}>
