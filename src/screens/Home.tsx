@@ -103,7 +103,8 @@ export default function Home(props: Props) {
         dua: DUA,
         subjects: SUBJECTS,
       };
-      setData(next);
+      // دمج بدل استبدال: كده قراءة الكتب مش بتمسح مواقيت الصلاة اللي وصلت قبلها
+      setData((prev) => ({ ...prev, ...next }));
       if (anns.length || books.length) void cacheWrite("home", next);
     })();
 
