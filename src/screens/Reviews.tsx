@@ -82,8 +82,8 @@ export default function Reviews() {
   const header = (
     <View style={{ paddingHorizontal: 16, paddingTop: 6, gap: 10 }}>
       <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" }}>
-        <Title>المراجعات 🎬</Title>
-        <Text style={{ fontFamily: FONT.body, fontSize: 12.5, color: C.muted }}>{rows.length} مراجعة</Text>
+        <Title style={{ color: C.creamText }}>المراجعات 🎬</Title>
+        <Text style={{ fontFamily: FONT.body, fontSize: 12.5, color: C.creamText, opacity: 0.7 }}>{rows.length} مراجعة</Text>
       </View>
       {!!error && (
         <Text style={{ fontFamily: FONT.body, fontSize: 12, color: C.brick, textAlign: "right" }}>
@@ -165,6 +165,19 @@ export default function Reviews() {
               {[v.subject, v.grade].filter(Boolean).join(" · ")}
             </Text>
           </View>
+          {/* زرار يوتيوب واضح: بيفتح الفيديو على يوتيوب نفسه، والضغط على الكارت بيفتحه هنا */}
+          {v.youtube_url ? (
+            <Pressable
+              onPress={() => Linking.openURL(v.youtube_url!).catch(() => {})}
+              accessibilityRole="button"
+              accessibilityLabel="افتح الفيديو على يوتيوب"
+              hitSlop={8}
+              style={({ pressed }) => ({ flexDirection: "row-reverse", alignItems: "center", gap: 5, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 999, backgroundColor: C.brickSoft, opacity: pressed ? 0.7 : 1 })}
+            >
+              <Feather name="youtube" size={14} color={C.brick} />
+              <Text style={{ fontFamily: FONT.bold, fontSize: 11, color: C.brick }}>يوتيوب</Text>
+            </Pressable>
+          ) : null}
         </Pressable>
         );
       }}

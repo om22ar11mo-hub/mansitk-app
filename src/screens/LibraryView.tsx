@@ -1,5 +1,5 @@
 import React from "react";
-import { FlatList, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Pressable, ScrollView, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { F, T, shadowCard } from "../parity";
 import { EmptyState } from "../ui/EmptyState";
@@ -47,7 +47,7 @@ export default function LibraryView(props: Props) {
           <View style={{ height: insets.top + 64 }} />
           {/* العنوان: نافذة + مكتبة الملفات */}
           <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", marginTop: 10 }}>
-            <Text style={{ fontFamily: F.xbold, fontSize: 24, lineHeight: 34, color: T.ink }}>مكتبة الملفات</Text>
+            <Text style={{ fontFamily: F.xbold, fontSize: 24, lineHeight: 34, color: T.creamText }}>مكتبة الملفات</Text>
             <View style={{ width: 74, height: 52, borderRadius: 8, backgroundColor: T.tealDeep, alignItems: "center", justifyContent: "center" }}>
               <View style={{ width: 62, height: 42, borderRadius: 4, backgroundColor: "#BFD8E8", flexDirection: "row-reverse" }}>
                 <View style={{ width: 3, backgroundColor: "#8A6A4A" }} />
@@ -81,7 +81,7 @@ export default function LibraryView(props: Props) {
                   backgroundColor: i === 0 ? T.brick : "transparent",
                 }}
               >
-                <Text numberOfLines={1} style={{ fontFamily: F.bold, fontSize: 13, color: i === 0 ? T.onBrick : T.ink }}>{f}</Text>
+                <Text numberOfLines={1} style={{ fontFamily: F.bold, fontSize: 13, color: i === 0 ? T.onBrick : T.creamText }}>{f}</Text>
                 {i !== 0 && <View style={{ position: "absolute", bottom: 0, left: 6, right: 6, height: 2, borderRadius: 2, backgroundColor: T.border }} />}
               </Pressable>
             ))}
@@ -91,15 +91,15 @@ export default function LibraryView(props: Props) {
           <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", marginTop: 14 }}>
             <View style={{ flexDirection: "row-reverse", gap: 10 }}>
               <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 6 }}>
-                <Feather name="filter" size={15} color={T.ink} />
-                <Text style={{ fontFamily: F.bold, fontSize: 13, color: T.ink }}>فلترة</Text>
+                <Feather name="filter" size={15} color={T.creamText} />
+                <Text style={{ fontFamily: F.bold, fontSize: 13, color: T.creamText }}>فلترة</Text>
               </View>
               <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 6 }}>
-                <Feather name="download" size={15} color={T.ink} />
-                <Text style={{ fontFamily: F.bold, fontSize: 13, color: T.ink }}>اللي حملته</Text>
+                <Feather name="download" size={15} color={T.creamText} />
+                <Text style={{ fontFamily: F.bold, fontSize: 13, color: T.creamText }}>اللي حملته</Text>
               </View>
             </View>
-            <Text style={{ fontFamily: F.body, fontSize: 11.5, color: T.inkSoft }}>تانية · بكالوريا</Text>
+            <Text style={{ fontFamily: F.body, fontSize: 11.5, color: T.creamText, opacity: 0.7 }}>تانية · بكالوريا</Text>
           </View>
 
           {!!props.error && <EmptyState icon="wifi-off" title="محتاج نت عشان تحمّل المكتبة" sub={props.error} action="جرّب تاني" onAction={props.onRetry} />}
@@ -116,13 +116,24 @@ export default function LibraryView(props: Props) {
           <View style={[{ borderRadius: 16, backgroundColor: T.card, paddingVertical: 16, paddingHorizontal: 14 }, shadowCard]}>
             <Text numberOfLines={2} style={{ fontFamily: F.xbold, fontSize: 16, lineHeight: 26, color: T.ink, textAlign: "right" }}>{item.title}</Text>
             <Text numberOfLines={1} style={{ fontFamily: F.body, fontSize: 12, color: T.inkSoft, textAlign: "right", marginTop: 4 }}>{item.meta}</Text>
+            {props.busy === item.id ? (
+              // فيدباك فوري: الكارت نفسه بيقول إنه شغال، بدل ما الزرار يبان ميت
+              <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 14, paddingVertical: 11, borderRadius: 12, backgroundColor: T.surface2 }}>
+                <ActivityIndicator size="small" color={T.brick} />
+                <Text style={{ fontFamily: F.bold, fontSize: 13, color: T.ink }}>
+                  {typeof props.progress?.[item.id] === "number" && (props.progress[item.id] ?? 0) > 0
+                    ? `بنجهّز الملف… ${Math.round((props.progress[item.id] ?? 0) * 100)}٪`
+                    : "لحظة… بنجيب الملف"}
+                </Text>
+              </View>
+            ) : (
             <View style={{ flexDirection: "row-reverse", gap: 8, marginTop: 14 }}>
               <Pressable onPress={() => props.onRead?.(item)} style={{ flex: 1.2, borderRadius: 12, backgroundColor: T.brick, paddingVertical: 11, flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 6 }}>
                 <Feather name="book-open" size={15} color={T.onBrick} />
                 <Text style={{ fontFamily: F.xbold, fontSize: 13, color: T.onBrick }}>قراءة</Text>
               </Pressable>
               <Pressable onPress={() => props.onDownload?.(item)} style={{ flex: 1, borderRadius: 12, backgroundColor: T.surface2, paddingVertical: 11, flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 6 }}>
-                <Feather name="download" size={15} color={T.ink} />
+                <Feather name="download" size={15} color={T.creamText} />
                 <Text style={{ fontFamily: F.bold, fontSize: 13, color: T.ink }}>تحميل</Text>
               </Pressable>
               <Pressable onPress={() => props.onSave?.(item)} style={{ flex: 1, borderRadius: 12, backgroundColor: T.surface2, paddingVertical: 11, flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 6 }}>
@@ -130,6 +141,7 @@ export default function LibraryView(props: Props) {
                 <Text style={{ fontFamily: F.bold, fontSize: 13, color: T.ink }}>حفظ</Text>
               </Pressable>
             </View>
+            )}
           </View>
         </View>
       )}

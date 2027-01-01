@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import * as SecureStore from "expo-secure-store";
 import { Alert, Linking } from "react-native";
 import * as Updates from "expo-updates";
 import { supabase } from "../lib/supabase";
@@ -16,6 +17,16 @@ const AVATARS = [
   "https://www.mansitk.workers.dev/assets/avatar-2-BYriiTY7.png",
   "https://www.mansitk.workers.dev/assets/avatar-3-DlUSCTYv.png",
 ];
+
+/**
+ * آخر بيانات الحساب اللي شفناها، عشان شاشة «حسابي» تفتح بالاسم والصف الحقيقيين
+ * على طول من غير ما تستنى الشبكة. الذاكرة دي بتتملى من غير ما المستخدم يستنى:
+ * أول فتحة بعد تشغيل التطبيق بتقرا من الجهاز (سريع)، وبعد كده بنحدّث من السيرفر
+ * في الخلفية من غير ما الشاشة تترعش.
+ */
+const CACHE_KEY = "mansitk_profile_cache";
+type Cached = { profile: Profile; email: string; uid: string; downloads: { title: string; subject?: string }[] };
+let memoryCache: Cached | null = null;
 
 type Profile = {
   name?: string | null;
@@ -37,19 +48,42 @@ export default function Settings({ onOpenLibrary, onSupport }: { onOpenLibrary?:
   const [religion, setReligion] = useState("مسلم");
 
   useEffect(() => {
+    let alive = true;
     (async () => {
-      const { data: auth } = await supabase.auth.getUser();
-      const user = auth.user;
-      if (user) {
-        setUid(user.id);
-        setEmail(user.email ?? "");
-        const { data } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
-        const p = (data ?? {}) as Profile;
-        setProfile(p);
-
+      // ١) اللي محفوظ على الجهاز يظهر فورًا
+      if (!memoryCache) {
+        try {
+          const raw = await SecureStore.getItemAsync(CACHE_KEY);
+          if (raw) {
+            const c = JSON.parse(raw) as Cached;
+            memoryCache = c;
+            if (alive) { setProfile(c.profile ?? {}); setEmail(c.email ?? ""); setUid(c.uid ?? ""); setDownloads((c.downloads ?? []) as DownloadedBook[]); }
+          }
+        } catch {}
       }
-      setDownloads(await listDownloads());
+      // ٢) وبعدين نحدّث من الشبكة في الخلفية
+      let p: Profile = memoryCache?.profile ?? {};
+      let mail = memoryCache?.email ?? "";
+      let id = memoryCache?.uid ?? "";
+      let dl: DownloadedBook[] = (memoryCache?.downloads ?? []) as DownloadedBook[];
+      try {
+        const { data: auth } = await supabase.auth.getUser();
+        const user = auth.user;
+        if (user) {
+          id = user.id;
+          mail = user.email ?? "";
+          if (alive) { setUid(id); setEmail(mail); }
+          const { data } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
+          p = (data ?? p) as Profile;
+          if (alive) setProfile(p);
+        }
+        dl = await listDownloads();
+        if (alive) setDownloads(dl);
+      } catch {}
+      memoryCache = { profile: p, email: mail, uid: id, downloads: dl.map((d) => ({ title: d.title, subject: d.subject })) };
+      SecureStore.setItemAsync(CACHE_KEY, JSON.stringify(memoryCache)).catch(() => {});
     })();
+    return () => { alive = false; };
   }, []);
 
   const phone = profile.phone ?? (email.startsWith("s") && email.includes("@ibda2.app") ? email.slice(1, email.indexOf("@")) : "");
