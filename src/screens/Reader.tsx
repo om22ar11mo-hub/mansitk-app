@@ -3,11 +3,14 @@ import { Pressable, Text, View } from "react-native";
 import Pdf from "react-native-pdf";
 
 import { T, F } from "../parity";
+import { saveProgress } from "../lib/progress";
 import { Ic } from "../design/FeatherIcon";
 
 /** قارئ الكتب — بيفتح الملف المحفوظ على الجهاز، فبيشتغل من غير نت. */
-export default function Reader({ uri, title, onClose }: { uri: string; title: string; onClose: () => void }) {
+export default function Reader({ uri, title, slug, onClose }: { uri: string; title: string; slug?: string; onClose: () => void }) {
   const [failed, setFailed] = React.useState(false);
+  const [page, setPage] = React.useState(0);
+  const [total, setTotal] = React.useState(0);
   return (
     <View style={{ flex: 1, backgroundColor: T.cream }}>
       <View style={{ backgroundColor: T.teal, paddingTop: 14, paddingBottom: 14, paddingHorizontal: 16, flexDirection: "row-reverse", alignItems: "center", gap: 12 }}>
@@ -15,13 +18,25 @@ export default function Reader({ uri, title, onClose }: { uri: string; title: st
           <Ic name="arrow-right" size={18} color="#FFFFFF" />
         </Pressable>
         <Text numberOfLines={1} style={{ flex: 1, fontFamily: F.bold, fontSize: 14, color: "#FFFFFF", textAlign: "right" }}>{title}</Text>
+        {total > 0 ? <Text style={{ fontFamily: F.bold, fontSize: 11, color: "#FFFFFF", opacity: 0.85 }}>{`صفحة ${page} من ${total}`}</Text> : null}
       </View>
       {failed && (
         <Text style={{ fontFamily: F.bold, color: T.brick, textAlign: "center", padding: 16 }}>
           الملف مش راضي يفتح. ارجع وجرّب تنزّله تاني.
         </Text>
       )}
-      <Pdf source={{ uri }} style={{ flex: 1, width: "100%", backgroundColor: T.cream }} onError={() => setFailed(true)} enablePaging={false} spacing={8} />
+      <Pdf
+        source={{ uri }}
+        style={{ flex: 1, width: "100%", backgroundColor: T.cream }}
+        onError={() => setFailed(true)}
+        onLoadComplete={(n) => setTotal(n)}
+        onPageChanged={(pg, n) => {
+          setPage(pg);
+          if (slug) void saveProgress(slug, pg, n);
+        }}
+        enablePaging={false}
+        spacing={8}
+      />
     </View>
   );
 }

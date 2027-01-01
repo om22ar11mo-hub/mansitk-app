@@ -303,7 +303,6 @@ export default function HomeNew(props: Props) {
               { Icon: CheckSquareIcon, label: "صحّح\nامتحانك", on: props.onOpenExam },
               { Icon: ClockIcon, label: "مؤقت\nالمذاكرة", on: props.onOpenTimer },
               { Icon: FileTextIcon, label: "الأبحاث\nوالمشاريع", on: props.onOpenResearch },
-              { Icon: ChatIcon, label: "مترجم\nالإشارة", on: props.onOpenSign },
             ].map((t) => (
               <Pressable key={t.label} onPress={t.on} style={{ flex: 1, alignItems: "center", gap: 6, paddingVertical: 6 }}>
                 <t.Icon color={T.ink} size={22} />

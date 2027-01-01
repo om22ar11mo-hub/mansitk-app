@@ -5,6 +5,7 @@ import { fetchAnnouncements } from "../lib/announcements";
 
 import { listDownloads } from "../lib/downloads";
 import { CITIES, formatTime, getTimings, nextPrayer, PRAYER_NAMES, readCache as readPrayerCache } from "../lib/prayer";
+import { getAllProgress } from "../lib/progress";
 import { refreshFajrAlarm } from "../lib/salahAlert";
 import { loadStats, minutesToday, streak } from "../lib/stats";
 import { cacheRead, cacheReadAge, cacheWrite } from "../lib/offline";
@@ -44,6 +45,11 @@ type Props = {
 /** الرئيسية — نفس أقسام المنصة بالترتيب، وأوفلاين أول: الكاش بيظهر قبل الشبكة. */
 export default function Home(props: Props) {
   const [data, setData] = useState<HomeData>(EMPTY);
+  // تقدّم القراءة المحفوظ على الجهاز — بيغذّي كارت «كمّل مذاكرتك»
+  const [progress, setProgress] = useState<Record<string, { page: number; total: number; at: number }>>({});
+  useEffect(() => {
+    void getAllProgress().then(setProgress).catch(() => {});
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -102,6 +108,7 @@ export default function Home(props: Props) {
         lastRead: first
           ? {
               title: first.title,
+              slug: String((first as any).slug ?? ""),
               page: 1,
               pages: Number((first as any).pages ?? 0) || 1,
               subject: (first as any).subject ?? undefined,
@@ -195,17 +202,22 @@ export default function Home(props: Props) {
     times: (daily?.times ?? []).map((t, i) => ({ label: t.label, time: t.time, past: nextIdx >= 0 && i < nextIdx })),
     city: "القاهرة",
     updatedAt: "",
-    resume: data.lastRead
-      ? {
-          subject: (data.lastRead as any).subject ?? "مذاكرة",
-          unit: (data.lastRead as any).unit ?? "آخر قراءة",
-          title: data.lastRead.title,
-          meta: (data.lastRead as any).meta ?? "",
-          pct: data.lastRead.pages ? Math.round((data.lastRead.page / data.lastRead.pages) * 100) : 0,
-          page: data.lastRead.page,
-          pages: data.lastRead.pages,
-        }
-      : null,
+    resume: (() => {
+      const lr = data.lastRead as any;
+      if (!lr) return null;
+      const saved = lr.slug ? progress[lr.slug] : undefined;
+      const page = saved?.page ?? lr.page ?? 1;
+      const pages = saved?.total || lr.pages || 0;
+      return {
+        subject: lr.subject ?? "مذاكرة",
+        unit: lr.unit ?? "",
+        title: lr.title,
+        meta: lr.meta ?? "",
+        pct: pages ? Math.max(0, Math.min(100, Math.round((page / pages) * 100))) : 0,
+        page,
+        pages,
+      };
+    })(),
     tip: data.dua?.text ? { title: "دعاء اليوم", text: data.dua.text } : null,
     news: (data.notices ?? []).length
       ? (data.notices ?? []).map((n) => {

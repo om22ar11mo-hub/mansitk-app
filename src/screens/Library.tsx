@@ -149,7 +149,7 @@ export default function Library({ onOpen, onOpenNotes, onOpenHadith }: { onOpen:
         url,
         (r) => setProgress((p) => ({ ...p, [b.id]: r })),
       );
-      onOpen(entry.localUri, entry.title);
+      onOpen(entry.localUri, entry.title, b.id);
     } catch (e: any) {
       if (e instanceof TicketEndpointMissing) alertDialog("مش متاح", "المنصة مش بترجّع تذكرة تنزيل للملف ده دلوقتي.");
       else alertDialog("مش قادر أفتح الملف", e?.message ?? "حاول تاني.");

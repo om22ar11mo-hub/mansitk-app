@@ -126,7 +126,7 @@ function Shell() {
   const [ready, setReady] = useState(false);
   const [tab, setTab] = useState<TabKey>("home");
   const [visit, setVisit] = useState(0);
-  const [reading, setReading] = useState<{ uri: string; title: string } | null>(null);
+  const [reading, setReading] = useState<{ uri: string; title: string; slug?: string } | null>(null);
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [unread, setUnread] = useState(0);
   const [room, setRoom] = useState<{ key: string | null; name: string } | null>(null);
@@ -211,7 +211,7 @@ function Shell() {
     );
   }
 
-  const openBook = (uri: string, title: string) => setReading({ uri, title });
+  const openBook = (uri: string, title: string, slug?: string) => setReading({ uri, title, slug });
 
   // عنوان الشريط العلوي + سلوك سهم الرجوع لكل شاشة
   const SITE = "https://www.mansitk.workers.dev";
@@ -252,7 +252,7 @@ function Shell() {
       {morning ? (
         <MorningAdhkar onDone={() => setMorning(false)} />
       ) : reading ? (
-        <Reader uri={reading.uri} title={reading.title} onClose={() => { setReading(null); setVisit((v) => v + 1); }} />
+        <Reader uri={reading.uri} title={reading.title} slug={reading.slug} onClose={() => { setReading(null); setVisit((v) => v + 1); }} />
       ) : (
         <>
           {/* الهيدر والستارة طبقة فوق المحتوى: الكروت بتعدي وراها وهي بتتحرك */}
