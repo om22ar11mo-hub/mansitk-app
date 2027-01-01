@@ -124,6 +124,10 @@ export default function Home(props: Props) {
       if (!timings) {
         timings = await getTimings(cached?.cityId ?? CITIES[0].id).catch(() => null);
       }
+      if (!timings) {
+        // محاولة تانية قبل ما نستسلم — الشبكة بتفشل أحيانًا أول مرة بس
+        timings = await getTimings(cached?.cityId ?? CITIES[0].id).catch(() => null);
+      }
       const p = timings ? nextPrayer(timings) : null;
       const times = timings
         ? PRAYER_NAMES.filter((x) => x.key !== "sunrise").map((x) => ({ label: x.label, time: formatTime(timings![x.key]) }))

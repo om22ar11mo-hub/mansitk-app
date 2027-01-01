@@ -33,7 +33,7 @@ export default function Library({ onOpen, onOpenNotes, onOpenHadith }: { onOpen:
     let papersOut: ResearchPaper[] = [];
     let lastError: unknown = null;
 
-    for (let attempt = 0; attempt < 3; attempt++) {
+    for (let attempt = 0; attempt < 1; attempt++) {
       try {
         [booksOut, papersOut] = await Promise.all([
           fetchBooks(),

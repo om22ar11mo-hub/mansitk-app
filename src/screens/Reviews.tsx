@@ -80,7 +80,7 @@ export default function Reviews() {
   // FlatList مش ScrollView: ٢٠٠ كارت مرة واحدة كانت بتجمّد الأجهزة الضعيفة
   // (ANR) وبعدها أندرويد بيقفل التطبيق.
   const header = (
-    <View style={{ paddingHorizontal: 16, paddingTop: 22, gap: 12 }}>
+    <View style={{ paddingHorizontal: 16, paddingTop: 6, gap: 10 }}>
       <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" }}>
         <Title>المراجعات 🎬</Title>
         <Text style={{ fontFamily: FONT.body, fontSize: 12.5, color: C.muted }}>{rows.length} مراجعة</Text>

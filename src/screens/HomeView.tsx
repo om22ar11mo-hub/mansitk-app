@@ -71,7 +71,7 @@ export default function HomeView(props: Props) {
   const times = daily.times ?? [];
   const nextLabel = daily.prayer?.label ?? "";
   const nextTime = times.find((x) => x.label === nextLabel)?.time ?? daily.prayer?.time ?? "";
-  const nextText = nextLabel && nextTime ? `${nextLabel} ${ar(nextTime)}` : "محتاج نت عشان نجيب المواقيت";
+  const nextText = nextLabel && nextTime ? `${nextLabel} ${ar(nextTime)}` : "مش قادر أجيب المواقيت — دوس على المواقيت";
 
   // السحب لتحت: بيتكشف منظر المواقيت، ومفيش أي حاجة منه ظاهرة في الحالة العادية
   const h = useRef(new Animated.Value(props.initialPrayerOpen ? OPEN_H : 0)).current;
