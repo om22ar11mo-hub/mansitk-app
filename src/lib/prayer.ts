@@ -70,9 +70,13 @@ export async function getTimings(cityId: string): Promise<Timings | null> {
 
   const city = CITIES.find((c) => c.id === cityId) ?? CITIES[0];
   try {
+    // مهلة قصيرة: لو النت واقف أو بطيء، منستناش — بنحسبها على الجهاز فورًا
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4000);
     const res = await fetch(
       `https://api.aladhan.com/v1/timings/${ddmmyyyy()}?latitude=${city.lat}&longitude=${city.lng}&method=5`,
-    );
+      { signal: ctrl.signal },
+    ).finally(() => clearTimeout(timer));
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = await res.json();
     const t = json?.data?.timings;

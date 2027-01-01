@@ -126,10 +126,6 @@ export default function Home(props: Props) {
       if (!timings) {
         timings = await getTimings(cached?.cityId ?? CITIES[0].id).catch(() => null);
       }
-      if (!timings) {
-        // محاولة تانية قبل ما نستسلم — الشبكة بتفشل أحيانًا أول مرة بس
-        timings = await getTimings(cached?.cityId ?? CITIES[0].id).catch(() => null);
-      }
       // «صحيني يا»: لو شغّال، بنثبّت منبه الفجر على معاد النهارده كل مرة نعرف المعاد
       if (timings) void refreshFajrAlarm(timings).catch(() => {});
       const p = timings ? nextPrayer(timings) : null;
