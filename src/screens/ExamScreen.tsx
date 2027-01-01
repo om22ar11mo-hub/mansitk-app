@@ -92,7 +92,7 @@ export default function ExamScreen({ reviewId, title, subject, grade, onClose }:
             <Text style={{ flex: 1, fontSize: 11, fontWeight: "700", color: T.ink2, textAlign: "right", lineHeight: 18 }}>
               مفيش نت — دي أسئلة المادة اللي اتنزّلت على جهازك قبل كده.
             </Text>
-          </View>,
+          </View>
         )
         : null}
 
