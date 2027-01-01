@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert } from "react-native";
 import { Book, TicketEndpointMissing, fetchBooks, getBookDownloadUrl } from "../lib/api";
-import { downloadBook, listDownloads } from "../lib/downloads";
+import { DownloadedBook, downloadBook, listDownloads } from "../lib/downloads";
 import { ResearchPaper, fetchResearch, researchDownloadUrl } from "../lib/research";
 import { cacheRead, cacheWrite } from "../lib/offline";
 import { fetchAnnouncements } from "../lib/announcements";
@@ -25,6 +25,7 @@ export default function Library({ onOpen, onOpenNotes, onOpenHadith }: { onOpen:
   const [progress, setProgress] = useState<Record<string, number>>({});
 
   const [notice, setNotice] = useState<NoticeData | null>(null);
+  const [saved, setSaved] = useState<DownloadedBook[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -64,6 +65,10 @@ export default function Library({ onOpen, onOpenNotes, onOpenHadith }: { onOpen:
     setLoading(false);
     const grade = booksOut.find((x) => x.grade)?.grade;
     if (grade) setFilters((f) => [grade, f[1], f[2], f[3], f[4]]);
+  }, []);
+
+  useEffect(() => {
+    void listDownloads().then((rows) => setSaved(rows)).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -176,6 +181,7 @@ export default function Library({ onOpen, onOpenNotes, onOpenHadith }: { onOpen:
         (r) => setProgress((p) => ({ ...p, [b.id]: r })),
       );
       alertDialog("اتحفظ", "الملف بقى على جهازك ويفتح من غير نت.");
+      void listDownloads().then((rows) => setSaved(rows)).catch(() => {});
     } catch (e: any) {
       if (e instanceof TicketEndpointMissing) alertDialog("مش متاح", "المنصة مش بترجّع تذكرة تنزيل للملف ده دلوقتي.");
       else alertDialog("التنزيل فشل", e?.message ?? "حاول تاني.");
@@ -199,7 +205,14 @@ export default function Library({ onOpen, onOpenNotes, onOpenHadith }: { onOpen:
   };
 
   return (
-    <LibraryNew data={data} onRead={(b) => void open(b)} />
+    <LibraryNew
+      data={data}
+      error={error}
+      onRetry={() => void load()}
+      onRead={(b) => void open(b)}
+      saved={saved.map((b) => ({ id: b.slug, title: b.title, uri: b.localUri }))}
+      onOpenSaved={(uri, title) => onOpen(uri, title)}
+    />
   );
 
   return (

@@ -129,6 +129,7 @@ function Shell() {
   const [visit, setVisit] = useState(0);
   const [reading, setReading] = useState<{ uri: string; title: string; slug?: string } | null>(null);
   const [overlay, setOverlay] = useState<Overlay>(null);
+  const [inAppFull, setInAppFull] = useState(false);
   const [unread, setUnread] = useState(0);
   const [room, setRoom] = useState<{ key: string | null; name: string } | null>(null);
   const winW = Dimensions.get("window").width;
@@ -324,7 +325,7 @@ function Shell() {
             ) : tab === "library" ? (
               <Library onOpen={openBook} onOpenNotes={() => setOverlay("notes")} onOpenHadith={() => setOverlay("hadith")} />
             ) : tab === "reviews" ? (
-              <Reviews />
+              <Reviews onFullscreen={setInAppFull} />
             ) : overlay === "account" ? (
               <Settings
                 onOpenLibrary={() => { setOverlay(null); go("library"); }}
@@ -353,7 +354,7 @@ function Shell() {
           </View>
 
 
-          {!overlay && !fullScreen && !reading && (
+          {!overlay && !fullScreen && !reading && !inAppFull && (
             <BottomNav active={tab} onChange={(k) => go(k)} bottomInset={insets.bottom} />
           )}
           <DialogHost />

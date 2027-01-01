@@ -1,5 +1,6 @@
 import * as SecureStore from "expo-secure-store";
 import { supabase } from "./supabase";
+import { cacheRead, cacheWrite } from "./offline";
 
 /**
  * أسئلة الامتحان بتيجي من جدول `book_questions` الحقيقي في المنصة:
@@ -51,8 +52,20 @@ function normalize(rows: any[]): Question[] {
  * أسئلة مادة+صف. الترتيب بالوحدة والصفحة زي ما هي في الجدول،
  * والمحاولة رقم `attempt` بتاخد شريحة مختلفة عشان مش نفس الأسئلة كل مرة.
  */
-export async function fetchQuestions(subject: string, grade: string, attempt = 0): Promise<Question[]> {
-  if (!subject || !grade) return [];
+export type QuestionsResult = { questions: Question[]; offline: boolean };
+
+/** آخر نسخة من أسئلة المادة اتحفظت على الجهاز — بتشتغل من غير نت. */
+const qKey = (subject: string, grade: string) => `questions:${subject}|${grade}`;
+
+export async function fetchQuestions(subject: string, grade: string, attempt = 0): Promise<QuestionsResult> {
+  if (!subject || !grade) return { questions: [], offline: false };
+  const cached = await cacheRead<Question[]>(qKey(subject, grade));
+  const sliceOf = (all: Question[], offline: boolean): QuestionsResult => {
+    if (all.length <= QUESTIONS_PER_EXAM) return { questions: all, offline };
+    const start = (attempt * QUESTIONS_PER_EXAM) % all.length;
+    const slice = all.slice(start, start + QUESTIONS_PER_EXAM);
+    return { questions: slice.length ? slice : all.slice(0, QUESTIONS_PER_EXAM), offline };
+  };
   try {
     const { data, error } = await supabase
       .from("book_questions")
@@ -62,15 +75,16 @@ export async function fetchQuestions(subject: string, grade: string, attempt = 0
       .order("unit", { ascending: true })
       .order("page", { ascending: true })
       .limit(400);
-    if (error || !Array.isArray(data)) return [];
+    if (error || !Array.isArray(data) || !data.length) {
+      // مفيش نت: بنشتغل بآخر نسخة اتنزّلت على الجهاز
+      return cached && cached.length ? sliceOf(cached, true) : { questions: [], offline: false };
+    }
     const all = normalize(data);
-    if (all.length <= QUESTIONS_PER_EXAM) return all;
+    if (all.length) void cacheWrite(qKey(subject, grade), all);
     // شريحة مختلفة لكل محاولة، ولو خلصت الأسئلة بترجع من الأول
-    const start = (attempt * QUESTIONS_PER_EXAM) % all.length;
-    const slice = all.slice(start, start + QUESTIONS_PER_EXAM);
-    return slice.length ? slice : all.slice(0, QUESTIONS_PER_EXAM);
+    return sliceOf(all, false);
   } catch {
-    return [];
+    return cached && cached.length ? sliceOf(cached, true) : { questions: [], offline: false };
   }
 }
 

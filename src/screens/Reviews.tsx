@@ -1,11 +1,12 @@
 import { T } from "../parity";
 import React, { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, BackHandler, FlatList, Image, Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, BackHandler, FlatList, Image, Pressable, ScrollView, Text, View } from "react-native";
 
 import { supabase } from "../lib/supabase";
 import { reviewFileUrl } from "../lib/materials";
 import VideoScreen from "./VideoScreen";
 import ExamScreen from "./ExamScreen";
+import FileViewer from "./FileViewer";
 import Reader from "./Reader";
 import { useTheme } from "../theme";
 import { Card, Chip, FONT, SearchPill, Title, shadowCard } from "../ui";
@@ -27,7 +28,7 @@ type Video = {
 };
 
 /** المراجعات — نفس جدول الفيديوهات اللي المنصة بتقرا منه. */
-export default function Reviews() {
+export default function Reviews({ onFullscreen }: { onFullscreen?: (full: boolean) => void } = {}) {
   const { C } = useTheme();
   const [rows, setRows] = useState<Video[]>([]);
   const [q, setQ] = useState("");
@@ -36,6 +37,7 @@ export default function Reviews() {
   const [broken, setBroken] = useState<Record<string, boolean>>({});
   const [examFor, setExamFor] = useState<Video | null>(null);
   const [pdfFor, setPdfFor] = useState<Video | null>(null);
+  const [fileFor, setFileFor] = useState<{ url: string; title: string } | null>(null);
   const [fileBusy, setFileBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [playing, setPlaying] = useState<Video | null>(null);
@@ -66,6 +68,11 @@ export default function Reviews() {
       alive = false;
     };
   }, []);
+
+  // الملف والفيديو والامتحان بياخدوا الشاشة كلها — الناف بار مبيغطيهمش
+  useEffect(() => {
+    onFullscreen?.(!!(playing || fileFor || examFor || pdfFor));
+  }, [playing, fileFor, examFor, pdfFor, onFullscreen]);
 
   useEffect(() => {
     if (!playing) return;
@@ -143,6 +150,9 @@ export default function Reviews() {
       />
     );
   }
+  if (fileFor) {
+    return <FileViewer url={fileFor.url} title={fileFor.title} onClose={() => setFileFor(null)} />;
+  }
   if (pdfFor) {
     const src = pdfFor.pdf_url ?? pdfFor.pdf ?? "";
     return <Reader uri={src} title={pdfFor.title ?? pdfFor.name ?? "ملف المراجعة"} onClose={() => setPdfFor(null)} />;
@@ -209,8 +219,8 @@ export default function Reviews() {
                     alertDialog("مفيش ملف", "المراجعة دي ملهاش ملف على المنصة لحد دلوقتي.");
                     return;
                   }
-                  // روابط المنصة على Google Drive — بتتفتح برّه التطبيق
-                  void Linking.openURL(url).catch(() => alertDialog("مش قادر أفتح الملف", "جرّب تاني بعد شوية."));
+                  // بيفتح جوه التطبيق في WebView — الطالب مش بيطلع على المتصفح
+                  setFileFor({ url, title: v.title ?? v.name ?? "ملف المراجعة" });
                 }}
                 accessibilityLabel="ملف المراجعة"
                 style={{ flexDirection: "row-reverse", alignItems: "center", gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: C.line }}
@@ -220,19 +230,6 @@ export default function Reviews() {
               </Pressable>
             </View>
           </View>
-          {/* زرار يوتيوب واضح: بيفتح الفيديو على يوتيوب نفسه، والضغط على الكارت بيفتحه هنا */}
-          {v.youtube_url ? (
-            <Pressable
-              onPress={() => Linking.openURL(v.youtube_url!).catch(() => {})}
-              accessibilityRole="button"
-              accessibilityLabel="افتح الفيديو على يوتيوب"
-              hitSlop={8}
-              style={({ pressed }) => ({ flexDirection: "row-reverse", alignItems: "center", gap: 5, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 999, backgroundColor: C.brickSoft, opacity: pressed ? 0.7 : 1 })}
-            >
-              <Ic name="youtube" size={14} color={C.brick} />
-              <Text style={{ fontFamily: FONT.bold, fontSize: 11, color: C.brick }}>يوتيوب</Text>
-            </Pressable>
-          ) : null}
         </Pressable>
         );
       }}

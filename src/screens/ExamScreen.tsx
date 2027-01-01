@@ -16,6 +16,7 @@ export default function ExamScreen({ reviewId, title, subject, grade, onClose }:
 
   const [loading, setLoading] = useState(true);
   const [questions, setQuestions] = useState<Question[]>([]);
+  const [offline, setOffline] = useState(false);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [running, setRunning] = useState(false);
   const [index, setIndex] = useState(0);
@@ -26,10 +27,11 @@ export default function ExamScreen({ reviewId, title, subject, grade, onClose }:
     let alive = true;
     void (async () => {
       const prev = await loadAttempts(key);
-      const qs = await fetchQuestions(subject, grade, prev.length);
+      const res = await fetchQuestions(subject, grade, prev.length);
       if (!alive) return;
       setAttempts(prev);
-      setQuestions(qs);
+      setQuestions(res.questions);
+      setOffline(res.offline);
       setLoading(false);
     })();
     return () => {
@@ -81,6 +83,17 @@ export default function ExamScreen({ reviewId, title, subject, grade, onClose }:
               </Text>
             </View>,
           )
+        : null}
+
+      {offline && questions.length > 0
+        ? (
+          <View style={{ borderRadius: 4, borderWidth: 1, borderColor: T.lineStrong, backgroundColor: T.paper2, padding: 10, marginBottom: 10, flexDirection: "row-reverse", alignItems: "center", gap: 8 }}>
+            <Ic name="wifi-off" size={14} color={T.brick} />
+            <Text style={{ flex: 1, fontSize: 11, fontWeight: "700", color: T.ink2, textAlign: "right", lineHeight: 18 }}>
+              مفيش نت — دي أسئلة المادة اللي اتنزّلت على جهازك قبل كده.
+            </Text>
+          </View>,
+        )
         : null}
 
       {/* البدء */}

@@ -4,6 +4,7 @@ import { F } from "../parity";
 import { useTheme } from "../theme";
 import { tok } from "../design/tokens";
 import { AppHead } from "../design/AppHead";
+import { Ic } from "../design/FeatherIcon";
 import type { LibBook, LibraryData } from "./LibraryView";
 
 const AR = "٠١٢٣٤٥٦٧٨٩";
@@ -16,7 +17,23 @@ function pctOf(meta: string): number | null {
   return Number(m[1].replace(/[٠-٩]/g, (d) => String(AR.indexOf(d))));
 }
 
-export default function LibraryNew({ data, onRead }: { data: LibraryData; onRead?: (b: LibBook) => void }) {
+type SavedBook = { id: string; title: string; uri: string };
+
+export default function LibraryNew({
+  data,
+  onRead,
+  error,
+  onRetry,
+  saved,
+  onOpenSaved,
+}: {
+  data: LibraryData;
+  onRead?: (b: LibBook) => void;
+  error?: string | null;
+  onRetry?: () => void;
+  saved?: SavedBook[];
+  onOpenSaved?: (uri: string, title: string) => void;
+}) {
   const { themeId } = useTheme();
   const T = tok(themeId !== "glowDay");
   const [flt, setFlt] = useState("الكل");
@@ -34,6 +51,38 @@ export default function LibraryNew({ data, onRead }: { data: LibraryData; onRead
           <Text style={{ fontFamily: F.xbold, fontSize: 24, lineHeight: 32, color: T.ink, letterSpacing: -0.6 }}>المكتبة</Text>
           <Text style={{ fontFamily: F.reg, fontSize: 11, color: T.muted }}>{ar(data.books.length)} كتاب</Text>
         </View>
+        {error ? (
+          <View style={{ marginHorizontal: 18, marginBottom: 12, borderRadius: 10, borderWidth: 1, borderColor: T.lineStrong, backgroundColor: T.paper3, padding: 12, flexDirection: "row-reverse", alignItems: "center", gap: 9 }}>
+            <Ic name="wifi-off" size={15} color={T.brick} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: F.bold, fontSize: 12, color: T.ink, textAlign: "right" }}>مفيش نت</Text>
+              <Text style={{ fontFamily: F.reg, fontSize: 10.5, color: T.muted, textAlign: "right", marginTop: 2, lineHeight: 16 }}>
+                المكتبة مش بتتحدّث دلوقتي. اللي نزّلته على جهازك موجود تحت ويفتح عادي.
+              </Text>
+            </View>
+            {onRetry ? (
+              <Pressable onPress={onRetry} style={{ paddingHorizontal: 12, height: 30, borderRadius: 15, backgroundColor: T.brick, alignItems: "center", justifyContent: "center" }}>
+                <Text style={{ fontFamily: F.bold, fontSize: 10.5, color: T.coverInk }}>جرّب تاني</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        ) : null}
+        {saved && saved.length ? (
+          <View style={{ paddingHorizontal: 18, paddingBottom: 4 }}>
+            <Text style={{ fontFamily: F.bold, fontSize: 11, color: T.muted, textAlign: "right", marginBottom: 6 }}>اللي نزّلته على الجهاز</Text>
+            {saved.map((b) => (
+              <Pressable
+                key={b.id}
+                onPress={() => onOpenSaved?.(b.uri, b.title)}
+                style={{ flexDirection: "row-reverse", alignItems: "center", gap: 8, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: T.line }}
+              >
+                <Ic name="download" size={13} color={T.brick} />
+                <Text numberOfLines={1} style={{ flex: 1, fontFamily: F.bold, fontSize: 11.5, color: T.ink, textAlign: "right" }}>{b.title}</Text>
+                <Text style={{ fontFamily: F.reg, fontSize: 9.5, color: T.muted }}>يفتح من غير نت</Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
         <View style={{ flexDirection: "row-reverse", gap: 15, paddingHorizontal: 18, borderBottomWidth: 1, borderBottomColor: T.line }}>
           {chips.map((c) => {
             const on = c === flt;
@@ -45,6 +94,12 @@ export default function LibraryNew({ data, onRead }: { data: LibraryData; onRead
             );
           })}
         </View>
+        {data.books.length === 0 && !data.loading ? (
+          <View style={{ paddingHorizontal: 18, paddingTop: 26, alignItems: "center", gap: 6 }}>
+            <Text style={{ fontFamily: F.bold, fontSize: 12, color: T.ink, textAlign: "center" }}>{error ? "مفيش كتب متاحة من غير نت" : "المكتبة فاضية دلوقتي"}</Text>
+            <Text style={{ fontFamily: F.reg, fontSize: 10.5, color: T.muted, textAlign: "center" }}>{error ? "الكتب اللي نزّلتها بتفضل موجودة فوق." : "جرّب تحدّث المكتبة بعد شوية."}</Text>
+          </View>
+        ) : null}
         {data.books.length === 0 && data.loading ? (
           <View style={{ paddingTop: 40, alignItems: "center", gap: 10 }}>
             <Text style={{ fontFamily: F.bold, fontSize: 12, color: T.muted }}>بنجهّز المكتبة…</Text>

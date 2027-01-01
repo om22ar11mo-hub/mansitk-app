@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Linking, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { WebView } from "react-native-webview";
 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -84,9 +84,6 @@ export default function VideoScreen({
     ? { html: youtubeHtml(yt), baseUrl: ORIGIN }
     : { html: fileHtml(url, poster), baseUrl: ORIGIN };
 
-  const open = () => {
-    void Linking.openURL(url).catch(() => {});
-  };
 
   return (
     <View style={{ flex: 1, backgroundColor: T.cream }}>
@@ -108,9 +105,6 @@ export default function VideoScreen({
             </Text>
             <Pressable onPress={() => { setAttempt((a) => a + 1); }} style={{ borderRadius: 12, borderWidth: 1, borderColor: "rgba(255,246,234,0.5)", paddingHorizontal: 18, paddingVertical: 10 }}>
               <Text style={{ fontFamily: F.xbold, fontSize: 13, color: T.onBrick }}>جرّب تاني</Text>
-            </Pressable>
-            <Pressable onPress={open} style={{ borderRadius: 12, backgroundColor: T.brick, paddingHorizontal: 18, paddingVertical: 11 }}>
-              <Text style={{ fontFamily: F.xbold, fontSize: 13.5, color: T.onBrick }}>افتح على يوتيوب</Text>
             </Pressable>
           </View>
         ) : (
@@ -149,13 +143,6 @@ export default function VideoScreen({
         )}
       </View>
 
-      {/* مخرج دايمًا موجود: لو يوتيوب رفض التشغيل، الزرار ده تحت إيده على طول */}
-      {!failed && (
-        <Pressable onPress={open} style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 12, paddingBottom: 12 + insets.bottom, backgroundColor: T.cream, borderTopWidth: 1, borderTopColor: T.border }}>
-          <Ic name="external-link" size={14} color={T.brick} />
-          <Text style={{ fontFamily: F.bold, fontSize: 12.5, color: T.brick }}>الفيديو مش شغال؟ افتحه على يوتيوب</Text>
-        </Pressable>
-      )}
     </View>
   );
 }
