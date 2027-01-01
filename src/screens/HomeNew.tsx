@@ -5,6 +5,7 @@ import { Feather } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { F } from "../parity";
 import { ThemeSwitchPill } from "../chrome";
+import { BatteryIcon, BookIcon, SignalIcon, WifiIcon } from "../design/Icons";
 import { useTheme } from "../theme";
 import { tok } from "../design/tokens";
 
@@ -123,18 +124,13 @@ export default function HomeNew(props: Props) {
             </View>
             <Feather name="wifi" size={13} color={T.ink} />
             {/* البطارية */}
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 1 }}>
-              <View style={{ width: 17, height: 10, borderRadius: 2.5, borderWidth: 1.2, borderColor: T.ink, padding: 1.4 }}>
-                <View style={{ flex: 1, borderRadius: 1, backgroundColor: T.brick }} />
-              </View>
-              <View style={{ width: 2, height: 4, borderRadius: 1, backgroundColor: T.ink }} />
-            </View>
+            <BatteryIcon color={T.ink} fill={T.brick} />
           </View>
           <Text style={{ fontFamily: F.bold, fontSize: 10.5, color: T.ink, letterSpacing: -0.1 }}>١١:٢٧</Text>
         </View>
         <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 18, paddingBottom: 2 }}>
           <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 7 }}>
-            <Feather name="book-open" size={19} color={T.brick} />
+            <BookIcon color={T.brick} />
             <Text style={{ fontFamily: F.xbold, fontSize: 17, color: T.ink, letterSpacing: -0.3 }}>منصتك</Text>
           </View>
           <ThemeSwitchPill />
