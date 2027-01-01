@@ -116,13 +116,8 @@ export default function HomeNew(props: Props) {
       <View style={{ backgroundColor: T.head, borderBottomWidth: 1, borderBottomColor: T.line, paddingTop: insets.top }}>
         <View style={{ height: 27, flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", paddingHorizontal: 20, paddingTop: 4 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-            {/* شرطات الشبكة */}
-            <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 1.6, height: 9 }}>
-              {[3, 5, 7, 9].map((h, i) => (
-                <View key={i} style={{ width: 1.6, height: h, borderRadius: 1, backgroundColor: T.ink }} />
-              ))}
-            </View>
-            <Feather name="wifi" size={13} color={T.ink} />
+            <SignalIcon color={T.ink} />
+            <WifiIcon color={T.ink} />
             {/* البطارية */}
             <BatteryIcon color={T.ink} fill={T.brick} />
           </View>

@@ -4,6 +4,7 @@ import { Feather, Ionicons } from "@expo/vector-icons";
 import { T, F } from "./parity";
 import { useTheme } from "./theme";
 import { MoonIcon, SunIcon } from "./design/Icons";
+import { tok } from "./design/tokens";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle as SvgCircle, Defs, LinearGradient as SvgLinearGradient, RadialGradient as SvgRadialGradient, Rect as SvgRect, Stop } from "react-native-svg";
 
@@ -409,11 +410,11 @@ export function ThemeSwitchPill() {
       accessibilityRole="switch"
       accessibilityState={{ checked: dark }}
       accessibilityLabel={dark ? "الوضع الغامق — دوس للفاتح" : "الوضع الفاتح — دوس للغامق"}
-      style={({ pressed }) => ({ width: 54, height: 26, borderRadius: 13, borderWidth: 1, borderColor: dark ? "#0A2622" : T.lineStrong, backgroundColor: dark ? "#0D2F2A" : T.paper2, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 7, opacity: pressed ? 0.85 : 1 })}
+      style={({ pressed }) => ({ width: 54, height: 26, borderRadius: 13, borderWidth: 1, borderColor: dark ? "#0A2622" : tok(false).lineStrong, backgroundColor: dark ? "#0D2F2A" : tok(false).paper2, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 7, opacity: pressed ? 0.85 : 1 })}
     >
-      <SunIcon color={dark ? T.muted : T.ink} />
+      <SunIcon color={dark ? "#8CA098" : "#0D2F2A"} />
       <MoonIcon color={dark ? "#EFE5D2" : "rgba(241,231,211,.72)"} />
-      <Animated.View style={{ position: "absolute", top: 2, left: 30, width: 22, height: 20, borderRadius: 10, backgroundColor: dark ? "#0D2F2A" : T.paper3, borderWidth: 1, borderColor: dark ? "rgba(241,231,211,.25)" : T.line, transform: [{ translateX: tx }] }} />
+      <Animated.View style={{ position: "absolute", top: 2, left: 30, width: 22, height: 20, borderRadius: 10, backgroundColor: dark ? "#0D2F2A" : tok(false).paper3, borderWidth: 1, borderColor: dark ? "rgba(241,231,211,.25)" : tok(false).line, transform: [{ translateX: tx }] }} />
     </Pressable>
   );
 }
