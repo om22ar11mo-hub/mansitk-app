@@ -4,6 +4,8 @@ import { ActivityIndicator, BackHandler, FlatList, Image, Linking, Pressable, Sc
 
 import { supabase } from "../lib/supabase";
 import VideoScreen from "./VideoScreen";
+import ExamScreen from "./ExamScreen";
+import Reader from "./Reader";
 import { useTheme } from "../theme";
 import { Card, Chip, FONT, SearchPill, Title, shadowCard } from "../ui";
 import { Ic } from "../design/FeatherIcon";
@@ -18,6 +20,8 @@ type Video = {
   youtube_url?: string | null;
   thumbnail_url?: string | null;
   icon_url?: string | null;
+  pdf_url?: string | null;
+  pdf?: string | null;
 };
 
 /** المراجعات — نفس جدول الفيديوهات اللي المنصة بتقرا منه. */
@@ -28,6 +32,8 @@ export default function Reviews() {
   const [subject, setSubject] = useState<string>("الكل");
   const [loading, setLoading] = useState(true);
   const [broken, setBroken] = useState<Record<string, boolean>>({});
+  const [examFor, setExamFor] = useState<Video | null>(null);
+  const [pdfFor, setPdfFor] = useState<Video | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [playing, setPlaying] = useState<Video | null>(null);
 
@@ -123,6 +129,14 @@ export default function Reviews() {
     );
   }
 
+  if (examFor) {
+    return <ExamScreen reviewId={String(examFor.id)} title={examFor.title ?? examFor.name ?? "مراجعة"} onClose={() => setExamFor(null)} />;
+  }
+  if (pdfFor) {
+    const src = pdfFor.pdf_url ?? pdfFor.pdf ?? "";
+    return <Reader uri={src} title={pdfFor.title ?? pdfFor.name ?? "ملف المراجعة"} onClose={() => setPdfFor(null)} />;
+  }
+
   return (
     <FlatList
       data={list}
@@ -165,6 +179,26 @@ export default function Reviews() {
             <Text style={{ fontFamily: FONT.body, fontSize: 12, color: C.muted, textAlign: "right" }}>
               {[v.subject, v.grade].filter(Boolean).join(" · ")}
             </Text>
+            {/* ملف المراجعة + الامتحان: مكانهم جوه الكارت */}
+            <View style={{ flexDirection: "row-reverse", gap: 7, marginTop: 7 }}>
+              <Pressable
+                onPress={() => setExamFor(v)}
+                accessibilityLabel="امتحان المراجعة"
+                style={({ pressed }) => ({ flexDirection: "row-reverse", alignItems: "center", gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: C.brick, opacity: pressed ? 0.75 : 1 })}
+              >
+                <Ic name="edit-3" size={12} color="#FFF6E6" />
+                <Text style={{ fontFamily: FONT.bold, fontSize: 10.5, color: "#FFF6E6" }}>امتحان</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => (v.pdf_url || v.pdf ? setPdfFor(v) : null)}
+                disabled={!(v.pdf_url || v.pdf)}
+                accessibilityLabel="ملف المراجعة PDF"
+                style={{ flexDirection: "row-reverse", alignItems: "center", gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: C.line, opacity: v.pdf_url || v.pdf ? 1 : 0.45 }}
+              >
+                <Ic name="file-text" size={12} color={C.ink} />
+                <Text style={{ fontFamily: FONT.bold, fontSize: 10.5, color: C.ink }}>{v.pdf_url || v.pdf ? "الملف" : "مفيش ملف"}</Text>
+              </Pressable>
+            </View>
           </View>
           {/* زرار يوتيوب واضح: بيفتح الفيديو على يوتيوب نفسه، والضغط على الكارت بيفتحه هنا */}
           {v.youtube_url ? (

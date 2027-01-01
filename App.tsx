@@ -26,6 +26,7 @@ import Timer from "./src/screens/Timer";
 import Chat from "./src/screens/Chat";
 import ChatList from "./src/screens/ChatList";
 import Assistant from "./src/screens/Assistant";
+import MyExams from "./src/screens/MyExams";
 import Support from "./src/screens/Support";
 import Settings from "./src/screens/Settings";
 import StudyScreen from "./src/screens/StudyScreen";
@@ -107,7 +108,7 @@ export default function App() {
   );
 }
 
-type Overlay = "notes" | "hadith" | "students" | "account" | "assistant" | "timer" | "support" | "announcements" | "tools" | "prayer" | "stats" | "adhkar" | "wallpapers" | "alarm" | null;
+type Overlay = "notes" | "hadith" | "students" | "account" | "assistant" | "timer" | "support" | "announcements" | "tools" | "prayer" | "stats" | "adhkar" | "wallpapers" | "alarm" | "myexams" | null;
 
 function Shell() {
   const { C, themeId, setTheme } = useTheme();
@@ -217,6 +218,7 @@ function Shell() {
   const SITE = "https://www.mansitk.workers.dev";
   const OVERLAY_TITLES: Record<string, string> = {
     account: "حسابي",
+    myexams: "امتحاناتي",
     assistant: "أبو العريف",
     students: room?.name ?? "دردشة الطلاب",
     notes: "ملاحظاتي",
@@ -293,6 +295,8 @@ function Shell() {
               <Timer key={`timer-${visit}`} onClose={() => setOverlay(null)} />
             ) : overlay === "support" ? (
               <Support onClose={() => setOverlay(null)} />
+            ) : overlay === "myexams" ? (
+              <MyExams onClose={() => setOverlay(null)} />
             ) : overlay === "announcements" ? (
               <Announcements />
             ) : overlay === "students" ? (
@@ -330,8 +334,8 @@ function Shell() {
               <StudyScreen
                 onTimer={() => setOverlay("timer")}
                 onQuiz={() => setOverlay("assistant")}
-                onExam={() => Linking.openURL(`${SITE}/exam`)}
-                onCorrect={() => Linking.openURL(`${SITE}/weaknesses`)}
+                onExam={() => setOverlay("myexams")}
+                onCorrect={() => go("reviews")}
                 onAlarm={() => setOverlay("alarm")}
                 onSign={() => Linking.openURL(`${SITE}/learn-sign`)}
               />
