@@ -5,7 +5,7 @@ import { BlurView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { F } from "../parity";
 import { ThemeSwitchPill } from "../chrome";
-import { BatteryIcon, BookIcon, SignalIcon, WifiIcon } from "../design/Icons";
+import { BatteryIcon, SignalIcon, WifiIcon } from "../design/Icons";
 import { useTheme } from "../theme";
 import { tok } from "../design/tokens";
 

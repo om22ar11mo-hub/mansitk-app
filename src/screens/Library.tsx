@@ -109,6 +109,10 @@ export default function Library({ onOpen, onOpenNotes, onOpenHadith }: { onOpen:
       id: b.slug,
       title: b.title,
       meta: [b.subject, b.grade, b.section].filter(Boolean).join(" · "),
+      subject: b.subject || undefined,
+      section: b.section || undefined,
+      grade: b.grade || undefined,
+      term: b.term || undefined,
     }));
     const fromPapers: LibBook[] = papers.map((p) => ({
       id: p.slug,

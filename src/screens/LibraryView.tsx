@@ -6,7 +6,11 @@ import { EmptyState } from "../ui/EmptyState";
 import { ScreenBackdrop } from "../chrome";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-export type LibBook = { id: string; title: string; meta: string; badge?: string; warn?: string };
+export type LibBook = {
+  id: string; title: string; meta: string; badge?: string; warn?: string;
+  /** حقول الغلاف: المادة والوحدة والصف — عشان الغلاف يوري الوحدة مش الصف */
+  subject?: string; section?: string; grade?: string; term?: string; pct?: number | null;
+};
 export type LibraryData = {
   notice?: any;
   total: string;
