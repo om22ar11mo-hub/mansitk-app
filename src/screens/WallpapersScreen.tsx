@@ -1,8 +1,9 @@
 import React from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+
 import { WALLPAPERS, savedWallpaper, setWallpaper } from "../lib/wallpapers";
 import { T, Title, Small, F, shadowCard } from "../parity";
+import { Ic } from "../design/FeatherIcon";
 
 export default function WallpapersScreen({ onClose }: { onClose: () => void }) {
   const [current, setCurrent] = React.useState("teal");
@@ -28,7 +29,7 @@ export default function WallpapersScreen({ onClose }: { onClose: () => void }) {
                 <View style={{ height: 56, backgroundColor: w.to }} />
                 <View style={{ position: "absolute", left: 16, top: 16, flexDirection: "row-reverse", alignItems: "center", gap: 8 }}>
                   <Text style={{ fontFamily: F.xbold, fontSize: 14, color: "#FFFFFF" }}>{w.name}</Text>
-                  {on && <Feather name="check-circle" size={16} color="#FFFFFF" />}
+                  {on && <Ic name="check-circle" size={16} color="#FFFFFF" />}
                 </View>
               </View>
             </Pressable>

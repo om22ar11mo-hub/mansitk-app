@@ -1,10 +1,11 @@
 import React from "react";
 import { ActivityIndicator, FlatList, Pressable, ScrollView, Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+
 import { F, T, shadowCard } from "../parity";
 import { EmptyState } from "../ui/EmptyState";
 import { ScreenBackdrop } from "../chrome";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Ic } from "../design/FeatherIcon";
 
 export type LibBook = {
   id: string; title: string; meta: string; badge?: string; warn?: string;
@@ -65,7 +66,7 @@ export default function LibraryView(props: Props) {
 
           {/* بحث */}
           <View style={[{ marginTop: 14, borderRadius: 16, borderWidth: 1, borderColor: T.border, backgroundColor: T.card, paddingHorizontal: 14, height: 48, flexDirection: "row-reverse", alignItems: "center", gap: 10 }, shadowCard]}>
-            <Feather name="search" size={18} color={T.inkSoft} />
+            <Ic name="search" size={18} color={T.inkSoft} />
             <Text style={{ fontFamily: F.body, fontSize: 13.5, color: T.placeholder, flex: 1, textAlign: "right" }}>ابحث باسم الكتاب أو المادة...</Text>
           </View>
 
@@ -97,11 +98,11 @@ export default function LibraryView(props: Props) {
           <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", marginTop: 14 }}>
             <View style={{ flexDirection: "row-reverse", gap: 10 }}>
               <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 6 }}>
-                <Feather name="filter" size={15} color={T.creamText} />
+                <Ic name="filter" size={15} color={T.creamText} />
                 <Text style={{ fontFamily: F.bold, fontSize: 13, color: T.creamText }}>فلترة</Text>
               </View>
               <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 6 }}>
-                <Feather name="download" size={15} color={T.creamText} />
+                <Ic name="download" size={15} color={T.creamText} />
                 <Text style={{ fontFamily: F.bold, fontSize: 13, color: T.creamText }}>اللي حملته</Text>
               </View>
             </View>
@@ -135,15 +136,15 @@ export default function LibraryView(props: Props) {
             ) : (
             <View style={{ flexDirection: "row-reverse", gap: 8, marginTop: 14 }}>
               <Pressable onPress={() => props.onRead?.(item)} style={{ flex: 1.2, borderRadius: 12, backgroundColor: T.brick, paddingVertical: 11, flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 6 }}>
-                <Feather name="book-open" size={15} color={T.onBrick} />
+                <Ic name="book-open" size={15} color={T.onBrick} />
                 <Text style={{ fontFamily: F.xbold, fontSize: 13, color: T.onBrick }}>قراءة</Text>
               </Pressable>
               <Pressable onPress={() => props.onDownload?.(item)} style={{ flex: 1, borderRadius: 12, backgroundColor: T.surface2, paddingVertical: 11, flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 6 }}>
-                <Feather name="download" size={15} color={T.creamText} />
+                <Ic name="download" size={15} color={T.creamText} />
                 <Text style={{ fontFamily: F.bold, fontSize: 13, color: T.ink }}>تحميل</Text>
               </Pressable>
               <Pressable onPress={() => props.onSave?.(item)} style={{ flex: 1, borderRadius: 12, backgroundColor: T.surface2, paddingVertical: 11, flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 6 }}>
-                <Feather name="bookmark" size={15} color={T.ink} />
+                <Ic name="bookmark" size={15} color={T.ink} />
                 <Text style={{ fontFamily: F.bold, fontSize: 13, color: T.ink }}>حفظ</Text>
               </Pressable>
             </View>
@@ -160,13 +161,13 @@ function Row({ icon, title, sub, onPress }: { icon: any; title: string; sub?: st
   return (
     <Pressable onPress={onPress} style={[{ borderRadius: 22, borderWidth: 1, borderColor: T.border, backgroundColor: T.card, padding: 14, flexDirection: "row-reverse", alignItems: "center", gap: 12 }, shadowCard]}>
       <View style={{ width: 46, height: 46, borderRadius: 15, backgroundColor: T.surface2, alignItems: "center", justifyContent: "center" }}>
-        <Feather name={icon} size={20} color={T.brick} />
+        <Ic name={icon} size={20} color={T.brick} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={{ fontFamily: F.xbold, fontSize: 14.5, color: T.ink, textAlign: "right" }}>{title}</Text>
         {!!sub && <Text style={{ fontFamily: F.body, fontSize: 11.5, color: T.inkSoft, textAlign: "right" }}>{sub}</Text>}
       </View>
-      <Feather name="chevron-left" size={16} color={T.inkSoft} />
+      <Ic name="chevron-left" size={16} color={T.inkSoft} />
     </Pressable>
   );
 }

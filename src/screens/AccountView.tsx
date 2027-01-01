@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+
 import { F, T } from "../parity";
 import EmailCard from "./EmailCard";
 import { alarmAvailable, playAlarmPreview, stopAlarmPreview } from "../lib/alarm";
@@ -8,6 +8,7 @@ import type { AccountEmailApi } from "../lib/accountEmail";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../theme";
 import { NAV_SPACE } from "../chrome";
+import { Ic } from "../design/FeatherIcon";
 
 export type AccountData = {
   notice?: any;
@@ -80,7 +81,7 @@ export default function AccountView(props: Props) {
 
       {/* الاسم */}
       <View style={{ alignItems: "center", marginTop: 2, paddingHorizontal: 16 }}>
-        <Feather name="chevron-down" size={26} color={T.brick} />
+        <Ic name="chevron-down" size={26} color={T.brick} />
         <Text numberOfLines={1} style={{ fontFamily: F.xbold, fontSize: 26, lineHeight: 40, color: C.creamText }}>{data.name || "طالب"}</Text>
       </View>
       <Text style={{ fontFamily: F.body, fontSize: 13, lineHeight: 22, color: C.creamText, opacity: 0.72, textAlign: "right", paddingHorizontal: 16, marginTop: 6 }}>
@@ -91,7 +92,7 @@ export default function AccountView(props: Props) {
       <Card>
         <Pressable onPress={() => setOpen(open === "study" ? null : "study")} style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" }}>
           <Text style={{ fontFamily: F.xbold, fontSize: 16, color: INK }}>دراستي</Text>
-          <Feather name={open === "study" ? "chevron-up" : "chevron-down"} size={19} color={MUTED} />
+          <Ic name={open === "study" ? "chevron-up" : "chevron-down"} size={19} color={MUTED} />
         </Pressable>
       </Card>
 
@@ -107,7 +108,7 @@ export default function AccountView(props: Props) {
       <Card style={{ marginTop: 12 }}>
         <Pressable onPress={() => setOpen(open === "settings" ? null : "settings")} style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" }}>
           <Text style={{ fontFamily: F.xbold, fontSize: 16, color: INK }}>الإعدادات</Text>
-          <Feather name={open === "settings" ? "chevron-up" : "chevron-down"} size={19} color={MUTED} />
+          <Ic name={open === "settings" ? "chevron-up" : "chevron-down"} size={19} color={MUTED} />
         </Pressable>
       </Card>
       {open === "settings" && (
@@ -119,7 +120,7 @@ export default function AccountView(props: Props) {
           <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingVertical: 12, gap: 10 }}>
             <Text style={{ fontFamily: F.bold, fontSize: 13.5, color: INK }}>صوت المنبه</Text>
             <Pressable onPress={testSound} style={{ backgroundColor: playing ? T.tealDeep : T.brick, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, flexDirection: "row-reverse", alignItems: "center", gap: 6 }}>
-              <Feather name={playing ? "square" : "volume-2"} size={14} color={CREAM} />
+              <Ic name={playing ? "square" : "volume-2"} size={14} color={CREAM} />
               <Text style={{ fontFamily: F.xbold, fontSize: 12, color: CREAM }}>{playing ? "وقّف" : "اسمع الصوت"}</Text>
             </Pressable>
           </View>
@@ -132,7 +133,7 @@ export default function AccountView(props: Props) {
       <Card style={{ marginTop: 12 }}>
         <Pressable onPress={() => setOpen(open === "help" ? null : "help")} style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" }}>
           <Text style={{ fontFamily: F.xbold, fontSize: 16, color: INK }}>المساعدة</Text>
-          <Feather name={open === "help" ? "chevron-up" : "chevron-down"} size={19} color={MUTED} />
+          <Ic name={open === "help" ? "chevron-up" : "chevron-down"} size={19} color={MUTED} />
         </Pressable>
       </Card>
       {open === "help" && (
@@ -160,7 +161,7 @@ function Row({ label, value, onPress, first }: { label: string; value?: string; 
       <Text numberOfLines={1} style={{ fontFamily: F.bold, fontSize: 13.5, color: INK, flexShrink: 0 }}>{label}</Text>
       <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 6, flexShrink: 1 }}>
         {!!value && <Text numberOfLines={1} ellipsizeMode="tail" style={{ fontFamily: F.body, fontSize: 12.5, color: MUTED, flexShrink: 1, textAlign: "left" }}>{value}</Text>}
-        <Feather name="chevron-left" size={15} color={MUTED} />
+        <Ic name="chevron-left" size={15} color={MUTED} />
       </View>
     </Pressable>
   );

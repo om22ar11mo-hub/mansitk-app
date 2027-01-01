@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+
 import { alarmAvailable, cancelAlarm, nextAlarmAt, scheduleAlarmAt } from "../lib/alarm";
 import { T, Small, F, shadowCard } from "../parity";
+import { Ic } from "../design/FeatherIcon";
 
 const ID = "manual";
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -84,11 +85,11 @@ function Stepper({ value, onChange, max }: { value: number; onChange: (v: number
   return (
     <View style={{ alignItems: "center", gap: 6 }}>
       <Pressable onPress={() => onChange(value + 1)} style={{ width: 40, height: 34, borderRadius: 10, backgroundColor: T.surface2, alignItems: "center", justifyContent: "center" }}>
-        <Feather name="chevron-up" size={18} color={T.ink} />
+        <Ic name="chevron-up" size={18} color={T.ink} />
       </Pressable>
       <Text style={{ fontFamily: F.bold, fontSize: 16, color: T.ink, width: 40, textAlign: "center" }}>{String(value).padStart(2, "0")}</Text>
       <Pressable onPress={() => onChange(value - 1)} style={{ width: 40, height: 34, borderRadius: 10, backgroundColor: T.surface2, alignItems: "center", justifyContent: "center" }}>
-        <Feather name="chevron-down" size={18} color={T.ink} />
+        <Ic name="chevron-down" size={18} color={T.ink} />
       </Pressable>
     </View>
   );

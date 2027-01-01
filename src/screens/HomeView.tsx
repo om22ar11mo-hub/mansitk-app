@@ -1,11 +1,12 @@
 import React, { useRef, useState } from "react";
 import { Animated, PanResponder, Pressable, ScrollView, Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+
 import Svg, { Path } from "react-native-svg";
 import { F, T } from "../parity";
 import { useTheme } from "../theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { NAV_SPACE } from "../chrome";
+import { Ic } from "../design/FeatherIcon";
 
 export type DailyData = {
   prayer?: { label: string; time: string; inMinutes: number } | null;
@@ -163,7 +164,7 @@ export default function HomeView(props: Props) {
             {tiles.slice(r, r + 2).map((t) => (
               <Pressable key={t.key} onPress={t.onPress} style={{ flex: 1, height: 60, borderRadius: 18, backgroundColor: CREAM, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12 }}>
                 <View style={{ width: 28, height: 28, borderRadius: 9, backgroundColor: C.accentSoft, alignItems: "center", justifyContent: "center" }}>
-                  <Feather name={t.icon as any} size={15} color={T.brick} />
+                  <Ic name={t.icon as any} size={15} color={T.brick} />
                 </View>
                 <Text style={{ fontFamily: F.bold, fontSize: 15, color: C.ink }}>{t.label}</Text>
               </Pressable>

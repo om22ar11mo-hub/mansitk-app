@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+
 import { F, T, shadowCard } from "../parity";
+import { Ic } from "../design/FeatherIcon";
 
 export type DialogButton = { text: string; style?: "default" | "cancel" | "destructive"; onPress?: () => void };
 type Req = { id: number; title: string; message?: string; buttons: DialogButton[] };
@@ -58,7 +59,7 @@ export function DialogHost() {
         <View style={[{ width: "100%", maxWidth: 380, borderRadius: 24, backgroundColor: T.surface2, borderWidth: 1, borderColor: T.glassLine, padding: 20 }, shadowCard]}>
           <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 10 }}>
             <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: T.card, alignItems: "center", justifyContent: "center" }}>
-              <Feather name={tone.icon} size={20} color={tone.color} />
+              <Ic name={tone.icon} size={20} color={tone.color} />
             </View>
             <Text style={{ flex: 1, fontFamily: F.xbold, fontSize: 16, color: T.ink, textAlign: "right" }}>{cur.title}</Text>
           </View>

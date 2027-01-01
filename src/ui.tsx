@@ -1,7 +1,8 @@
 import React from "react";
 import { Pressable, StyleSheet, Text, TextInput, View, ViewStyle, TextStyle } from "react-native";
-import { Feather } from "@expo/vector-icons";
+
 import { useTheme, radius } from "./theme";
+import { Ic } from "./design/FeatherIcon";
 
 /** نفس الخطوط اللي المنصة بتستخدمها: Cairo للنص و Lalezar للعناوين. */
 export const FONT = {
@@ -69,7 +70,7 @@ export function Chip({ label, on, ghost, onPress, icon }: { label: string; on?: 
         gap: 6,
       }}
     >
-      {!!icon && <Feather name={icon} size={14} color={color} />}
+      {!!icon && <Ic name={icon} size={14} color={color} />}
       <Text style={{ fontFamily: on || ghost ? FONT.xbold : FONT.bold, fontSize: 13, color }}>{label}</Text>
     </Pressable>
   );
@@ -100,7 +101,7 @@ export function Btn({ label, onPress, kind = "brick", icon, style, disabled }: {
         style,
       ]}
     >
-      {!!icon && <Feather name={icon} size={16} color={brick ? C.onAccent : C.ink} />}
+      {!!icon && <Ic name={icon} size={16} color={brick ? C.onAccent : C.ink} />}
       <Text style={{ fontFamily: FONT.xbold, fontSize: 15, color: brick ? C.onAccent : C.ink }}>{label}</Text>
     </Pressable>
   );
@@ -123,7 +124,7 @@ export function SearchPill({ value, onChange, placeholder }: { value: string; on
         height: 48,
       }}
     >
-      <Feather name="search" size={18} color={C.muted} />
+      <Ic name="search" size={18} color={C.muted} />
       <TextInput
         value={value}
         onChangeText={onChange}
@@ -155,7 +156,7 @@ export function Select({ label, value, onPress }: { label: string; value: string
       }}
     >
       <Text numberOfLines={1} style={{ fontFamily: FONT.bold, fontSize: 13, color: C.ink, flexShrink: 1 }}>{value || label}</Text>
-      <Feather name="chevron-down" size={16} color={C.muted} />
+      <Ic name="chevron-down" size={16} color={C.muted} />
     </Pressable>
   );
 }
@@ -164,7 +165,7 @@ export function Select({ label, value, onPress }: { label: string; value: string
 export function IconBubble({ icon, bg, color, size = 52, emoji }: { icon?: any; bg: string; color: string; size?: number; emoji?: string }) {
   return (
     <View style={{ width: size, height: size, borderRadius: 14, backgroundColor: bg, alignItems: "center", justifyContent: "center" }}>
-      {emoji ? <Text style={{ fontSize: size * 0.48 }}>{emoji}</Text> : <Feather name={icon} size={size * 0.44} color={color} />}
+      {emoji ? <Text style={{ fontSize: size * 0.48 }}>{emoji}</Text> : <Ic name={icon} size={size * 0.44} color={color} />}
     </View>
   );
 }

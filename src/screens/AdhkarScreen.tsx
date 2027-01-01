@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+
 import { MORNING_EVENING } from "../lib/adhkar";
 import { T, Title, Small, F, shadowCard } from "../parity";
+import { Ic } from "../design/FeatherIcon";
 
 /** أذكار الصباح والمساء — النص منقول حرفيًا من «حصن المسلم»، والعدّاد محلي بالكامل. */
 export default function AdhkarScreen({ onClose }: { onClose: () => void }) {
@@ -38,7 +39,7 @@ export default function AdhkarScreen({ onClose }: { onClose: () => void }) {
               <Text style={{ fontFamily: F.body, fontSize: 14, lineHeight: 26, color: T.ink, textAlign: "right" }}>{item.text}</Text>
               <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", marginTop: 10 }}>
                 <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 6 }}>
-                  <Feather name={complete ? "check-circle" : "circle"} size={15} color={complete ? T.teal : T.inkSoft} />
+                  <Ic name={complete ? "check-circle" : "circle"} size={15} color={complete ? T.teal : T.inkSoft} />
                   <Text style={{ fontFamily: F.bold, fontSize: 11.5, color: complete ? T.teal : T.inkSoft }}>
                     {complete ? "خلصته" : `${c} / ${item.repeat}`}
                   </Text>

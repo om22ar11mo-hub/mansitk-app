@@ -1,11 +1,12 @@
 import { T } from "../parity";
 import React, { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, BackHandler, FlatList, Image, Linking, Pressable, ScrollView, Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+
 import { supabase } from "../lib/supabase";
 import VideoScreen from "./VideoScreen";
 import { useTheme } from "../theme";
 import { Card, Chip, FONT, SearchPill, Title, shadowCard } from "../ui";
+import { Ic } from "../design/FeatherIcon";
 
 type Video = {
   id: string;
@@ -154,7 +155,7 @@ export default function Reviews() {
                 onError={() => setBroken((b) => ({ ...b, [String(v.id)]: true }))}
               />
             ) : (
-              <Feather name="play" size={22} color={C.brick} />
+              <Ic name="play" size={22} color={C.brick} />
             )}
           </View>
           <View style={{ flex: 1, flexShrink: 1, minWidth: 0, gap: 3 }}>
@@ -174,7 +175,7 @@ export default function Reviews() {
               hitSlop={8}
               style={({ pressed }) => ({ flexDirection: "row-reverse", alignItems: "center", gap: 5, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 999, backgroundColor: C.brickSoft, opacity: pressed ? 0.7 : 1 })}
             >
-              <Feather name="youtube" size={14} color={C.brick} />
+              <Ic name="youtube" size={14} color={C.brick} />
               <Text style={{ fontFamily: FONT.bold, fontSize: 11, color: C.brick }}>يوتيوب</Text>
             </Pressable>
           ) : null}

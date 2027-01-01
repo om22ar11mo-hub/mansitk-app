@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+
 import * as SecureStore from "expo-secure-store";
 import { MORNING_EVENING } from "../lib/adhkar";
 import { getReligion } from "../lib/prefs";
 import { T, Small, F, shadowCard } from "../parity";
+import { Ic } from "../design/FeatherIcon";
 
 // ٣ أذكار قصيرة من «حصن المسلم» (نفس نص أذكار التطبيق، مش مكتوبة من عندنا).
 const IDS = [78, 86, 95];
@@ -63,7 +64,7 @@ export default function MorningAdhkar({ onDone }: { onDone: () => void }) {
                 style={[{ backgroundColor: T.card, borderRadius: 18, padding: 14, flexDirection: "row-reverse", alignItems: "flex-start", gap: 10, borderWidth: on ? 1.5 : 1, borderColor: on ? T.brick : T.border }, shadowCard]}
               >
                 <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: on ? T.brick : T.surface2, alignItems: "center", justifyContent: "center", marginTop: 2 }}>
-                  {on && <Feather name="check" size={15} color={T.onBrick} />}
+                  {on && <Ic name="check" size={15} color={T.onBrick} />}
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontFamily: F.body, fontSize: 14, lineHeight: 26, color: T.ink, textAlign: "right" }}>{a.text}</Text>

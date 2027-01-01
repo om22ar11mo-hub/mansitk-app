@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+
 import { T, F, shadowCard } from "../parity";
 import { AccountEmailApi, accountEmailApi, emailErrorText } from "../lib/accountEmail";
+import { Ic } from "../design/FeatherIcon";
 
 /**
  * إيميل الاستعادة جوه «حسابي»: بيبان مقنّع لو موجود، ولو مفيش بندخّله
@@ -108,7 +109,7 @@ export default function EmailCard({ api = accountEmailApi }: { api?: AccountEmai
     <View style={[{ marginTop: 16, borderRadius: 18, borderWidth: 1, borderColor: T.border, backgroundColor: T.card, padding: 14 }, shadowCard]}>
       <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 10 }}>
         <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: T.surface2, alignItems: "center", justifyContent: "center" }}>
-          <Feather name="mail" size={18} color={T.brick} />
+          <Ic name="mail" size={18} color={T.brick} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: F.xbold, fontSize: 14.5, lineHeight: 24, color: T.ink, textAlign: "right" }}>إيميل الاستعادة</Text>
@@ -130,7 +131,7 @@ export default function EmailCard({ api = accountEmailApi }: { api?: AccountEmai
                 <Text numberOfLines={1} style={{ flex: 1, fontFamily: F.bold, fontSize: 13.5, color: T.ink, textAlign: "right" }}>{state?.email}</Text>
                 {state?.verified && (
                   <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 4, backgroundColor: "rgba(29,85,87,0.12)", borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 }}>
-                    <Feather name="check" size={11} color={T.teal} />
+                    <Ic name="check" size={11} color={T.teal} />
                     <Text style={{ fontFamily: F.bold, fontSize: 10.5, color: T.teal }}>متأكد</Text>
                   </View>
                 )}

@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+
 import { F, T, shadowCard } from "../parity";
 import { Note, addNote, deleteNote, listNotes, restoreNote } from "../lib/notes";
+import { Ic } from "../design/FeatherIcon";
 
 /** ملاحظاتي — بتتكتب وتتحفظ على الجهاز، والحذف معاه «تراجع». */
 export default function NotesScreen() {
@@ -61,10 +62,10 @@ export default function NotesScreen() {
         <View style={{ gap: 9, marginTop: 14 }}>
           {notes.map((n) => (
             <View key={n.id} style={[{ borderRadius: 20, borderWidth: 1, borderColor: T.border, backgroundColor: T.card, padding: 14, flexDirection: "row-reverse", alignItems: "flex-start", gap: 10 }, shadowCard]}>
-              <Feather name="edit-3" size={16} color={T.brick} style={{ marginTop: 3 }} />
+              <Ic name="edit-3" size={16} color={T.brick} style={{ marginTop: 3 }} />
               <Text style={{ flex: 1, fontFamily: F.body, fontSize: 13.5, lineHeight: 24, color: T.ink, textAlign: "right" }}>{n.text}</Text>
               <Pressable onPress={() => remove(n)} hitSlop={10} style={{ padding: 4 }}>
-                <Feather name="trash-2" size={16} color={T.inkSoft} />
+                <Ic name="trash-2" size={16} color={T.inkSoft} />
               </Pressable>
             </View>
           ))}

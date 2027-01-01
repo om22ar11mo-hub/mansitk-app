@@ -1,8 +1,9 @@
 import React, { useRef } from "react";
 import { Animated, Easing, Pressable, Text, View } from "react-native";
 import { BlurView } from "expo-blur";
-import { Feather } from "@expo/vector-icons";
+
 import { T, F } from "./parity";
+import { Ic } from "./design/FeatherIcon";
 
 /**
  * لغة التصميم الزجاجية (glass) — مأخوذة من الفيديوهين اللي عمر بعتهم:
@@ -186,10 +187,10 @@ export function GlassThemeSwitch({
         }}
       >
         <Animated.View style={{ position: "absolute", opacity: sunOpacity, transform: [{ scale: sunScale }] }}>
-          <Feather name="sun" size={16} color="#B8860B" />
+          <Ic name="sun" size={16} color="#B8860B" />
         </Animated.View>
         <Animated.View style={{ position: "absolute", opacity: moonOpacity, transform: [{ scale: moonScale }] }}>
-          <Feather name="moon" size={16} color="#EAF3F1" />
+          <Ic name="moon" size={16} color="#EAF3F1" />
         </Animated.View>
       </Animated.View>
     </Pressable>

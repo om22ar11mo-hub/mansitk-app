@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Linking, Pressable, Text, View } from "react-native";
 import { WebView } from "react-native-webview";
-import { Feather } from "@expo/vector-icons";
+
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { T, F } from "../parity";
 import { setFullscreen } from "../ui/fullscreen";
+import { Ic } from "../design/FeatherIcon";
 
 /**
  * مشغّل الفيديو جوه التطبيق.
@@ -91,7 +92,7 @@ export default function VideoScreen({
     <View style={{ flex: 1, backgroundColor: T.cream }}>
       <View style={{ backgroundColor: T.teal, paddingTop: insets.top + 12, paddingBottom: 12, paddingHorizontal: 16, flexDirection: "row-reverse", alignItems: "center", gap: 12 }}>
         <Pressable onPress={onClose} hitSlop={10} style={{ width: 38, height: 38, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.16)", alignItems: "center", justifyContent: "center" }}>
-          <Feather name="x" size={18} color={T.onBrick} />
+          <Ic name="x" size={18} color={T.onBrick} />
         </Pressable>
         <Text numberOfLines={1} style={{ flex: 1, fontFamily: F.xbold, fontSize: 14.5, lineHeight: 22, color: T.onBrick, textAlign: "right" }}>
           {title || "الفيديو"}
@@ -101,7 +102,7 @@ export default function VideoScreen({
       <View style={{ flex: 1, backgroundColor: "#000" }}>
         {failed ? (
           <View style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 12, padding: 24 }}>
-            <Feather name="alert-circle" size={26} color={T.onBrick} />
+            <Ic name="alert-circle" size={26} color={T.onBrick} />
             <Text style={{ fontFamily: F.bold, fontSize: 13.5, lineHeight: 22, color: T.onBrick, textAlign: "center" }}>
               الفيديو مش راضي يفتح جوه التطبيق
             </Text>
@@ -151,7 +152,7 @@ export default function VideoScreen({
       {/* مخرج دايمًا موجود: لو يوتيوب رفض التشغيل، الزرار ده تحت إيده على طول */}
       {!failed && (
         <Pressable onPress={open} style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 12, paddingBottom: 12 + insets.bottom, backgroundColor: T.cream, borderTopWidth: 1, borderTopColor: T.border }}>
-          <Feather name="external-link" size={14} color={T.brick} />
+          <Ic name="external-link" size={14} color={T.brick} />
           <Text style={{ fontFamily: F.bold, fontSize: 12.5, color: T.brick }}>الفيديو مش شغال؟ افتحه على يوتيوب</Text>
         </Pressable>
       )}

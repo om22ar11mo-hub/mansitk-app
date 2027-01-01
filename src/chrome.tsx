@@ -1,12 +1,13 @@
 import React from "react";
 import { AccessibilityInfo, Animated, Easing, Image, PanResponder, Pressable, StyleSheet, Text, Vibration, View } from "react-native";
-import { Feather, Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { T, F } from "./parity";
 import { useTheme } from "./theme";
 import { MoonIcon, SunIcon } from "./design/Icons";
 import { tok } from "./design/tokens";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle as SvgCircle, Defs, LinearGradient as SvgLinearGradient, RadialGradient as SvgRadialGradient, Rect as SvgRect, Stop } from "react-native-svg";
+import { Ic } from "./design/FeatherIcon";
 
 const logo = require("../assets/site/logo-white.png");
 
@@ -88,11 +89,11 @@ type HeaderProps = {
 export type TabKey = "home" | "library" | "study" | "reviews" | "chat" | "account";
 
 const TABS: { key: TabKey; label: string; icon: any }[] = [
-  { key: "home", label: "الرئيسية", icon: "home-outline" },
-  { key: "library", label: "المكتبة", icon: "book-outline" },
-  { key: "study", label: "ذاكر", icon: "clipboard-outline" },
-  { key: "reviews", label: "مراجعات", icon: "film-outline" },
-  { key: "chat", label: "الدردشة", icon: "chatbubble-ellipses-outline" },
+  { key: "home", label: "الرئيسية", icon: "home" },
+  { key: "library", label: "المكتبة", icon: "book-open" },
+  { key: "study", label: "ذاكر", icon: "clipboard" },
+  { key: "reviews", label: "مراجعات", icon: "film" },
+  { key: "chat", label: "الدردشة", icon: "message-circle" },
 ];
 
 /** .g4-bottomnav — كبسولة فيها ٥ تابات */
@@ -129,7 +130,7 @@ export function BottomNav({ active, onChange, bottomInset = 0, onLongPressHome }
               delayLongPress={280}
               style={({ pressed }) => ({ flex: 1, alignItems: "center", justifyContent: "center", gap: 4, transform: [{ scale: pressed ? 0.97 : 1 }] })}
             >
-              <Ionicons name={t.icon} size={22} color={on ? D.brick : D.barInk} style={{ opacity: on ? 1 : 0.62 }} />
+              <Ic name={t.icon} size={22} color={on ? D.brick : D.barInk} style={{ opacity: on ? 1 : 0.62 }} />
               <Text style={{ fontFamily: on ? F.xbold : F.semi, fontSize: 11, lineHeight: 14, color: on ? D.brick : D.barInk, opacity: on ? 1 : 0.62 }}>{t.label}</Text>
               <View style={{ height: 3, width: on ? 20 : 0, borderRadius: 2, backgroundColor: D.brick }} />
             </Pressable>
@@ -238,7 +239,7 @@ export function SideDrawer({
             }}
             style={{ flexDirection: "row-reverse", alignItems: "center", gap: 12, paddingVertical: 14, paddingHorizontal: 12, borderRadius: 14 }}
           >
-            <Feather name={it.icon as any} size={19} color={T.teal} />
+            <Ic name={it.icon as any} size={19} color={T.teal} />
             <Text style={{ fontFamily: F.xbold, fontSize: 14.5, color: T.ink, textAlign: "right" }}>{it.label}</Text>
           </Pressable>
         ))}
@@ -308,7 +309,7 @@ export function AppHeader({ onAccount, unread = 0 }: { onAccount: () => void; un
       <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" }}>
         {/* الأفاتار: مربع كريمي مدوّر شمال + شارة صغيرة */}
         <Pressable onPress={onAccount} accessibilityLabel="حسابي" style={{ width: 46, height: 46, borderRadius: 15, backgroundColor: T.card, alignItems: "center", justifyContent: "center" }}>
-          <Feather name="user" size={22} color={T.brick} />
+          <Ic name="user" size={22} color={T.brick} />
           {unread > 0 && (
             <View style={{ position: "absolute", top: -5, left: -5, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: T.brick, alignItems: "center", justifyContent: "center", paddingHorizontal: 3 }}>
               <Text style={{ fontFamily: F.bold, fontSize: 10, color: T.onAccent }}>{unread > 9 ? "9+" : unread}</Text>
@@ -385,7 +386,7 @@ export function ScreenBar({ title, onBack }: { title: string; onBack: () => void
         accessibilityLabel="رجوع"
         style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: T.card, borderWidth: 1, borderColor: T.border, alignItems: "center", justifyContent: "center" }}
       >
-        <Feather name="chevron-right" size={22} color={T.brick} />
+        <Ic name="chevron-right" size={22} color={T.brick} />
       </Pressable>
       <Text numberOfLines={1} style={{ flex: 1, fontFamily: F.xbold, fontSize: 18, lineHeight: 26, color: T.onBg, textAlign: "right" }}>{title}</Text>
     </View>

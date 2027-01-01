@@ -1,7 +1,8 @@
 import React from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+
 import { Card, T, Title, Small, F, shadowCard } from "../parity";
+import { Ic } from "../design/FeatherIcon";
 
 export type ToolKey = "focus" | "prayer" | "stats" | "adhkar" | "wallpapers" | "alarm";
 
@@ -27,7 +28,7 @@ export default function ToolsScreen({ onOpen, onClose }: { onOpen: (k: ToolKey) 
                 onPress={() => onOpen(t.key)}
                 style={[{ flex: 1, minHeight: 116, backgroundColor: T.card, borderRadius: 16, padding: 14, gap: 6, justifyContent: "center" }, shadowCard]}
               >
-                <Feather name={(t as any).icon} size={26} color={T.brick} />
+                <Ic name={(t as any).icon} size={26} color={T.brick} />
                 <Text style={{ fontFamily: F.xbold, fontSize: 15, color: T.ink, textAlign: "right" }}>{t.label}</Text>
                 <Text style={{ fontFamily: F.body, fontSize: 11.5, lineHeight: 17, color: T.inkSoft, textAlign: "right" }}>{t.sub}</Text>
               </Pressable>

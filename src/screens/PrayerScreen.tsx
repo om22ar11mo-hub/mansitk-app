@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+
 import * as SecureStore from "expo-secure-store";
 import { CITIES, PRAYER_NAMES, Timings, formatTime, getTimings, nextPrayer, readCache, setCity } from "../lib/prayer";
 import { scheduleInSeconds } from "../lib/notify";
 import { alarmAvailable, cancelAlarm, scheduleAlarmAt, scheduleAlarmDaily } from "../lib/alarm";
 import { Card, T, Title, Small, F, shadowCard } from "../parity";
+import { Ic } from "../design/FeatherIcon";
 
 const STORE_KEY = "mansitk_prayer_alarms";
 const PRAYERS: { key: keyof Timings; label: string }[] = [
@@ -166,7 +167,7 @@ export default function PrayerScreen({ onClose }: { onClose: () => void }) {
             >
               <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 10 }}>
                 <View style={{ width: 34, height: 34, borderRadius: 12, backgroundColor: T.surface2, alignItems: "center", justifyContent: "center" }}>
-                  <Feather name="bell" size={16} color={on ? T.brick : T.inkSoft} />
+                  <Ic name="bell" size={16} color={on ? T.brick : T.inkSoft} />
                 </View>
                 <View>
                   <Text style={{ fontFamily: F.bold, fontSize: 14, color: T.ink, textAlign: "right" }}>{p.label}</Text>
@@ -187,7 +188,7 @@ export default function PrayerScreen({ onClose }: { onClose: () => void }) {
         onPress={testNow}
         style={[{ marginTop: 12, flexDirection: "row-reverse", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: T.card, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: T.border }, shadowCard]}
       >
-        <Feather name="play-circle" size={17} color={T.brick} />
+        <Ic name="play-circle" size={17} color={T.brick} />
         <Text style={{ fontFamily: F.bold, fontSize: 13.5, color: T.ink }}>جرّب شاشة المنبه دلوقتي (١٠ ثواني)</Text>
       </Pressable>
 
@@ -202,7 +203,7 @@ export default function PrayerScreen({ onClose }: { onClose: () => void }) {
         <Text style={{ fontFamily: F.bold, fontSize: 14, color: T.ink }}>المدينة</Text>
         <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 8 }}>
           <Text style={{ fontFamily: F.semi, fontSize: 13, color: T.inkSoft }}>{city.name}</Text>
-          <Feather name="chevron-down" size={16} color={T.inkSoft} />
+          <Ic name="chevron-down" size={16} color={T.inkSoft} />
         </View>
       </Pressable>
 

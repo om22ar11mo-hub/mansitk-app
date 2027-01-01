@@ -1,8 +1,9 @@
 import React from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+
 import { F, T, shadowCard } from "../parity";
 import { ChatRoom, fetchChannels } from "../lib/chatRooms";
+import { Ic } from "../design/FeatherIcon";
 
 type Props = { onOpenAssistant: () => void; onOpenRoom: (room: ChatRoom) => void };
 
@@ -48,7 +49,7 @@ function Row({ icon, title, sub, onPress }: { icon: any; title: string; sub: str
   return (
     <Pressable onPress={onPress} style={[{ borderRadius: 20, borderWidth: 1, borderColor: T.border, backgroundColor: T.card, padding: 12, flexDirection: "row-reverse", alignItems: "center", gap: 12 }, shadowCard]}>
       <View style={{ width: 46, height: 46, borderRadius: 14, backgroundColor: T.brick, alignItems: "center", justifyContent: "center" }}>
-        <Feather name={icon} size={20} color={T.onBrick} />
+        <Ic name={icon} size={20} color={T.onBrick} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={{ fontFamily: F.xbold, fontSize: 15, color: T.ink, textAlign: "right" }}>{title}</Text>

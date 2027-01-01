@@ -1,7 +1,8 @@
 import React from "react";
 import { Pressable, Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+
 import { F, T } from "../parity";
+import { Ic } from "../design/FeatherIcon";
 
 /** حالة موحّدة: مفيش نت / مفيش نتايج / حاجة مش موجودة — بشكل التطبيق مش بلوك رمادي. */
 export function EmptyState({
@@ -20,7 +21,7 @@ export function EmptyState({
   return (
     <View style={{ borderRadius: 20, borderWidth: 1, borderColor: T.border, backgroundColor: T.card, padding: 22, alignItems: "center", gap: 10 }}>
       <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: T.surface, alignItems: "center", justifyContent: "center" }}>
-        <Feather name={icon} size={22} color={T.brick} />
+        <Ic name={icon} size={22} color={T.brick} />
       </View>
       <Text style={{ fontFamily: F.xbold, fontSize: 15, lineHeight: 24, color: T.ink, textAlign: "center" }}>{title}</Text>
       {!!sub && <Text style={{ fontFamily: F.body, fontSize: 12.5, lineHeight: 22, color: T.inkSoft, textAlign: "center" }}>{sub}</Text>}

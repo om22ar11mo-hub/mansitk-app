@@ -1,7 +1,8 @@
 import React from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+
 import { F, T, shadowCard } from "../parity";
+import { Ic } from "../design/FeatherIcon";
 
 type Props = {
   onTimer: () => void;
@@ -42,13 +43,13 @@ function Row({ icon, title, sub, onPress }: { icon: any; title: string; sub?: st
   return (
     <Pressable onPress={onPress} style={[{ marginBottom: 9, borderRadius: 22, borderWidth: 1, borderColor: T.border, backgroundColor: T.card, padding: 14, flexDirection: "row-reverse", alignItems: "center", gap: 12 }, shadowCard]}>
       <View style={{ width: 46, height: 46, borderRadius: 15, backgroundColor: T.surface2, alignItems: "center", justifyContent: "center" }}>
-        <Feather name={icon} size={20} color={T.brick} />
+        <Ic name={icon} size={20} color={T.brick} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={{ fontFamily: F.xbold, fontSize: 14.5, color: T.ink, textAlign: "right" }}>{title}</Text>
         {!!sub && <Text style={{ fontFamily: F.body, fontSize: 11.5, color: T.inkSoft, textAlign: "right" }}>{sub}</Text>}
       </View>
-      <Feather name="chevron-left" size={16} color={T.inkSoft} />
+      <Ic name="chevron-left" size={16} color={T.inkSoft} />
     </Pressable>
   );
 }

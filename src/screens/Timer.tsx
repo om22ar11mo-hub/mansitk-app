@@ -1,7 +1,7 @@
 import { Halo } from "../components/Glow";
 import React, { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, Vibration, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+
 import Svg, { Circle } from "react-native-svg";
 import { addSession, lastSevenDays, loadStats, minutesToday, streak, Stats } from "../lib/stats";
 import { cancel, scheduleInSeconds } from "../lib/notify";
@@ -10,6 +10,7 @@ import { T, F } from "../parity";
 import { Gradient } from "../chrome";
 import { setFullscreen } from "../ui/fullscreen";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Ic } from "../design/FeatherIcon";
 
 const SESSIONS = [
   { label: "بومودورو ٢٥", minutes: 25 },
@@ -116,7 +117,7 @@ export default function Timer({
           <Text style={{ fontFamily: F.display, fontSize: 24, color: onDark ? "#FFFFFF" : T.ink }}>جلسة تركيز</Text>
           {!!onClose && (
             <Pressable onPress={onClose} hitSlop={8} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: onDark ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.6)", alignItems: "center", justifyContent: "center" }}>
-              <Feather name="x" size={18} color={onDark ? "#FFFFFF" : T.ink} />
+              <Ic name="x" size={18} color={onDark ? "#FFFFFF" : T.ink} />
             </Pressable>
           )}
         </View>

@@ -1,6 +1,7 @@
 import React from "react";
 import { Image, Pressable, Text, TextInput, View, ViewStyle, TextStyle, StyleProp } from "react-native";
-import { Ionicons, Feather } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
+import { Ic } from "./design/FeatherIcon";
 
 /**
  * قيم المنصة الحقيقية (design-g4) — مأخوذة من styles.css بتاع www:
@@ -175,7 +176,7 @@ export function Btn({
         style,
       ]}
     >
-      {!!icon && <Feather name={icon} size={size + 1} color={fg} />}
+      {!!icon && <Ic name={icon} size={size + 1} color={fg} />}
       <Text style={{ fontFamily: F.xbold, fontSize: size, color: fg }}>{label}</Text>
     </Pressable>
   );
@@ -229,7 +230,7 @@ export function SearchBox({
         elevation: 2,
       }}
     >
-      <Feather name="search" size={16} color={T.inkSoft} />
+      <Ic name="search" size={16} color={T.inkSoft} />
       <TextInput
         value={value}
         onChangeText={onChange}
@@ -261,7 +262,7 @@ export function SelectBox({ value, onPress }: { value: string; onPress?: () => v
       <Text numberOfLines={1} style={{ fontFamily: F.semi, fontSize: 13, color: T.ink, flexShrink: 1, textAlign: "right" }}>
         {value}
       </Text>
-      <Feather name="chevron-down" size={14} color={T.inkSoft} />
+      <Ic name="chevron-down" size={14} color={T.inkSoft} />
     </Pressable>
   );
 }
@@ -311,12 +312,12 @@ export function NoticeBanner({
       <Pressable onPress={onPress} style={{ flex: 1, flexDirection: "row-reverse", alignItems: "flex-start", gap: 12 }}>
         {variant === "file" && (
           <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: T.brick, alignItems: "center", justifyContent: "center" }}>
-            <Feather name="volume-2" size={18} color={T.onBrick} />
+            <Ic name="volume-2" size={18} color={T.onBrick} />
           </View>
         )}
         {variant === "announcement" && (
           <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: T.brick, alignItems: "center", justifyContent: "center" }}>
-            <Feather name="bell" size={22} color={T.onBrick} />
+            <Ic name="bell" size={22} color={T.onBrick} />
           </View>
         )}
         <View style={{ flex: 1 }}>
@@ -337,7 +338,7 @@ export function NoticeBanner({
         </View>
       </Pressable>
       <Pressable onPress={onClose} hitSlop={8} style={{ padding: 4 }}>
-        <Feather name="x" size={16} color={T.inkSoft} />
+        <Ic name="x" size={16} color={T.inkSoft} />
       </Pressable>
     </View>
   );
@@ -355,7 +356,7 @@ export function Tile({ emoji, icon, label, onPress }: { emoji?: string; icon?: s
     >
       {icon ? (
         <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: T.brick, alignItems: "center", justifyContent: "center" }}>
-          <Feather name={icon as any} size={24} color={T.onBrick} />
+          <Ic name={icon as any} size={24} color={T.onBrick} />
         </View>
       ) : (
         <Text style={{ fontSize: 34, lineHeight: 40 }}>{emoji}</Text>
@@ -384,7 +385,7 @@ export function Quick({ emoji, icon, label, onPress }: { emoji?: string; icon?: 
           elevation: 2,
         }}
       >
-        {icon ? <Feather name={icon as any} size={22} color={T.brick} /> : <Text style={{ fontSize: 26, lineHeight: 30 }}>{emoji}</Text>}
+        {icon ? <Ic name={icon as any} size={22} color={T.brick} /> : <Text style={{ fontSize: 26, lineHeight: 30 }}>{emoji}</Text>}
       </View>
       <Text style={{ fontFamily: F.bold, fontSize: 11.5, lineHeight: 15, color: T.softInk, textAlign: "center" }}>{label}</Text>
     </Pressable>
@@ -432,7 +433,7 @@ export function HeroCard({
         <Text style={{ fontFamily: F.semi, fontSize: 11.5, color: "rgba(223,216,201,0.85)", textAlign: "right", marginTop: 6 }}>{meta}</Text>
         <View style={{ marginTop: 16, alignSelf: "flex-start" }}>
           <View style={{ backgroundColor: T.brick, borderRadius: 12, paddingVertical: 11, paddingHorizontal: 18, flexDirection: "row-reverse", alignItems: "center", gap: 8 }}>
-            <Feather name="book-open" size={15} color={T.onBrick} />
+            <Ic name="book-open" size={15} color={T.onBrick} />
             <Text style={{ fontFamily: F.xbold, fontSize: 14, color: T.onBrick }}>{cta}</Text>
           </View>
         </View>
@@ -447,7 +448,7 @@ export function BookRow({ title, subject, onPress }: { title: string; subject: s
   return (
     <Pressable onPress={onPress} style={[{ flexDirection: "row-reverse", alignItems: "center", gap: 12, padding: 12, backgroundColor: T.card, borderRadius: 16 }, shadowCard]}>
       <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: T.iconBox, alignItems: "center", justifyContent: "center" }}>
-        <Feather name="book-open" size={18} color={T.teal} />
+        <Ic name="book-open" size={18} color={T.teal} />
       </View>
       <View style={{ flex: 1 }}>
         <Text numberOfLines={2} style={{ fontFamily: F.bold, fontSize: 13.5, lineHeight: 19, color: T.ink, textAlign: "right" }}>{title}</Text>
