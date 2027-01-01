@@ -80,9 +80,15 @@ export default function HomeView(props: Props) {
   openRef.current = open;
 
   const setH = (v: number) => h.setValue(Math.max(0, Math.min(OPEN_H, v)));
+  // الفتح بيتحرك بسلاسة، والقفل بيرجع بنطة صغيرة (spring) — عشان السحبة القصيرة
+  // تبان كأنها «اختلست» جزء من المواقيت وبعدين رجعت لوحدها
   const snap = (to: boolean) => {
     setOpen(to);
-    Animated.timing(h, { toValue: to ? OPEN_H : 0, duration: 240, useNativeDriver: false }).start();
+    if (to) {
+      Animated.timing(h, { toValue: OPEN_H, duration: 220, useNativeDriver: false }).start();
+    } else {
+      Animated.spring(h, { toValue: 0, useNativeDriver: false, friction: 9, tension: 90 }).start();
+    }
   };
   const pan = useRef(
     PanResponder.create({
@@ -91,7 +97,9 @@ export default function HomeView(props: Props) {
       onPanResponderRelease: (_e, g) => {
         const base = openRef.current ? OPEN_H : 0;
         const v = base + g.dy;
-        snap(v > OPEN_H * 0.4);
+        // سحبة قصيرة (أقل من نص الطريق) = بصة وبترجع؛ سحبة كاملة = بتفضل مفتوحة
+        const passed = g.vy > 0.35 ? true : v > OPEN_H * 0.55;
+        snap(passed);
       },
       onPanResponderTerminate: () => snap(openRef.current),
     }),
