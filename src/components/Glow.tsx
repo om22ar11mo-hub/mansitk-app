@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from "react-native";
-import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
+import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from "react-native-svg";
 import { T } from "../parity";
 import { useTheme } from "../theme";
 
@@ -37,17 +37,24 @@ function Light({ id, color, cx, cy, r, opacity }: { id: string; color: string; c
   );
 }
 
-/** خلفية الشاشة: تيل غامق من فوق وتوهج أزرق/تيل طالع من تحت — بتتبدّل مع الثيم. */
+/** خلفية الشاشة زي التصميم المعتمد: كريمي متدرّج في الفاتح، وأخضر غامق سادة في الغامق. */
 export function GlowBackground() {
   const { C } = useTheme();
   const dark = C.dark;
-  const base = dark ? "#0E312D" : "#F6ECDC";
-  const blue = dark ? "#2E6FCC" : "#8FC0AE";
-  const teal = dark ? "#2C7A6E" : "#E8D6B4";
   return (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: base }]} pointerEvents="none">
-      <Light id="low" color={blue} cx="2%" cy="104%" r="95%" opacity={dark ? 0.9 : 0.42} />
-      <Light id="side" color={teal} cx="62%" cy="120%" r="72%" opacity={dark ? 0.55 : 0.5} />
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: dark ? "#0B2220" : "#E9DCBE" }]} pointerEvents="none">
+      {!dark && (
+        <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
+          <Defs>
+            <LinearGradient id="page" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor="#EFE3C9" />
+              <Stop offset="0.42" stopColor="#E9DCBE" />
+              <Stop offset="1" stopColor="#E3D4B2" />
+            </LinearGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill="url(#page)" />
+        </Svg>
+      )}
     </View>
   );
 }

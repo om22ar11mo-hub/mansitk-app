@@ -1,7 +1,7 @@
 import React, { useRef, useState } from "react";
 import { Animated, PanResponder, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { BookIcon, ChatIcon, CheckSquareIcon, ChevronLeftIcon, ClockIcon, FileTextIcon, SparkIcon } from "../design/Icons";
 import { BlurView } from "expo-blur";
-import { Feather } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { F } from "../parity";
 import { ThemeSwitchPill } from "../chrome";
@@ -247,7 +247,7 @@ export default function HomeNew(props: Props) {
                 <Text numberOfLines={1} style={{ fontFamily: F.xbold, fontSize: 12.5, color: T.ink }}>{data.resume.title}</Text>
                 <Text numberOfLines={1} style={{ fontFamily: F.body, fontSize: 9.5, color: dark ? T.muted : T.ink2, marginTop: 1 }}>{data.resume.meta}</Text>
                 <View style={{ height: 6, borderRadius: 3, backgroundColor: T.track, marginVertical: 7 }}>
-                  <View style={{ height: 6, borderRadius: 3, width: `${Math.max(3, Math.min(100, data.resume.pct))}%`, backgroundColor: T.brick }} />
+                  <View style={{ height: 6, borderRadius: 3, width: `${Math.max(0, Math.min(100, data.resume.pct))}%`, backgroundColor: T.brick }} />
                 </View>
                 <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" }}>
                   <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 4 }}>
@@ -258,19 +258,19 @@ export default function HomeNew(props: Props) {
                 </View>
               </View>
               <View style={{ width: 28, height: 28, borderRadius: 14, borderWidth: 1, borderColor: T.lineStrong, alignItems: "center", justifyContent: "center" }}>
-                <Feather name="chevron-left" size={13} color={T.ink} />
+                <ChevronLeftIcon color={T.ink} size={13} />
               </View>
             </Pressable>
           ) : (
             <Pressable onPress={props.onOpenLibrary} style={{ flexDirection: "row-reverse", alignItems: "center", gap: 11, padding: 12, borderWidth: 1, borderColor: T.lineStrong, borderStyle: "dashed", borderRadius: 4 }}>
               <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: T.paper3 }}>
-                <Feather name="book-open" size={16} color={T.brick} />
+                <BookIcon size={16} color={T.brick} />
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={{ fontFamily: F.xbold, fontSize: 12, color: T.ink }}>لسه مابدأتش مذاكرة</Text>
                 <Text style={{ fontFamily: F.body, fontSize: 9.5, color: dark ? T.muted : T.ink2, marginTop: 2 }}>افتح المكتبة وابدأ من أول وحدة — بنحفظ مكانك لوحدنا.</Text>
               </View>
-              <Feather name="chevron-left" size={13} color={T.muted} />
+              <ChevronLeftIcon size={13} color={T.muted} />
             </Pressable>
           )}
         </View>
@@ -280,14 +280,14 @@ export default function HomeNew(props: Props) {
           {secHead("٢", "أدوات المذاكرة", "كل الأدوات", props.onOpenTools)}
           <View style={{ flexDirection: "row-reverse" }}>
             {[
-              { icon: "zap", label: "مساعد\nالدراسة", on: props.onOpenAssistant },
-              { icon: "check-square", label: "صحّح\nامتحانك", on: props.onOpenExam },
-              { icon: "clock", label: "مؤقت\nالمذاكرة", on: props.onOpenTimer },
-              { icon: "file-text", label: "الأبحاث\nوالمشاريع", on: props.onOpenResearch },
-              { icon: "message-square", label: "مترجم\nالإشارة", on: props.onOpenSign },
+              { Icon: SparkIcon, label: "مساعد\nالدراسة", on: props.onOpenAssistant },
+              { Icon: CheckSquareIcon, label: "صحّح\nامتحانك", on: props.onOpenExam },
+              { Icon: ClockIcon, label: "مؤقت\nالمذاكرة", on: props.onOpenTimer },
+              { Icon: FileTextIcon, label: "الأبحاث\nوالمشاريع", on: props.onOpenResearch },
+              { Icon: ChatIcon, label: "مترجم\nالإشارة", on: props.onOpenSign },
             ].map((t) => (
               <Pressable key={t.label} onPress={t.on} style={{ flex: 1, alignItems: "center", gap: 6, paddingVertical: 6 }}>
-                <Feather name={t.icon as any} size={22} color={T.ink} />
+                <t.Icon color={T.ink} size={22} />
                 <Text style={{ fontFamily: F.bold, fontSize: 8.5, color: T.ink2, textAlign: "center", lineHeight: 11 }}>{t.label}</Text>
               </Pressable>
             ))}
@@ -300,11 +300,11 @@ export default function HomeNew(props: Props) {
             {secHead("٣", "نصيحة اليوم")}
             <View style={{ borderRadius: 4, borderWidth: 1, borderColor: dark ? T.line : T.lineStrong, borderRightWidth: 3, borderRightColor: T.brickD, backgroundColor: dark ? T.paper3 : T.paper4, overflow: "hidden" }}>
               <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 6, backgroundColor: dark ? "transparent" : T.brick, paddingHorizontal: 10, paddingVertical: 7 }}>
-                <Feather name="zap" size={12} color={dark ? T.brick : "#FFF1D9"} />
+                <SparkIcon size={12} color={dark ? T.brick : "#FFF1D9"} />
                 <Text style={{ fontFamily: F.xbold, fontSize: 10, color: dark ? T.ink : "#FFF6E6" }}>{data.tip.title}</Text>
                 <View style={{ flex: 1 }} />
                 <Text style={{ fontFamily: F.bold, fontSize: 9, color: dark ? T.muted : "rgba(255,246,230,.85)" }}>اسأله حاجة</Text>
-                <Feather name="chevron-left" size={9} color={dark ? T.muted : "rgba(255,246,230,.85)"} />
+                <ChevronLeftIcon size={9} color={dark ? T.muted : "rgba(255,246,230,.85)"} />
               </View>
               <Text style={{ fontFamily: F.body, fontSize: 13.5, lineHeight: 23, color: T.ink, paddingHorizontal: 11, paddingVertical: 9 }}>{data.tip.text}</Text>
             </View>
@@ -329,7 +329,7 @@ export default function HomeNew(props: Props) {
                   <Text numberOfLines={1} style={{ fontFamily: F.bold, fontSize: 11, color: T.ink }}>{n.title}</Text>
                   <Text numberOfLines={1} style={{ fontFamily: F.body, fontSize: 8.5, color: T.muted, marginTop: 1 }}>{n.meta}</Text>
                 </View>
-              <Feather name="chevron-left" size={12} color={T.muted} />
+              <ChevronLeftIcon size={12} color={T.muted} />
             </View>
           ))}
         </View>
