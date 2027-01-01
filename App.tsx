@@ -310,6 +310,7 @@ function Shell() {
                 onOpenChat={() => go("chat")}
                 onOpenStudy={() => go("study")}
                 onOpenAssistant={() => setOverlay("assistant")}
+                onOpenTools={() => setOverlay("tools")}
                 onOpenSupport={() => setOverlay("support")}
                 onOpenAccount={() => go("account")}
                 onOpenNotes={() => setOverlay("notes")}

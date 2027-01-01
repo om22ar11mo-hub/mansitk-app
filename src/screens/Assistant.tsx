@@ -39,6 +39,14 @@ export default function Assistant() {
 
   const rows: ChatTurn[] = turns.length ? turns : [{ role: "assistant", content: GREETING }];
 
+  // بننزل لآخر رسالة مرة واحدة لما عدد الرسايل يتغير. النداء جوه
+  // onContentSizeChange كان بيعمل لوب: scrol‌lToEnd يغيّر المقاس فينادي نفسه،
+  // والصفحة تقف لما ترجع من أبو العريف.
+  React.useEffect(() => {
+    const t = setTimeout(() => listRef.current?.scrollToEnd({ animated: false }), 0);
+    return () => clearTimeout(t);
+  }, [rows.length]);
+
   return (
     <KeyboardAvoidingView style={s.wrap} behavior={Platform.OS === "ios" ? "padding" : undefined}>      {error ? <Text style={s.error}>{error}</Text> : null}
 
@@ -47,7 +55,6 @@ export default function Assistant() {
         data={rows}
         keyExtractor={(_, i) => String(i)}
         contentContainerStyle={s.list}
-        onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
         renderItem={({ item }) => {
           const mine = item.role === "user";
           return (

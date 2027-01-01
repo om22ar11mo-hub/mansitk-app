@@ -17,6 +17,7 @@ export type LibraryData = {
   subjects: string[];
   filters: string[];
   books: LibBook[];
+  loading?: boolean;
 };
 
 type Props = {
@@ -31,6 +32,7 @@ type Props = {
   busy?: string | null;
   progress?: Record<string, number>;
   onPickFilter?: (i: number) => void;
+  loading?: boolean;
 };
 
 export default function LibraryView(props: Props) {

@@ -32,6 +32,7 @@ type Props = {
   onOpenReviews: () => void;
   onOpenChat: () => void;
   onOpenStudy?: () => void;
+  onOpenTools?: () => void;
   onOpenAssistant: () => void;
   onOpenSupport: () => void;
   onOpenAccount: () => void;
@@ -231,9 +232,10 @@ export default function Home(props: Props) {
       onOpenChat={props.onOpenChat}
       onOpenAssistant={props.onOpenAssistant}
       onOpenTimer={props.onStartSession}
-      onOpenResearch={() => props.onOpenStudy?.()}
-      onOpenExam={() => props.onOpenAssistant()}
-      onOpenSign={() => alertDialog("لغة الإشارة", "هتيجي في التحديث الجاي.")}
+      onOpenTools={props.onOpenTools}
+      onOpenResearch={() => props.onOpenReviews()}
+      onOpenExam={() => props.onOpenReviews()}
+      onOpenSign={() => props.onOpenReviews()}
     />
   );
 }

@@ -45,6 +45,11 @@ export default function LibraryNew({ data, onRead }: { data: LibraryData; onRead
             );
           })}
         </View>
+        {data.books.length === 0 && data.loading ? (
+          <View style={{ paddingTop: 40, alignItems: "center", gap: 10 }}>
+            <Text style={{ fontFamily: F.bold, fontSize: 12, color: T.muted }}>بنجهّز المكتبة…</Text>
+          </View>
+        ) : null}
         <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 15, paddingBottom: 110 }} showsVerticalScrollIndicator={false}>
           <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", justifyContent: "space-between" }}>
             {shown.map((b) => {

@@ -26,10 +26,12 @@ export default function Library({ onOpen, onOpenNotes, onOpenHadith }: { onOpen:
 
   const [notice, setNotice] = useState<NoticeData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   /** تحميل المكتبة من المنصة — ٣ محاولات، وبعدها رسالة واضحة بدل صفر صامت. */
   const load = useCallback(async () => {
     setError(null);
+    setLoading(true);
     let booksOut: Book[] = [];
     let papersOut: ResearchPaper[] = [];
     let lastError: unknown = null;
@@ -59,6 +61,7 @@ export default function Library({ onOpen, onOpenNotes, onOpenHadith }: { onOpen:
       setError(friendly);
     }
 
+    setLoading(false);
     const grade = booksOut.find((x) => x.grade)?.grade;
     if (grade) setFilters((f) => [grade, f[1], f[2], f[3], f[4]]);
   }, []);
@@ -177,6 +180,7 @@ export default function Library({ onOpen, onOpenNotes, onOpenHadith }: { onOpen:
 
   const data: LibraryData = {
     notice,
+    loading,
     total: `${books.length + papers.length} كتاب وملف`,
     subjects,
     filters,

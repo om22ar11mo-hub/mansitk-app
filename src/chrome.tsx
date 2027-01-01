@@ -97,14 +97,18 @@ const TABS: { key: TabKey; label: string; icon: any }[] = [
 
 /** .g4-bottomnav — كبسولة فيها ٥ تابات */
 export function BottomNav({ active, onChange, bottomInset = 0, onLongPressHome }: { active?: TabKey | null; onChange: (t: TabKey) => void; bottomInset?: number; onLongPressHome?: () => void }) {
+  // ألوان البار من التصميم المعتمد، مش من بالِت الصفحات القديم: في الوضع
+  // الغامق البار غامق زي الصفحة، وفي الفاتح كريمي — مش كريمي فوق غامق.
+  const { themeId } = useTheme();
+  const D = tok(themeId !== "glowDay");
   return (
     <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 12, paddingBottom: Math.max(12, bottomInset + 6) }} pointerEvents="box-none">
       <View
         style={{
           height: 68,
-          backgroundColor: T.card,
+          backgroundColor: D.bar,
           borderWidth: 1,
-          borderColor: T.glassLine,
+          borderColor: D.line,
           borderRadius: 24,
           paddingHorizontal: 6,
           flexDirection: "row-reverse",
@@ -125,9 +129,9 @@ export function BottomNav({ active, onChange, bottomInset = 0, onLongPressHome }
               delayLongPress={280}
               style={({ pressed }) => ({ flex: 1, alignItems: "center", justifyContent: "center", gap: 4, transform: [{ scale: pressed ? 0.97 : 1 }] })}
             >
-              <Ionicons name={t.icon} size={22} color={on ? T.brick : T.inkSoft} />
-              <Text style={{ fontFamily: on ? F.xbold : F.semi, fontSize: 11, lineHeight: 14, color: on ? T.brick : T.inkSoft }}>{t.label}</Text>
-              <View style={{ height: 3, width: on ? 20 : 0, borderRadius: 2, backgroundColor: T.brick }} />
+              <Ionicons name={t.icon} size={22} color={on ? D.brick : D.barInk} style={{ opacity: on ? 1 : 0.62 }} />
+              <Text style={{ fontFamily: on ? F.xbold : F.semi, fontSize: 11, lineHeight: 14, color: on ? D.brick : D.barInk, opacity: on ? 1 : 0.62 }}>{t.label}</Text>
+              <View style={{ height: 3, width: on ? 20 : 0, borderRadius: 2, backgroundColor: D.brick }} />
             </Pressable>
           );
         })}
