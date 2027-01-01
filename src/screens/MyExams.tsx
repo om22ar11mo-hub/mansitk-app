@@ -6,11 +6,11 @@ import { tok } from "../design/tokens";
 import { useTheme } from "../theme";
 import { Attempt, MAX_ATTEMPTS, allAttempts } from "../lib/exams";
 
-/** امتحاناتي — كل محاولة اتحفظت على الجهاز، من غير حساب. */
+/** امتحاناتي — محاولات الطالب من حسابه، وبتفضل موجودة أوفلاين من الكاش. */
 export default function MyExams({ onClose }: { onClose: () => void }) {
   const { themeId } = useTheme();
   const T = tok(themeId !== "glowDay");
-  const [rows, setRows] = useState<{ key: string; attempts: Attempt[] }[]>([]);
+  const [rows, setRows] = useState<{ key: string; label?: string; attempts: Attempt[] }[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -43,7 +43,7 @@ export default function MyExams({ onClose }: { onClose: () => void }) {
             <Ic name="file-text" size={24} color={T.brick} />
             <Text style={{ fontSize: 14, fontWeight: "900", color: T.ink, textAlign: "center" }}>لسه مفيش امتحانات</Text>
             <Text style={{ fontSize: 11.5, fontWeight: "600", color: T.muted, textAlign: "center", lineHeight: 19 }}>
-              أول ما تخلّص امتحان من المراجعات، نتيجتك هتتحفظ هنا على جهازك.
+              أول ما تخلّص امتحان من المراجعات، نتيجتك هتتحفظ في حسابك وتظهر هنا.
             </Text>
           </View>
         )
@@ -51,7 +51,7 @@ export default function MyExams({ onClose }: { onClose: () => void }) {
 
       {rows.map((r) => (
         <View key={r.key} style={{ borderRadius: 4, borderWidth: 1, borderColor: T.lineStrong, backgroundColor: T.paper3, padding: 13, marginBottom: 10 }}>
-          <Text numberOfLines={1} style={{ fontSize: 13, fontWeight: "900", color: T.ink, textAlign: "right" }}>{r.key.split("|").filter(Boolean).join(" · ") || "امتحان"}</Text>
+          <Text numberOfLines={1} style={{ fontSize: 13, fontWeight: "900", color: T.ink, textAlign: "right" }}>{r.label || r.key.split("|").filter(Boolean).join(" · ") || "امتحان"}</Text>
           {r.attempts.map((a, i) => (
             <View key={a.at} style={{ flexDirection: "row-reverse", justifyContent: "space-between", alignItems: "center", paddingTop: 8, marginTop: 8, borderTopWidth: 1, borderTopColor: T.line }}>
               <Text style={{ fontSize: 11, fontWeight: "700", color: T.muted }}>محاولة {ar(i + 1)} من {ar(MAX_ATTEMPTS)} · {when(a.at)}</Text>

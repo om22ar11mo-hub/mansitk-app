@@ -4,7 +4,7 @@ import { Ic } from "../design/FeatherIcon";
 import { tok } from "../design/tokens";
 import { useTheme } from "../theme";
 import { ar } from "../lib/num";
-import { Attempt, MAX_ATTEMPTS, Question, fetchQuestions, loadAttempts, saveAttempt, scoreAttempt } from "../lib/exams";
+import { Attempt, MAX_ATTEMPTS, Question, fetchQuestions, loadAttempts, rememberLabel, saveAttempt, scoreAttempt } from "../lib/exams";
 
 type Props = { reviewId: string; title: string; subject: string; grade: string; onClose: () => void };
 
@@ -12,7 +12,8 @@ type Props = { reviewId: string; title: string; subject: string; grade: string; 
 export default function ExamScreen({ reviewId, title, subject, grade, onClose }: Props) {
   const { themeId } = useTheme();
   const T = tok(themeId !== "glowDay");
-  const key = `${subject}|${grade}`;
+  // المحاولة بتتحفظ في الحساب على review_id بتاع المراجعة
+  const key = reviewId || `${subject}|${grade}`;
 
   const [loading, setLoading] = useState(true);
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -26,6 +27,7 @@ export default function ExamScreen({ reviewId, title, subject, grade, onClose }:
   useEffect(() => {
     let alive = true;
     void (async () => {
+      void rememberLabel(key, title);
       const prev = await loadAttempts(key);
       const res = await fetchQuestions(subject, grade, prev.length);
       if (!alive) return;
@@ -147,7 +149,6 @@ export default function ExamScreen({ reviewId, title, subject, grade, onClose }:
                       gap: 8,
                       padding: 11,
                       borderRadius: 4,
-                      borderWidth: 1,
                       borderColor: right ? T.ok : wrong ? T.bad : picked ? T.lineStrong : T.line,
                       borderWidth: right || wrong ? 1.5 : 1,
                       backgroundColor: right ? T.okBg : wrong ? T.badBg : "transparent",
