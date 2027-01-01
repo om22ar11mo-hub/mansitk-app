@@ -329,8 +329,9 @@ export function ThemeSwitchBig() {
   }, [dark, pan]);
 
   const settle = (dx: number) => {
-    const v = Math.min(1, Math.max(0, startRef.current + dx / 34));
-    const target = v > 0.5 ? 1 : 0;
+    // دوسة عادية (مفيش سحب) = اقلب الثيم على طول. قبل كده كان بيتحسب صفر حركة
+    // فبيرجع لنفس الحالة، وده اللي كان مخلي المفتاح «مش بيعمل حاجة».
+    const target = Math.abs(dx) < 6 ? (startRef.current === 1 ? 0 : 1) : (Math.min(1, Math.max(0, startRef.current + dx / 34)) > 0.5 ? 1 : 0);
     Animated.spring(pan, { toValue: target, useNativeDriver: false, friction: 6, tension: 38 }).start();
     setTheme(target === 1 ? "glow" : "glowDay");
   };

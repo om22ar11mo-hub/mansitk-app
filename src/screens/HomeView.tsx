@@ -115,7 +115,7 @@ export default function HomeView(props: Props) {
       <View style={{ height: insets.top + 64 }} />
 
       {/* شريط الصلاة الجاية + السحب لتحت */}
-      <View style={{ backgroundColor: BAND }} {...pan.panHandlers}>
+      <Pressable onPress={() => snap(!open)} style={{ backgroundColor: BAND }} {...pan.panHandlers}>
         <View style={{ paddingTop: 18, alignItems: "center" }}>
           <Text style={{ fontFamily: F.body, fontSize: 14, color: ONBAND, opacity: 0.8 }}>الصلاة الجاية</Text>
           <Text style={{ fontFamily: F.xbold, fontSize: nextLabel && nextTime ? 30 : 15, lineHeight: nextLabel && nextTime ? 46 : 24, color: ONBAND, marginTop: 4 }}>
@@ -132,16 +132,13 @@ export default function HomeView(props: Props) {
             ))}
           </View>
         </Animated.View>
-      </View>
+      </Pressable>
 
-      {/* الموجة اللي حرفها بيعمل الانحناء + الهنت */}
+      {/* الموجة اللي حرفها بيعمل الانحناء */}
       <View style={{ height: 64, marginTop: -1 }}>
         <Svg width="100%" height="64" viewBox="0 0 360 64" preserveAspectRatio="none" style={{ position: "absolute", top: 0 }}>
           <Path d="M0,0 L360,0 L360,10 C250,50 120,62 0,26 Z" fill={BAND} />
         </Svg>
-        <Text style={{ position: "absolute", top: 30, left: 0, right: 0, fontFamily: F.body, fontSize: 12.5, color: ONBAND, opacity: 0.45, textAlign: "center" }}>
-          {open ? "اسحب لفوق تقفل" : "اسحب لتحت تشوف المنظر"}
-        </Text>
       </View>
 
       {/* التحية */}
