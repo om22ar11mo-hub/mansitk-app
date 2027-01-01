@@ -4,7 +4,7 @@ import { Feather, Ionicons } from "@expo/vector-icons";
 import { T, F } from "./parity";
 import { useTheme } from "./theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Defs, LinearGradient as SvgLinearGradient, RadialGradient as SvgRadialGradient, Rect as SvgRect, Stop } from "react-native-svg";
+import Svg, { Circle as SvgCircle, Defs, LinearGradient as SvgLinearGradient, RadialGradient as SvgRadialGradient, Rect as SvgRect, Stop } from "react-native-svg";
 
 const logo = require("../assets/site/logo-white.png");
 
@@ -317,92 +317,52 @@ export function AppHeader({ onAccount, unread = 0 }: { onAccount: () => void; un
 }
 
 /**
- * مفتاح الليل/النهار — زرار مش سحب.
- * المقاسات من الموكاب: مسار ٩٢×٤٠ (نصف قطر ٣٠، إطار ١px)، قرص ٥٢ (نصف قطر ٢٦)
- * بيخرج ٧ فوق وتحت، وموضعه شمال ٤٦ بالليل و-٦ بالنهار. المسار ltr جوه شاشة rtl.
- * الحركة ٩٠٠ms على cubic-bezier(.6,0,.25,1): توهج ذهبي → كسوف → تبديل الثيم.
+ * مفتاح الليل/النهار — زي الموكاب بالحرف: زرار ٤٤×٤٤ من غير خلفية، جواه أيقونة
+ * ٢٢px على شبكة viewBox 24. قرص ممتلئ r=9 عند (12,12) بلون نص الثيم، وقضمة
+ * r=7 بلون خلفية الهيدر بتتحرك لوحدها من (30,-6) في الفاتح لـ(16,8) في الغامق
+ * على ٧٠٠ms cubic-bezier(.6,0,.25,1). القرص مابيتكبّرش ولا بيلف ولا بيختفي.
+ * (مرسومة بـViews مش SVG عشان الـAnimated ما يبقاش معتمد على دعم SVG للحركة.)
  */
+const VB = 22 / 24; // بكسل لكل وحدة viewBox
+
 export function ThemeSwitchBig() {
   const { themeId, setTheme } = useTheme();
   const dark = themeId !== "glowDay";
-  const [animating, setAnimating] = React.useState(false);
   const t = React.useRef(new Animated.Value(dark ? 1 : 0)).current;
-  const darkRef = React.useRef(dark);
-  darkRef.current = dark;
 
+  const last = React.useRef(dark ? 1 : 0);
   React.useEffect(() => {
-    Animated.timing(t, { toValue: dark ? 1 : 0, duration: 0, useNativeDriver: false }).start();
+    const to = dark ? 1 : 0;
+    if (last.current === to) return; // مفيش تغيير حقيقي، مفيش حركة
+    last.current = to;
+    Animated.timing(t, { toValue: to, duration: 700, easing: Easing.bezier(0.6, 0, 0.25, 1), useNativeDriver: false }).start();
   }, [dark, t]);
 
-  const flip = async () => {
-    if (animating) return;
-    let still = false;
-    try {
-      still = await AccessibilityInfo.isReduceMotionEnabled();
-    } catch {
-      still = false;
-    }
-    const next = dark ? "glowDay" : "glow";
-    if (still) {
-      setTheme(next);
-      return;
-    }
-    setAnimating(true);
-    try {
-      Vibration.vibrate(8);
-    } catch {}
-    // ٠ → ٢٢٠ms: التوهج والكسوف، وبعدها الثيم بيتبدّل والقرص بيتزحلق
-    Animated.timing(t, { toValue: dark ? 0 : 1, duration: 900, easing: Easing.bezier(0.6, 0, 0.25, 1), useNativeDriver: false }).start();
-    setTimeout(() => setTheme(next), 220);
-    setTimeout(() => setAnimating(false), 920);
-  };
-
-  const knobLeft = t.interpolate({ inputRange: [0, 1], outputRange: [-6, 46] });
-  const orbScale = t.interpolate({ inputRange: [0, 0.24, 0.55, 1], outputRange: [1, 0.86, 1, 1] });
-  const glow = t.interpolate({ inputRange: [0, 0.24, 0.66, 1], outputRange: [0, 1, 1, 0] });
-  const sunOpacity = t.interpolate({ inputRange: [0, 0.24, 0.25, 1], outputRange: [1, 1, 0, 0] });
-  const moonOpacity = t.interpolate({ inputRange: [0, 0.24, 0.25, 1], outputRange: [0, 0, 1, 1] });
-  const biteX = t.interpolate({ inputRange: [0, 0.24, 0.55, 1], outputRange: [-26, 0, 30, 30] });
-  const biteY = t.interpolate({ inputRange: [0, 0.24, 0.55, 1], outputRange: [10, 0, -30, -30] });
+  // القضمة: في الغامق مركزها (16,8)، وفي الفاتح (30,-6) — الفرق ١٤ وحدة أفقي و-١٤ رأسي
+  const biteX = t.interpolate({ inputRange: [0, 1], outputRange: [14 * VB, 0] });
+  const biteY = t.interpolate({ inputRange: [0, 1], outputRange: [-14 * VB, 0] });
 
   return (
     <Pressable
-      onPress={flip}
+      onPress={() => setTheme(dark ? "glowDay" : "glow")}
       accessibilityRole="switch"
       accessibilityState={{ checked: dark }}
-      accessibilityLabel={dark ? "الوضع الغامق شغال — دوس للفاتح" : "الوضع الفاتح شغال — دوس للغامق"}
-      style={{ paddingVertical: 8, paddingHorizontal: 10 }}
+      accessibilityLabel={dark ? "الوضع الغامق — دوس للفاتح" : "الوضع الفاتح — دوس للغامق"}
+      style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 999, alignItems: "center", justifyContent: "center", transform: [{ scale: pressed ? 0.97 : 1 }] })}
     >
-      <View
-        style={{
-          width: 92, height: 40, borderRadius: 30, borderWidth: 1, borderColor: T.border,
-          backgroundColor: dark ? "#0E312E" : "#F6ECDC", justifyContent: "center",
-          // المسار ltr عشان اتجاه الشاشة rtl ما يقلبش حركة القرص
-          direction: "ltr", overflow: "visible",
-        }}
-      >
-        <Animated.View
-          style={{
-            position: "absolute", left: 0, top: -7,
-            width: 52, height: 52, borderRadius: 26, overflow: "hidden",
-            backgroundColor: dark ? "#F4F1E8" : "#F6ECDC",
-            borderWidth: 1, borderColor: T.border,
-            transform: [{ translateX: knobLeft }],
-            alignItems: "center", justifyContent: "center",
-            shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.14, shadowRadius: 5, elevation: 4,
-          }}
-        >
-          {/* هالة ذهبية بتطلع في نص الحركة بس */}
-          <Animated.View style={{ position: "absolute", width: 34, height: 34, borderRadius: 17, backgroundColor: "#F2C14E", opacity: glow, transform: [{ scale: orbScale }] }} />
-          <Animated.View style={{ width: 24, height: 24, alignItems: "center", justifyContent: "center", transform: [{ scale: orbScale }] }}>
-            {/* الشمس: قرص ذهبي + حلقة */}
-            <Animated.View style={{ position: "absolute", width: 24, height: 24, borderRadius: 12, backgroundColor: "#E8A317", opacity: sunOpacity }} />
-            <Animated.View style={{ position: "absolute", width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: "#E8A317", opacity: sunOpacity, transform: [{ scale: 1.35 }] }} />
-            {/* القمر: قرص أبيض + قضمة */}
-            <Animated.View style={{ position: "absolute", width: 24, height: 24, borderRadius: 12, backgroundColor: "#FFFFFF", opacity: moonOpacity }} />
-            <Animated.View style={{ position: "absolute", width: 22, height: 22, borderRadius: 11, backgroundColor: dark ? "#0E312E" : "#F6ECDC", opacity: moonOpacity, transform: [{ translateX: biteX }, { translateY: biteY }] }} />
-          </Animated.View>
-        </Animated.View>
+      <View style={{ width: 22, height: 22 }}>
+        {/* القرص r=9 مركزه (12,12) → ١٨ وحدة = ١٦.٥px، يبدأ من ٣ وحدات.
+            القضمة محبوسة جوه دايرة القرص (overflow hidden) عشان ما تبانش كرة
+            منفصلة لما تطلع برّا في وضع النهار. */}
+        <View style={{ position: "absolute", left: 3 * VB, top: 3 * VB, width: 18 * VB, height: 18 * VB, borderRadius: 9 * VB, overflow: "hidden" }}>
+          <View style={{ position: "absolute", left: 0, top: 0, width: 18 * VB, height: 18 * VB, backgroundColor: "#F6ECDC" }} />
+          <Animated.View
+            style={{
+              position: "absolute", left: 6 * VB, top: -2 * VB, width: 14 * VB, height: 14 * VB, borderRadius: 7 * VB,
+              backgroundColor: T.tealDeep, transform: [{ translateX: biteX }, { translateY: biteY }],
+            }}
+          />
+        </View>
       </View>
     </Pressable>
   );
