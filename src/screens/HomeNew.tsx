@@ -68,7 +68,9 @@ export default function HomeNew(props: Props) {
 
   const pan = useRef(
     PanResponder.create({
-      onMoveShouldSetPanResponder: (_e, g) => Math.abs(g.dy) > 6 && Math.abs(g.dy) > Math.abs(g.dx),
+      onStartShouldSetPanResponder: () => false,
+      onMoveShouldSetPanResponder: (_e, g) => Math.abs(g.dy) > 4 && Math.abs(g.dy) > Math.abs(g.dx),
+      onMoveShouldSetPanResponderCapture: (_e, g) => Math.abs(g.dy) > 4 && Math.abs(g.dy) > Math.abs(g.dx),
       onPanResponderMove: (_e, g) => {
         const base = open ? SHEET_H : 0;
         const v = Math.max(0, Math.min(SHEET_H, base + g.dy));
@@ -188,7 +190,9 @@ export default function HomeNew(props: Props) {
       </Animated.View>
 
       <Animated.View style={{ flex: 1, opacity: contentOp, transform: [{ scale: contentScale }] }}>
-      {/* الشريط الصغير + التحية */}
+      {/* الشريط الصغير + التحية — من هنا بتبدأ السحبة، ومش بيتحدد نص */}
+      <View {...pan.panHandlers} style={{ userSelect: "none" } as any}>
+      <Pressable onPress={() => animateTo(open ? 0 : 1)} accessibilityLabel="مواقيت الصلاة">
       <Animated.View style={{ opacity: tickerOp, flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 18, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: T.line }}>
         <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 5 }}>
           <View style={{ width: 2, height: 12, borderRadius: 1, backgroundColor: T.brick }} />
@@ -200,12 +204,14 @@ export default function HomeNew(props: Props) {
           <Text style={{ fontFamily: F.bold, fontSize: 10, color: T.muted }}>{data.dateLine ?? ""}</Text>
         </View>
       </Animated.View>
+      </Pressable>
 
       <Pressable onPress={() => animateTo(open ? 0 : 1)}>
         <View style={{ paddingHorizontal: 18, paddingTop: 8, paddingBottom: 10 }}>
           <Text style={{ fontFamily: F.xbold, fontSize: 26, color: T.ink, letterSpacing: -0.5 }}>{data.greeting ?? "أهلاً"}</Text>
         </View>
       </Pressable>
+      </View>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 90 }} showsVerticalScrollIndicator={false} scrollEnabled={!open}>
         {/* ١ — كمّل مذاكرتك */}

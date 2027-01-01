@@ -256,14 +256,14 @@ function Shell() {
       ) : (
         <>
           {/* الهيدر والستارة طبقة فوق المحتوى: الكروت بتعدي وراها وهي بتتحرك */}
-          {!fullScreen && (!overlay || overlay === "account") && (
+          {!fullScreen && (!overlay || overlay === "account") && !(tab === "home" || tab === "library") && (
             <View style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 30, elevation: 30 }} pointerEvents="box-none">
               <AppHeader unread={unread} onAccount={() => setOverlay("account")} />
             </View>
           )}
       {!fullScreen && !!overlay && overlay !== "account" && <ScreenBar title={barTitle} onBack={barBack} />}
 
-          <View style={{ flex: 1, paddingTop: !overlay && !isHome ? insets.top + 64 : 0, paddingBottom: !overlay && !fullScreen ? NAV_SPACE : insets.bottom }}>
+          <View style={{ flex: 1, paddingTop: !overlay && !isHome && tab !== "library" ? insets.top + 64 : 0, paddingBottom: !overlay && !fullScreen ? NAV_SPACE : insets.bottom }}>
             {overlay === "tools" ? (
               <ToolsScreen
                 onClose={() => setOverlay(null)}
