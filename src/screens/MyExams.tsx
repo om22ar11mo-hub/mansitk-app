@@ -32,7 +32,7 @@ export default function MyExams({ onClose }: { onClose: () => void }) {
         </Pressable>
         <Text style={{ fontSize: 22, fontWeight: "900", letterSpacing: -0.5, color: T.ink }}>امتحاناتي</Text>
         <View style={{ flex: 1 }} />
-        <Text style={{ fontSize: 10, fontWeight: "700", color: T.muted }}>{rows.length} امتحان</Text>
+        <Text style={{ fontSize: 10, fontWeight: "700", color: T.muted }}>{ar(rows.length)} امتحان</Text>
       </View>
 
       {loading ? <Text style={{ fontSize: 12, color: T.muted, textAlign: "center", marginTop: 16 }}>بنقرا محاولاتك…</Text> : null}
