@@ -16,17 +16,11 @@ type Props = {
 export default function StudyScreen(props: Props) {
   return (
     <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+      {/* الصفوف اللي ملهاش شاشة حقيقية اتشالت: «مساعد الدراسة» كان تكرار
+          لنفس المنظّم، و«الامتحانات/التصحيح/لغة الإشارة» كانوا بيفتحوا
+          أبو العريف غلط، و«منبه المسألة» بقى هييجي جوه حسابي باسم «صحيني يا». */}
       <Head title="ابدأ" />
-      <Row icon="clock" title="مساعد الدراسة" sub="جلسة تركيز بمؤقت" onPress={props.onTimer} />
       <Row icon="calendar" title="منظّم المذاكرة" sub="خطة يومك وأسبوعك" onPress={props.onTimer} />
-
-      <Head title="اختبر نفسك" />
-      <Row icon="file-text" title="الامتحانات" sub="امتحن في أي مادة" onPress={props.onExam} />
-      <Row icon="edit-2" title="التصحيح" sub="ابعت إجابتك" onPress={props.onCorrect} />
-
-      <Head title="أدوات" />
-      <Row icon="bell" title="منبه المسألة" sub="اصحى وحل" onPress={props.onAlarm} />
-      <Row icon="message-circle" title="لغة الإشارة" sub="اتعلم وترجم" onPress={props.onSign} />
     </ScrollView>
   );
 }

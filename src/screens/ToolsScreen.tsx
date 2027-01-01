@@ -11,7 +11,6 @@ const TOOLS: { key: ToolKey; icon: string; label: string; sub: string }[] = [
   { key: "stats", icon: "bar-chart-2", label: "إحصائياتي", sub: "دقايق المذاكرة والسلسلة" },
   { key: "adhkar", icon: "book-open", label: "أذكار", sub: "الصباح والمساء بعدّاد" },
   { key: "wallpapers", icon: "image", label: "خلفيات", sub: "خلفيات جلسة التركيز" },
-  { key: "alarm", icon: "clock", label: "المنبه", sub: "تنبيه بموعد المذاكرة" },
 ];
 
 /** أدوات التطبيق الزيادة — نفس لغة المنصة البصرية. */
