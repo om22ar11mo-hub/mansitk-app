@@ -1,5 +1,5 @@
 import React from "react";
-import { Animated, Easing, Image, PanResponder, Pressable, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, Animated, Easing, Image, PanResponder, Pressable, StyleSheet, Text, Vibration, View } from "react-native";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import { T, F } from "./parity";
 import { useTheme } from "./theme";
@@ -96,15 +96,15 @@ const TABS: { key: TabKey; label: string; icon: any }[] = [
 /** .g4-bottomnav — كبسولة فيها ٥ تابات */
 export function BottomNav({ active, onChange, bottomInset = 0, onLongPressHome }: { active?: TabKey | null; onChange: (t: TabKey) => void; bottomInset?: number; onLongPressHome?: () => void }) {
   return (
-    <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 14, paddingBottom: Math.max(12, bottomInset + 8) }} pointerEvents="box-none">
+    <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 12, paddingBottom: Math.max(12, bottomInset + 6) }} pointerEvents="box-none">
       <View
         style={{
+          height: 68,
           backgroundColor: T.card,
           borderWidth: 1,
           borderColor: T.glassLine,
-          borderRadius: 999,
-          paddingVertical: 4,
-          paddingHorizontal: 10,
+          borderRadius: 24,
+          paddingHorizontal: 6,
           flexDirection: "row-reverse",
           shadowColor: "#000",
           shadowOffset: { width: 0, height: 6 },
@@ -121,11 +121,11 @@ export function BottomNav({ active, onChange, bottomInset = 0, onLongPressHome }
               onPress={() => onChange(t.key)}
               onLongPress={t.key === "home" ? onLongPressHome : undefined}
               delayLongPress={280}
-              style={{ flex: 1, minHeight: 56, alignItems: "center", justifyContent: "center", gap: 3 }}
+              style={({ pressed }) => ({ flex: 1, alignItems: "center", justifyContent: "center", gap: 4, transform: [{ scale: pressed ? 0.97 : 1 }] })}
             >
-              {on && <View style={{ position: "absolute", top: 4, bottom: 4, left: 2, right: 2, borderRadius: 999, backgroundColor: T.brick }} />}
-              <Ionicons name={t.icon} size={22} color={on ? "#F5ECDB" : T.inkSoft} />
-              <Text style={{ fontFamily: on ? F.xbold : F.semi, fontSize: 10.5, lineHeight: 13, color: on ? "#F5ECDB" : T.inkSoft }}>{t.label}</Text>
+              <Ionicons name={t.icon} size={22} color={on ? T.brick : T.inkSoft} />
+              <Text style={{ fontFamily: on ? F.xbold : F.semi, fontSize: 11, lineHeight: 14, color: on ? T.brick : T.inkSoft }}>{t.label}</Text>
+              <View style={{ height: 3, width: on ? 20 : 0, borderRadius: 2, backgroundColor: T.brick }} />
             </Pressable>
           );
         })}
@@ -316,43 +316,92 @@ export function AppHeader({ onAccount, unread = 0 }: { onAccount: () => void; un
   );
 }
 
-/** مفتاح الثيم زي الصورة: كبسولة كريمية وقرص أكبر منها بيخرج من حرفها. */
+/**
+ * مفتاح الليل/النهار — زرار مش سحب.
+ * المقاسات من الموكاب: مسار ٩٢×٤٠ (نصف قطر ٣٠، إطار ١px)، قرص ٥٢ (نصف قطر ٢٦)
+ * بيخرج ٧ فوق وتحت، وموضعه شمال ٤٦ بالليل و-٦ بالنهار. المسار ltr جوه شاشة rtl.
+ * الحركة ٩٠٠ms على cubic-bezier(.6,0,.25,1): توهج ذهبي → كسوف → تبديل الثيم.
+ */
 export function ThemeSwitchBig() {
   const { themeId, setTheme } = useTheme();
   const dark = themeId !== "glowDay";
-  const startRef = React.useRef(dark ? 1 : 0);
-  startRef.current = dark ? 1 : 0;
-  const pan = React.useRef(new Animated.Value(dark ? 1 : 0)).current;
+  const [animating, setAnimating] = React.useState(false);
+  const t = React.useRef(new Animated.Value(dark ? 1 : 0)).current;
+  const darkRef = React.useRef(dark);
+  darkRef.current = dark;
 
   React.useEffect(() => {
-    Animated.spring(pan, { toValue: dark ? 1 : 0, useNativeDriver: false, friction: 7, tension: 55 }).start();
-  }, [dark, pan]);
+    Animated.timing(t, { toValue: dark ? 1 : 0, duration: 0, useNativeDriver: false }).start();
+  }, [dark, t]);
 
-  const settle = (dx: number) => {
-    // دوسة عادية (مفيش سحب) = اقلب الثيم على طول. قبل كده كان بيتحسب صفر حركة
-    // فبيرجع لنفس الحالة، وده اللي كان مخلي المفتاح «مش بيعمل حاجة».
-    const target = Math.abs(dx) < 6 ? (startRef.current === 1 ? 0 : 1) : (Math.min(1, Math.max(0, startRef.current + dx / 34)) > 0.5 ? 1 : 0);
-    Animated.spring(pan, { toValue: target, useNativeDriver: false, friction: 6, tension: 38 }).start();
-    setTheme(target === 1 ? "glow" : "glowDay");
+  const flip = async () => {
+    if (animating) return;
+    let still = false;
+    try {
+      still = await AccessibilityInfo.isReduceMotionEnabled();
+    } catch {
+      still = false;
+    }
+    const next = dark ? "glowDay" : "glow";
+    if (still) {
+      setTheme(next);
+      return;
+    }
+    setAnimating(true);
+    try {
+      Vibration.vibrate(8);
+    } catch {}
+    // ٠ → ٢٢٠ms: التوهج والكسوف، وبعدها الثيم بيتبدّل والقرص بيتزحلق
+    Animated.timing(t, { toValue: dark ? 0 : 1, duration: 900, easing: Easing.bezier(0.6, 0, 0.25, 1), useNativeDriver: false }).start();
+    setTimeout(() => setTheme(next), 220);
+    setTimeout(() => setAnimating(false), 920);
   };
 
-  const responder = React.useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onMoveShouldSetPanResponder: (_e, g) => Math.abs(g.dx) > 3,
-      onPanResponderMove: (_e, g) => pan.setValue(Math.min(1, Math.max(0, startRef.current + g.dx / 34))),
-      onPanResponderRelease: (_e, g) => settle(g.dx),
-      onPanResponderTerminate: (_e, g) => settle(g.dx),
-    }),
-  ).current;
+  const knobLeft = t.interpolate({ inputRange: [0, 1], outputRange: [-6, 46] });
+  const orbScale = t.interpolate({ inputRange: [0, 0.24, 0.55, 1], outputRange: [1, 0.86, 1, 1] });
+  const glow = t.interpolate({ inputRange: [0, 0.24, 0.66, 1], outputRange: [0, 1, 1, 0] });
+  const sunOpacity = t.interpolate({ inputRange: [0, 0.24, 0.25, 1], outputRange: [1, 1, 0, 0] });
+  const moonOpacity = t.interpolate({ inputRange: [0, 0.24, 0.25, 1], outputRange: [0, 0, 1, 1] });
+  const biteX = t.interpolate({ inputRange: [0, 0.24, 0.55, 1], outputRange: [-26, 0, 30, 30] });
+  const biteY = t.interpolate({ inputRange: [0, 0.24, 0.55, 1], outputRange: [10, 0, -30, -30] });
 
-  const knobX = pan.interpolate({ inputRange: [0, 1], outputRange: [40, 0] });
   return (
-    <Pressable onPress={() => setTheme(dark ? "glowDay" : "glow")} accessibilityLabel="فاتح أو غامق">
-      <View {...responder.panHandlers} style={{ width: 76, height: 34, borderRadius: 999, backgroundColor: T.card, justifyContent: "center", marginLeft: 10, marginRight: 4 }}>
-        <Animated.View style={{ width: 44, height: 44, borderRadius: 22, marginTop: -5, marginStart: knobX, backgroundColor: T.surface, alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.12, shadowRadius: 4, elevation: 3 }}>
-          <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: dark ? "#F1E6D2" : "#E8A317" }} />
-          {dark && <View style={{ position: "absolute", width: 20, height: 20, borderRadius: 10, backgroundColor: T.surface, transform: [{ translateX: 7 }, { translateY: -3 }] }} />}
+    <Pressable
+      onPress={flip}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: dark }}
+      accessibilityLabel={dark ? "الوضع الغامق شغال — دوس للفاتح" : "الوضع الفاتح شغال — دوس للغامق"}
+      style={{ paddingVertical: 8, paddingHorizontal: 10 }}
+    >
+      <View
+        style={{
+          width: 92, height: 40, borderRadius: 30, borderWidth: 1, borderColor: T.border,
+          backgroundColor: dark ? "#0E312E" : "#F6ECDC", justifyContent: "center",
+          // المسار ltr عشان اتجاه الشاشة rtl ما يقلبش حركة القرص
+          direction: "ltr", overflow: "visible",
+        }}
+      >
+        <Animated.View
+          style={{
+            position: "absolute", left: 0, top: -7,
+            width: 52, height: 52, borderRadius: 26, overflow: "hidden",
+            backgroundColor: dark ? "#F4F1E8" : "#F6ECDC",
+            borderWidth: 1, borderColor: T.border,
+            transform: [{ translateX: knobLeft }],
+            alignItems: "center", justifyContent: "center",
+            shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.14, shadowRadius: 5, elevation: 4,
+          }}
+        >
+          {/* هالة ذهبية بتطلع في نص الحركة بس */}
+          <Animated.View style={{ position: "absolute", width: 34, height: 34, borderRadius: 17, backgroundColor: "#F2C14E", opacity: glow, transform: [{ scale: orbScale }] }} />
+          <Animated.View style={{ width: 24, height: 24, alignItems: "center", justifyContent: "center", transform: [{ scale: orbScale }] }}>
+            {/* الشمس: قرص ذهبي + حلقة */}
+            <Animated.View style={{ position: "absolute", width: 24, height: 24, borderRadius: 12, backgroundColor: "#E8A317", opacity: sunOpacity }} />
+            <Animated.View style={{ position: "absolute", width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: "#E8A317", opacity: sunOpacity, transform: [{ scale: 1.35 }] }} />
+            {/* القمر: قرص أبيض + قضمة */}
+            <Animated.View style={{ position: "absolute", width: 24, height: 24, borderRadius: 12, backgroundColor: "#FFFFFF", opacity: moonOpacity }} />
+            <Animated.View style={{ position: "absolute", width: 22, height: 22, borderRadius: 11, backgroundColor: dark ? "#0E312E" : "#F6ECDC", opacity: moonOpacity, transform: [{ translateX: biteX }, { translateY: biteY }] }} />
+          </Animated.View>
         </Animated.View>
       </View>
     </Pressable>
