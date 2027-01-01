@@ -304,12 +304,15 @@ export function ThemeSwitch() {
 
 export function AppHeader({ onAccount, unread = 0 }: { onAccount: () => void; unread?: number }) {
   const insets = useSafeAreaInsets();
+  // الهيدر بلون صفحة التصميم، والزرار دايرة بحدّ رفيع — مش مربّع كريمي فوق شريط غامق
+  const { themeId } = useTheme();
+  const D = tok(themeId !== "glowDay");
   return (
-    <View style={{ backgroundColor: T.tealDeep, paddingTop: insets.top + 8, paddingBottom: 10, paddingHorizontal: 16 }}>
+    <View style={{ backgroundColor: D.head, paddingTop: insets.top + 8, paddingBottom: 10, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: D.line }}>
       <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between" }}>
         {/* الأفاتار: مربع كريمي مدوّر شمال + شارة صغيرة */}
-        <Pressable onPress={onAccount} accessibilityLabel="حسابي" style={{ width: 46, height: 46, borderRadius: 15, backgroundColor: T.card, alignItems: "center", justifyContent: "center" }}>
-          <Ic name="user" size={22} color={T.brick} />
+        <Pressable onPress={onAccount} accessibilityLabel="حسابي" style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 1, borderColor: D.lineStrong, alignItems: "center", justifyContent: "center" }}>
+          <Ic name="user" size={17} color={D.ink} />
           {unread > 0 && (
             <View style={{ position: "absolute", top: -5, left: -5, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: T.brick, alignItems: "center", justifyContent: "center", paddingHorizontal: 3 }}>
               <Text style={{ fontFamily: F.bold, fontSize: 10, color: T.onAccent }}>{unread > 9 ? "9+" : unread}</Text>

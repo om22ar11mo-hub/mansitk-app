@@ -1,8 +1,8 @@
 import React from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-
-import { F, T, shadowCard } from "../parity";
 import { Ic } from "../design/FeatherIcon";
+import { tok } from "../design/tokens";
+import { useTheme } from "../theme";
 
 type Props = {
   onTimer: () => void;
@@ -13,43 +13,88 @@ type Props = {
   onSign: () => void;
 };
 
-/** ذاكر — ابدأ / اختبر نفسك / أدوات */
+/** ذاكر — بلون وخطوط التصميم المعتمد: ورق، عناوين أقسام بخط رفيع، كروت ورقية. */
 export default function StudyScreen(props: Props) {
-  return (
-    <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
-      {/* الصفوف اللي ملهاش شاشة حقيقية اتشالت: «مساعد الدراسة» كان تكرار
-          لنفس المنظّم، و«الامتحانات/التصحيح/لغة الإشارة» كانوا بيفتحوا
-          أبو العريف غلط، و«منبه المسألة» بقى هييجي جوه حسابي باسم «صحيني يا». */}
-      <Head title="ابدأ" />
-      <Row icon="calendar" title="منظّم المذاكرة" sub="خطة يومك وأسبوعك" onPress={props.onTimer} />
+  const { themeId } = useTheme();
+  const T = tok(themeId !== "glowDay");
 
-      {/* الصفحات دي موجودة على المنصة نفسها، وبتتفتح في المتصفح لحد ما يبقى
-          عندنا متصفح جوّه التطبيق بجلسة الطالب. */}
-      <Head title="اختبر نفسك" />
-      <Row icon="file-text" title="الامتحانات" sub="امتحن في أي مادة" onPress={props.onExam} />
-      <Row icon="edit-2" title="التصحيح" sub="اعرف نقاط ضعفك" onPress={props.onCorrect} />
-
-      <Head title="أدوات" />
-      <Row icon="message-circle" title="لغة الإشارة" sub="اتعلم وترجم" onPress={props.onSign} />
-    </ScrollView>
+  const head = (n: string, title: string) => (
+    <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 9, marginTop: 22, marginBottom: 10 }}>
+      <Text style={{ fontFamily: undefined, fontSize: 11, fontWeight: "800", color: T.brick }}>{n}</Text>
+      <Text style={{ fontSize: 13, fontWeight: "900", color: T.ink, letterSpacing: -0.2 }}>{title}</Text>
+      <View style={{ flex: 1, height: 1, backgroundColor: T.line }} />
+    </View>
   );
-}
 
-function Head({ title }: { title: string }) {
-  return <Text style={{ fontFamily: F.xbold, fontSize: 15, color: T.onBg, textAlign: "right", marginTop: 22, marginBottom: 10 }}>{title}</Text>;
-}
-
-function Row({ icon, title, sub, onPress }: { icon: any; title: string; sub?: string; onPress?: () => void }) {
-  return (
-    <Pressable onPress={onPress} style={[{ marginBottom: 9, borderRadius: 22, borderWidth: 1, borderColor: T.border, backgroundColor: T.card, padding: 14, flexDirection: "row-reverse", alignItems: "center", gap: 12 }, shadowCard]}>
-      <View style={{ width: 46, height: 46, borderRadius: 15, backgroundColor: T.surface2, alignItems: "center", justifyContent: "center" }}>
-        <Ic name={icon} size={20} color={T.brick} />
+  const row = (icon: string, title: string, sub: string, onPress?: () => void) => (
+    <Pressable
+      key={title}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flexDirection: "row-reverse",
+        alignItems: "center",
+        gap: 12,
+        padding: 12,
+        marginBottom: 9,
+        borderRadius: 4,
+        borderWidth: 1,
+        borderColor: T.lineStrong,
+        backgroundColor: T.paper3,
+        opacity: pressed ? 0.75 : 1,
+      })}
+    >
+      <View style={{ width: 34, height: 34, borderRadius: 4, alignItems: "center", justifyContent: "center", backgroundColor: T.paper2 }}>
+        <Ic name={icon} size={17} color={T.brick} />
       </View>
-      <View style={{ flex: 1 }}>
-        <Text style={{ fontFamily: F.xbold, fontSize: 14.5, color: T.ink, textAlign: "right" }}>{title}</Text>
-        {!!sub && <Text style={{ fontFamily: F.body, fontSize: 11.5, color: T.inkSoft, textAlign: "right" }}>{sub}</Text>}
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={{ fontSize: 13, fontWeight: "800", color: T.ink, textAlign: "right" }}>{title}</Text>
+        <Text style={{ fontSize: 10.5, fontWeight: "600", color: T.muted, textAlign: "right" }}>{sub}</Text>
       </View>
-      <Ic name="chevron-left" size={16} color={T.inkSoft} />
+      <Ic name="chevron-left" size={15} color={T.muted} />
     </Pressable>
+  );
+
+  return (
+    <ScrollView
+      style={{ flex: 1, backgroundColor: T.paper }}
+      contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 14, paddingBottom: 120 }}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={{ flexDirection: "row-reverse", alignItems: "baseline", justifyContent: "space-between", paddingBottom: 12 }}>
+        <Text style={{ fontSize: 24, fontWeight: "900", letterSpacing: -0.6, color: T.ink }}>ذاكر</Text>
+        <Text style={{ fontSize: 10, fontWeight: "700", color: T.muted }}>أدوات المذاكرة</Text>
+      </View>
+
+      {/* كارت البدء: جلسة مذاكرة بعدّاد — أول حاجة في إيده */}
+      <Pressable
+        onPress={props.onTimer}
+        style={({ pressed }) => ({
+          borderRadius: 4,
+          borderWidth: 1,
+          borderColor: T.lineStrong,
+          backgroundColor: T.paper3,
+          padding: 14,
+          flexDirection: "row-reverse",
+          alignItems: "center",
+          gap: 12,
+          opacity: pressed ? 0.8 : 1,
+        })}
+      >
+        <View style={{ flex: 1, gap: 3 }}>
+          <Text style={{ fontSize: 14, fontWeight: "900", color: T.ink, textAlign: "right" }}>ابدأ جلسة مذاكرة</Text>
+          <Text style={{ fontSize: 10.5, fontWeight: "600", color: T.muted, textAlign: "right" }}>عدّاد ٢٥ دقيقة، وشغّال من غير نت</Text>
+        </View>
+        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: T.brick, alignItems: "center", justifyContent: "center" }}>
+          <Ic name="play" size={18} color={T.coverInk} />
+        </View>
+      </Pressable>
+
+      {head("١", "اختبر نفسك")}
+      {row("file-text", "الامتحانات", "امتحن في أي مادة", props.onExam)}
+      {row("edit-2", "التصحيح", "اعرف نقاط ضعفك", props.onCorrect)}
+
+      {head("٢", "أدوات")}
+      {row("message-circle", "لغة الإشارة", "اتعلم وترجم", props.onSign)}
+    </ScrollView>
   );
 }
