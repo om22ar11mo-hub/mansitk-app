@@ -21,6 +21,15 @@ export default function StudyScreen(props: Props) {
           أبو العريف غلط، و«منبه المسألة» بقى هييجي جوه حسابي باسم «صحيني يا». */}
       <Head title="ابدأ" />
       <Row icon="calendar" title="منظّم المذاكرة" sub="خطة يومك وأسبوعك" onPress={props.onTimer} />
+
+      {/* الصفحات دي موجودة على المنصة نفسها، وبتتفتح في المتصفح لحد ما يبقى
+          عندنا متصفح جوّه التطبيق بجلسة الطالب. */}
+      <Head title="اختبر نفسك" />
+      <Row icon="file-text" title="الامتحانات" sub="امتحن في أي مادة" onPress={props.onExam} />
+      <Row icon="edit-2" title="التصحيح" sub="اعرف نقاط ضعفك" onPress={props.onCorrect} />
+
+      <Head title="أدوات" />
+      <Row icon="message-circle" title="لغة الإشارة" sub="اتعلم وترجم" onPress={props.onSign} />
     </ScrollView>
   );
 }

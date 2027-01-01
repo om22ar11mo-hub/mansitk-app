@@ -3,7 +3,7 @@ import { DialogHost } from "./src/ui/dialog";
 import { useFullscreen } from "./src/ui/fullscreen";
 import { GlowBackground } from "./src/components/Glow";
 import React, { useEffect, useMemo, useState } from "react";
-import { BackHandler, ActivityIndicator, Alert, Dimensions, I18nManager, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
+import { BackHandler, ActivityIndicator, Alert, Dimensions, I18nManager, Linking, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
 import type { Session } from "@supabase/supabase-js";
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
@@ -214,6 +214,7 @@ function Shell() {
   const openBook = (uri: string, title: string) => setReading({ uri, title });
 
   // عنوان الشريط العلوي + سلوك سهم الرجوع لكل شاشة
+  const SITE = "https://www.mansitk.workers.dev";
   const OVERLAY_TITLES: Record<string, string> = {
     account: "حسابي",
     assistant: "أبو العريف",
@@ -328,10 +329,10 @@ function Shell() {
               <StudyScreen
                 onTimer={() => setOverlay("timer")}
                 onQuiz={() => setOverlay("assistant")}
-                onExam={() => setOverlay("assistant")}
-                onCorrect={() => setOverlay("assistant")}
+                onExam={() => Linking.openURL(`${SITE}/exam`)}
+                onCorrect={() => Linking.openURL(`${SITE}/weaknesses`)}
                 onAlarm={() => setOverlay("alarm")}
-                onSign={() => setOverlay("assistant")}
+                onSign={() => Linking.openURL(`${SITE}/learn-sign`)}
               />
             ) : tab === "chat" ? (
               <ChatList
