@@ -162,6 +162,12 @@ export default function HomeNew(props: Props) {
             <Text style={{ fontFamily: F.bold, fontSize: 12, color: T.brick, marginTop: 9 }}>{next?.left ?? ""}</Text>
 
             <View style={{ marginTop: 30 }}>
+              {times.length === 0 && (
+                <View style={{ borderTopWidth: 1, borderTopColor: T.line, paddingTop: 14, paddingBottom: 6 }}>
+                  <Text style={{ fontFamily: F.bold, fontSize: 12.5, color: T.ink }}>مش قادرين نجيب مواقيت الصلاة دلوقتي</Text>
+                  <Text style={{ fontFamily: F.reg, fontSize: 11, color: T.muted, marginTop: 4 }}>اتأكد من النت، والمواقيت هتنزل لوحدها أول ما الرئيسية تتفتح تاني.</Text>
+                </View>
+              )}
               {times.map((t, i) => (
                 <Animated.View key={t.label} style={{ opacity: rowOp(i), flexDirection: "row-reverse", alignItems: "baseline", justifyContent: "space-between", paddingVertical: 12, borderTopWidth: 1, borderTopColor: T.line }}>
                   <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 6 }}>
