@@ -156,12 +156,18 @@ export default function HomeNew(props: Props) {
           </Animated.View>
 
           <Animated.View style={{ opacity: mainOp, transform: [{ translateY: mainY }], paddingHorizontal: 18, marginTop: 30 }}>
-            <Text style={{ fontFamily: F.bold, fontSize: 9.5, color: T.muted }}>الصلاة الجاية</Text>
-            <Text style={{ fontFamily: F.xbold, fontSize: 32, color: T.ink, marginTop: 1 }}>{next?.label ?? ""}</Text>
-            <Text style={{ fontFamily: F.xbold, fontSize: 58, color: T.ink, marginTop: 3 }}>{ar(next?.time ?? "")}</Text>
-            <Text style={{ fontFamily: F.bold, fontSize: 12, color: T.brick, marginTop: 9 }}>{next?.left ?? ""}</Text>
+            {next ? (
+              <>
+                <Text style={{ fontFamily: F.bold, fontSize: 9.5, color: T.muted }}>الصلاة الجاية</Text>
+                <Text style={{ fontFamily: F.xbold, fontSize: 32, color: T.ink, marginTop: 1 }}>{next.label}</Text>
+                <Text style={{ fontFamily: F.xbold, fontSize: 58, color: T.ink, marginTop: 3 }}>{ar(next.time)}</Text>
+                <Text style={{ fontFamily: F.bold, fontSize: 12, color: T.brick, marginTop: 9 }}>{next.left}</Text>
+              </>
+            ) : (
+              <Text style={{ fontFamily: F.bold, fontSize: 9.5, color: T.muted }}>مواقيت النهارده</Text>
+            )}
 
-            <View style={{ marginTop: 30 }}>
+            <View style={{ marginTop: next ? 30 : 12 }}>
               {times.length === 0 && (
                 <View style={{ borderTopWidth: 1, borderTopColor: T.line, paddingTop: 14, paddingBottom: 6 }}>
                   <Text style={{ fontFamily: F.bold, fontSize: 12.5, color: T.ink }}>مش قادرين نجيب مواقيت الصلاة دلوقتي</Text>
