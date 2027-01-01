@@ -7,6 +7,7 @@ import { cacheRead, cacheWrite } from "../lib/offline";
 import { fetchAnnouncements } from "../lib/announcements";
 import type { NoticeData } from "../parity";
 import LibraryView, { LibBook, LibraryData } from "./LibraryView";
+import LibraryNew from "./LibraryNew";
 import { alertDialog } from "../ui/dialog";
 
 const GRADES = ["الصف الأول الثانوي", "الصف الثاني الثانوي", "الصف الثالث الثانوي"];
@@ -177,6 +178,10 @@ export default function Library({ onOpen, onOpenNotes, onOpenHadith }: { onOpen:
     filters,
     books: rows,
   };
+
+  return (
+    <LibraryNew data={data} onRead={(b) => void open(b)} />
+  );
 
   return (
     <LibraryView
