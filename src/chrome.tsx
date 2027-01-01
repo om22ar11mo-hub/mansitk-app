@@ -385,3 +385,34 @@ export function ScreenBar({ title, onBack }: { title: string; onBack: () => void
     </View>
   );
 }
+
+/**
+ * مفتاح الليل/النهار بالشكل اللي في الموكاب بالحرف: كبسولة ٥٤×٢٦ فيها شمس وقمر
+ * ومقبض صغير بيتزحلق بينهم. ده اللي Omar طلبه من تسجيله، فالشكل هو المرجع.
+ */
+export function ThemeSwitchPill() {
+  const { themeId, setTheme } = useTheme();
+  const dark = themeId !== "glowDay";
+  const x = React.useRef(new Animated.Value(dark ? 1 : 0)).current;
+  const last = React.useRef(dark ? 1 : 0);
+  React.useEffect(() => {
+    const to = dark ? 1 : 0;
+    if (last.current === to) return;
+    last.current = to;
+    Animated.timing(x, { toValue: to, duration: 320, easing: Easing.bezier(0.32, 0.72, 0, 1), useNativeDriver: false }).start();
+  }, [dark, x]);
+  const tx = x.interpolate({ inputRange: [0, 1], outputRange: [0, -26] });
+  return (
+    <Pressable
+      onPress={() => setTheme(dark ? "glowDay" : "glow")}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: dark }}
+      accessibilityLabel={dark ? "الوضع الغامق — دوس للفاتح" : "الوضع الفاتح — دوس للغامق"}
+      style={({ pressed }) => ({ width: 54, height: 26, borderRadius: 13, borderWidth: 1, borderColor: dark ? "#0A2622" : T.lineStrong, backgroundColor: dark ? "#0D2F2A" : T.paper2, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 7, opacity: pressed ? 0.85 : 1 })}
+    >
+      <Feather name="sun" size={12} color={dark ? T.muted : T.ink} />
+      <Feather name="moon" size={12} color={dark ? "#EFE5D2" : "rgba(241,231,211,.72)"} />
+      <Animated.View style={{ position: "absolute", top: 2, left: 30, width: 22, height: 20, borderRadius: 10, backgroundColor: dark ? "#0D2F2A" : T.paper3, borderWidth: 1, borderColor: dark ? "rgba(241,231,211,.25)" : T.line, transform: [{ translateX: tx }] }} />
+    </Pressable>
+  );
+}

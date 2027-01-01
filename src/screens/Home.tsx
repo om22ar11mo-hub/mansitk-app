@@ -9,6 +9,7 @@ import { refreshFajrAlarm } from "../lib/salahAlert";
 import { loadStats, minutesToday, streak } from "../lib/stats";
 import { cacheRead, cacheReadAge, cacheWrite } from "../lib/offline";
 import HomeView, { HomeData } from "./HomeView";
+import HomeNew, { HomeNewData } from "./HomeNew";
 import { alertDialog } from "../ui/dialog";
 
 const PLANT = require("../../assets/site/plant.png");
@@ -151,26 +152,48 @@ export default function Home(props: Props) {
     };
   }, []);
 
+  // التصميم المعتمد: بنحوّل نفس البيانات اللي كانت بتروح للشاشة القديمة
+  const daily = data.daily;
+  const nextP = daily?.prayer ?? null;
+  const nextIdx = nextP ? (daily?.times ?? []).findIndex((t) => t.label === nextP.label) : -1;
+  const today = new Date();
+  const dateLine = today.toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" });
+  const homeNewData: HomeNewData = {
+    greeting: "أهلاً يا صاحبي",
+    dateLine,
+    next: nextP ? { label: nextP.label, time: nextP.time, left: nextP.inMinutes ? `فاضل ${nextP.inMinutes} دقيقة` : "" } : null,
+    times: (daily?.times ?? []).map((t, i) => ({ label: t.label, time: t.time, past: nextIdx >= 0 && i < nextIdx })),
+    city: "القاهرة",
+    updatedAt: "",
+    resume: data.lastRead
+      ? {
+          subject: (data.lastRead as any).subject ?? "مذاكرة",
+          unit: (data.lastRead as any).unit ?? "آخر قراءة",
+          title: data.lastRead.title,
+          meta: (data.lastRead as any).meta ?? "",
+          pct: data.lastRead.pages ? Math.round((data.lastRead.page / data.lastRead.pages) * 100) : 0,
+          page: data.lastRead.page,
+          pages: data.lastRead.pages,
+        }
+      : null,
+    tip: data.dua?.text ? { title: "دعاء اليوم", text: data.dua.text } : null,
+    news: data.notice
+      ? [{ day: String(today.getDate()), month: today.toLocaleDateString("ar-EG", { month: "long" }), title: (data.notice as any).title ?? "", meta: (data.notice as any).tag ?? "" }]
+      : [],
+  };
+
   return (
-    <HomeView
-      data={data}
-      plant={PLANT}
-      onOpenBook={() => props.onOpenLibrary()}
+    <HomeNew
+      data={homeNewData}
       onOpenLibrary={props.onOpenLibrary}
+      onOpenStudy={props.onOpenStudy}
+      onOpenReviews={props.onOpenReviews}
+      onOpenChat={props.onOpenChat}
       onOpenAssistant={props.onOpenAssistant}
       onOpenTimer={props.onStartSession}
-      onOpenTeachers={() => props.onOpenReviews()}
-      onOpenNotes={props.onOpenNotes}
-      onOpenHadith={props.onOpenHadith}
-      onOpenQuran={props.onOpenQuran}
+      onOpenResearch={() => props.onOpenStudy?.()}
+      onOpenExam={() => props.onOpenAssistant()}
       onOpenSign={() => alertDialog("لغة الإشارة", "هتيجي في التحديث الجاي.")}
-      onOpenPeer={props.onOpenChat}
-      onOpenStudy={props.onOpenStudy}
-      onOpenSubject={() => props.onOpenLibrary()}
-      onAddSubject={() => props.onOpenLibrary()}
-      onExplain={() => props.onOpenAssistant()}
-      onCorrect={() => props.onOpenAssistant()}
-      onQuiz={() => props.onOpenAssistant()}
     />
   );
 }

@@ -1,9 +1,10 @@
 import React, { useRef, useState } from "react";
-import { Animated, PanResponder, Pressable, ScrollView, Text, View } from "react-native";
+import { Animated, PanResponder, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { BlurView } from "expo-blur";
 import { Feather } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { F } from "../parity";
-import { ThemeSwitchBig } from "../chrome";
+import { ThemeSwitchPill } from "../chrome";
 import { useTheme } from "../theme";
 import { tok } from "../design/tokens";
 
@@ -38,7 +39,7 @@ type Props = {
   onOpenTools?: () => void;
 };
 
-const SHEET_H = 682;
+
 
 export default function HomeNew(props: Props) {
   const { data } = props;
@@ -47,6 +48,9 @@ export default function HomeNew(props: Props) {
   const dark = themeId !== "glowDay";
   const T = tok(dark);
 
+  // الورقة بتاخد طول الشاشة كلها وهي مفتوحة، فمفيش محتوى بيتلمّح تحت الشريط
+  const { height: winH } = useWindowDimensions();
+  const SHEET_H = winH;
   const p = useRef(new Animated.Value(props.initialP ?? 0)).current;
   const pRef = useRef(props.initialP ?? 0);
   const [open, setOpen] = useState((props.initialP ?? 0) > 0.5);
@@ -85,6 +89,10 @@ export default function HomeNew(props: Props) {
   const mainOp = p.interpolate({ inputRange: [0.43, 0.52], outputRange: [0, 1], extrapolate: "clamp" });
   const mainY = p.interpolate({ inputRange: [0, 1], outputRange: [22, 0] });
   const footOp = p.interpolate({ inputRange: [0.92, 1], outputRange: [0, 1], extrapolate: "clamp" });
+  // المحتوى اللي تحت الورقة بيرجع لورا: يبهت ويصغر شوية، والشريط بيفضل نضيف
+  const contentOp = p.interpolate({ inputRange: [0, 1], outputRange: [1, 0.12], extrapolate: "clamp" });
+  const contentScale = p.interpolate({ inputRange: [0, 1], outputRange: [1, 0.96], extrapolate: "clamp" });
+  const blurOp = p.interpolate({ inputRange: [0.02, 0.35], outputRange: [0, 1], extrapolate: "clamp" });
   const rowOp = (i: number) => p.interpolate({ inputRange: [0.56 + i * 0.065, 0.63 + i * 0.065], outputRange: [0, 1], extrapolate: "clamp" });
 
   const next = data.next;
@@ -104,15 +112,30 @@ export default function HomeNew(props: Props) {
       {/* الهيدر: شريط الحالة + الماستهيد */}
       <View style={{ backgroundColor: T.head, borderBottomWidth: 1, borderBottomColor: T.line, paddingTop: insets.top }}>
         <View style={{ height: 27, flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", paddingHorizontal: 20, paddingTop: 4 }}>
-          <Text style={{ fontFamily: F.bold, fontSize: 10.5, color: T.ink }}>١١:٢٧</Text>
-          <Text style={{ fontFamily: F.bold, fontSize: 10.5, color: T.ink }}>٤G ▮▮▮</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+            {/* شرطات الشبكة */}
+            <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 1.6, height: 9 }}>
+              {[3, 5, 7, 9].map((h, i) => (
+                <View key={i} style={{ width: 1.6, height: h, borderRadius: 1, backgroundColor: T.ink }} />
+              ))}
+            </View>
+            <Feather name="wifi" size={13} color={T.ink} />
+            {/* البطارية */}
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 1 }}>
+              <View style={{ width: 17, height: 10, borderRadius: 2.5, borderWidth: 1.2, borderColor: T.ink, padding: 1.4 }}>
+                <View style={{ flex: 1, borderRadius: 1, backgroundColor: T.brick }} />
+              </View>
+              <View style={{ width: 2, height: 4, borderRadius: 1, backgroundColor: T.ink }} />
+            </View>
+          </View>
+          <Text style={{ fontFamily: F.bold, fontSize: 10.5, color: T.ink, letterSpacing: -0.1 }}>١١:٢٧</Text>
         </View>
         <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 18, paddingBottom: 2 }}>
           <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 7 }}>
             <Feather name="book-open" size={19} color={T.brick} />
             <Text style={{ fontFamily: F.xbold, fontSize: 17, color: T.ink, letterSpacing: -0.3 }}>منصتك</Text>
           </View>
-          <ThemeSwitchBig color={T.ink} cut={T.head} />
+          <ThemeSwitchPill />
         </View>
       </View>
 
@@ -164,6 +187,7 @@ export default function HomeNew(props: Props) {
         </View>
       </Animated.View>
 
+      <Animated.View style={{ flex: 1, opacity: contentOp, transform: [{ scale: contentScale }] }}>
       {/* الشريط الصغير + التحية */}
       <Animated.View style={{ opacity: tickerOp, flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 18, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: T.line }}>
         <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 5 }}>
@@ -271,6 +295,11 @@ export default function HomeNew(props: Props) {
           </View>
         )}
       </ScrollView>
+      {/* ضباب فوق المحتوى وهو مرجع لورا */}
+      <Animated.View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, opacity: blurOp }}>
+        <BlurView intensity={18} tint={dark ? "dark" : "light"} style={{ flex: 1 }} />
+      </Animated.View>
+      </Animated.View>
     </View>
   );
 }
