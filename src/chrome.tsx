@@ -325,7 +325,7 @@ export function AppHeader({ onAccount, unread = 0 }: { onAccount: () => void; un
  */
 const VB = 22 / 24; // بكسل لكل وحدة viewBox
 
-export function ThemeSwitchBig() {
+export function ThemeSwitchBig({ color, cut }: { color?: string; cut?: string } = {}) {
   const { themeId, setTheme } = useTheme();
   const dark = themeId !== "glowDay";
   const t = React.useRef(new Animated.Value(dark ? 1 : 0)).current;
@@ -355,11 +355,11 @@ export function ThemeSwitchBig() {
             القضمة محبوسة جوه دايرة القرص (overflow hidden) عشان ما تبانش كرة
             منفصلة لما تطلع برّا في وضع النهار. */}
         <View style={{ position: "absolute", left: 3 * VB, top: 3 * VB, width: 18 * VB, height: 18 * VB, borderRadius: 9 * VB, overflow: "hidden" }}>
-          <View style={{ position: "absolute", left: 0, top: 0, width: 18 * VB, height: 18 * VB, backgroundColor: "#F6ECDC" }} />
+          <View style={{ position: "absolute", left: 0, top: 0, width: 18 * VB, height: 18 * VB, backgroundColor: color ?? "#F6ECDC" }} />
           <Animated.View
             style={{
               position: "absolute", left: 6 * VB, top: -2 * VB, width: 14 * VB, height: 14 * VB, borderRadius: 7 * VB,
-              backgroundColor: T.tealDeep, transform: [{ translateX: biteX }, { translateY: biteY }],
+              backgroundColor: cut ?? T.tealDeep, transform: [{ translateX: biteX }, { translateY: biteY }],
             }}
           />
         </View>
