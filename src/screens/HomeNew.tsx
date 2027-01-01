@@ -43,6 +43,18 @@ type Props = {
 
 
 export default function HomeNew(props: Props) {
+  // ساعة حقيقية في شريط الحالة (كانت وقت ثابت من الموكاب)
+  const [clock, setClock] = React.useState(() => {
+    const d = new Date();
+    return `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
+  });
+  React.useEffect(() => {
+    const id = setInterval(() => {
+      const d = new Date();
+      setClock(`${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`);
+    }, 20000);
+    return () => clearInterval(id);
+  }, []);
   const { data } = props;
   const insets = useSafeAreaInsets();
   const { themeId } = useTheme();
@@ -122,7 +134,7 @@ export default function HomeNew(props: Props) {
             {/* البطارية */}
             <BatteryIcon color={T.ink} fill={T.brick} />
           </View>
-          <Text style={{ fontFamily: F.bold, fontSize: 10.5, color: T.ink, letterSpacing: -0.1 }}>١١:٢٧</Text>
+          <Text style={{ fontFamily: F.bold, fontSize: 10.5, color: T.ink, letterSpacing: -0.1 }}>{ar(clock)}</Text>
         </View>
         <View style={{ flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 18, paddingBottom: 2 }}>
           <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 7 }}>
@@ -215,8 +227,8 @@ export default function HomeNew(props: Props) {
       <Animated.View style={{ opacity: tickerOp, flexDirection: "row-reverse", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 18, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: T.line }}>
         <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 5 }}>
           <View style={{ width: 2, height: 12, borderRadius: 1, backgroundColor: T.brick }} />
-          <Text style={{ fontFamily: F.bold, fontSize: 10, color: T.muted }}>{next?.label ?? ""}</Text>
-          <Text style={{ fontFamily: F.xbold, fontSize: 13, color: T.ink }}>{ar(next?.time ?? "")}</Text>
+          <Text style={{ fontFamily: F.bold, fontSize: 10, color: T.muted }}>الصلاة الجاية</Text>
+          <Text style={{ fontFamily: F.xbold, fontSize: 13, color: T.ink }}>{next ? `${next.label} ${ar(next.time)}` : "—"}</Text>
         </View>
         <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 5 }}>
           <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: T.brick }} />
