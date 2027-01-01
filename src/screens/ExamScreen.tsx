@@ -3,6 +3,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { Ic } from "../design/FeatherIcon";
 import { tok } from "../design/tokens";
 import { useTheme } from "../theme";
+import { ar } from "../lib/num";
 import { Attempt, MAX_ATTEMPTS, Question, fetchQuestions, loadAttempts, saveAttempt, scoreAttempt } from "../lib/exams";
 
 type Props = { reviewId: string; title: string; subject: string; grade: string; onClose: () => void };
@@ -61,7 +62,7 @@ export default function ExamScreen({ reviewId, title, subject, grade, onClose }:
         </Pressable>
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: 9, fontWeight: "700", color: T.muted, textAlign: "right" }}>
-            {result ? "النتيجة" : running ? `سؤال ${index + 1} من ${questions.length}` : "امتحان"}
+            {result ? "النتيجة" : running ? `سؤال ${ar(index + 1)} من ${ar(questions.length)}` : "امتحان"}
           </Text>
           <Text numberOfLines={1} style={{ fontSize: 15, fontWeight: "900", color: T.ink, textAlign: "right" }}>{title}</Text>
         </View>
@@ -87,10 +88,10 @@ export default function ExamScreen({ reviewId, title, subject, grade, onClose }:
         ? card(
             <View style={{ gap: 10 }}>
               <Text style={{ fontSize: 13, fontWeight: "800", color: T.ink, textAlign: "right" }}>
-                {questions.length} سؤال · درجة لكل سؤال
+                {ar(questions.length)} سؤال · درجة لكل سؤال
               </Text>
               <Text style={{ fontSize: 11, fontWeight: "600", color: T.muted, textAlign: "right", lineHeight: 18 }}>
-                معاك {MAX_ATTEMPTS} محاولات، استخدمت {used}. بعد كل إجابة بيظهر سبب الإجابة.
+                معاك {ar(MAX_ATTEMPTS)} محاولات، استخدمت {ar(used)}. بعد كل إجابة بيظهر سبب الإجابة.
               </Text>
               <Pressable
                 onPress={() => {
@@ -103,7 +104,7 @@ export default function ExamScreen({ reviewId, title, subject, grade, onClose }:
                 style={{ marginTop: 6, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: used >= MAX_ATTEMPTS ? T.paper2 : T.brick, borderWidth: used >= MAX_ATTEMPTS ? 1 : 0, borderColor: T.lineStrong }}
               >
                 <Text style={{ fontSize: 12, fontWeight: "900", color: used >= MAX_ATTEMPTS ? T.muted : T.coverInk }}>
-                  {used >= MAX_ATTEMPTS ? "خلصت المحاولات التلاتة" : used === 0 ? "ابدأ الامتحان" : `ابدأ المحاولة ${used + 1}`}
+                  {used >= MAX_ATTEMPTS ? "خلصت المحاولات التلاتة" : used === 0 ? "ابدأ الامتحان" : `ابدأ المحاولة ${ar(used + 1)}`}
                 </Text>
               </Pressable>
             </View>,
@@ -115,7 +116,7 @@ export default function ExamScreen({ reviewId, title, subject, grade, onClose }:
         ? card(
             <View style={{ gap: 10 }}>
               <Text style={{ fontSize: 9.5, fontWeight: "700", color: T.muted, textAlign: "right" }}>
-                {[q.unit, q.page ? `صفحة ${q.page}` : ""].filter(Boolean).join(" · ") || "سؤال"}
+                {[q.unit, q.page ? `صفحة ${ar(q.page)}` : ""].filter(Boolean).join(" · ") || "سؤال"}
               </Text>
               <Text style={{ fontSize: 13, fontWeight: "800", color: T.ink, textAlign: "right", lineHeight: 21 }}>{q.text}</Text>
               {q.choices.map((c, i) => {
@@ -134,13 +135,13 @@ export default function ExamScreen({ reviewId, title, subject, grade, onClose }:
                       padding: 11,
                       borderRadius: 4,
                       borderWidth: 1,
-                      borderColor: right ? T.brick : wrong ? T.muted : picked ? T.brick : T.line,
-                      backgroundColor: right ? T.paper2 : "transparent",
-                      opacity: answered && !right && !wrong ? 0.6 : 1,
+                      borderColor: right ? T.ok : wrong ? T.bad : picked ? T.lineStrong : T.line,
+                      borderWidth: right || wrong ? 1.5 : 1,
+                      backgroundColor: right ? T.okBg : wrong ? T.badBg : "transparent",
                     }}
                   >
-                    <View style={{ width: 16, height: 16, borderRadius: 8, borderWidth: 1, borderColor: right ? T.brick : T.lineStrong, alignItems: "center", justifyContent: "center" }}>
-                      {right ? <Ic name="check" size={10} color={T.brick} /> : wrong ? <Ic name="x" size={10} color={T.muted} /> : null}
+                    <View style={{ width: 16, height: 16, borderRadius: 8, borderWidth: 1, borderColor: right ? T.ok : wrong ? T.bad : T.lineStrong, alignItems: "center", justifyContent: "center" }}>
+                      {right ? <Ic name="check" size={10} color={T.ok} /> : wrong ? <Ic name="x" size={10} color={T.bad} /> : null}
                     </View>
                     <Text style={{ flex: 1, fontSize: 12, fontWeight: "600", color: T.ink, textAlign: "right" }}>{c}</Text>
                   </Pressable>
@@ -179,9 +180,9 @@ export default function ExamScreen({ reviewId, title, subject, grade, onClose }:
       {result
         ? card(
             <View style={{ gap: 8 }}>
-              <Text style={{ fontSize: 22, fontWeight: "900", color: T.ink, textAlign: "center" }}>{result.score} / {result.total}</Text>
+              <Text style={{ fontSize: 22, fontWeight: "900", color: T.ink, textAlign: "center" }}>{ar(result.score)} / {ar(result.total)}</Text>
               <Text style={{ fontSize: 11.5, fontWeight: "600", color: T.muted, textAlign: "center" }}>
-                المحاولة {attempts.length} من {MAX_ATTEMPTS}
+                المحاولة {ar(attempts.length)} من {ar(MAX_ATTEMPTS)}
               </Text>
               <Pressable onPress={onClose} style={{ marginTop: 6, height: 42, borderRadius: 21, backgroundColor: T.brick, alignItems: "center", justifyContent: "center" }}>
                 <Text style={{ fontSize: 12, fontWeight: "900", color: T.coverInk }}>تمام</Text>
@@ -196,8 +197,8 @@ export default function ExamScreen({ reviewId, title, subject, grade, onClose }:
             <Text style={{ fontSize: 11, fontWeight: "800", color: T.muted, textAlign: "right", marginBottom: 8 }}>محاولاتك</Text>
             {attempts.map((a, i) => (
               <View key={a.at} style={{ flexDirection: "row-reverse", justifyContent: "space-between", paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: T.line }}>
-                <Text style={{ fontSize: 11.5, fontWeight: "700", color: T.ink }}>المحاولة {i + 1}</Text>
-                <Text style={{ fontSize: 11.5, fontWeight: "900", color: T.brick }}>{a.score} / {a.total}</Text>
+                <Text style={{ fontSize: 11.5, fontWeight: "700", color: T.ink }}>المحاولة {ar(i + 1)}</Text>
+                <Text style={{ fontSize: 11.5, fontWeight: "900", color: T.brick }}>{ar(a.score)} / {ar(a.total)}</Text>
               </View>
             ))}
           </View>

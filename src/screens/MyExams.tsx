@@ -1,3 +1,4 @@
+import { ar } from "../lib/num";
 import React, { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Ic } from "../design/FeatherIcon";
@@ -53,8 +54,8 @@ export default function MyExams({ onClose }: { onClose: () => void }) {
           <Text numberOfLines={1} style={{ fontSize: 13, fontWeight: "900", color: T.ink, textAlign: "right" }}>{r.key.split("|").filter(Boolean).join(" · ") || "امتحان"}</Text>
           {r.attempts.map((a, i) => (
             <View key={a.at} style={{ flexDirection: "row-reverse", justifyContent: "space-between", alignItems: "center", paddingTop: 8, marginTop: 8, borderTopWidth: 1, borderTopColor: T.line }}>
-              <Text style={{ fontSize: 11, fontWeight: "700", color: T.muted }}>محاولة {i + 1} من {MAX_ATTEMPTS} · {when(a.at)}</Text>
-              <Text style={{ fontSize: 12.5, fontWeight: "900", color: T.brick }}>{a.score} / {a.total}</Text>
+              <Text style={{ fontSize: 11, fontWeight: "700", color: T.muted }}>محاولة {ar(i + 1)} من {ar(MAX_ATTEMPTS)} · {when(a.at)}</Text>
+              <Text style={{ fontSize: 12.5, fontWeight: "900", color: T.brick }}>{ar(a.score)} / {ar(a.total)}</Text>
             </View>
           ))}
         </View>
