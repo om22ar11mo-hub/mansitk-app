@@ -234,9 +234,9 @@ export default function HomeNew(props: Props) {
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 90 }} showsVerticalScrollIndicator={false} scrollEnabled={!open}>
         {/* ١ — كمّل مذاكرتك */}
-        {data.resume ? (
-          <View style={{ paddingHorizontal: 18, paddingBottom: 11 }}>
-            {secHead("١", "كمّل مذاكرتك", "الكل", props.onOpenLibrary)}
+        <View style={{ paddingHorizontal: 18, paddingBottom: 11 }}>
+          {secHead("١", "كمّل مذاكرتك", "الكل", props.onOpenLibrary)}
+          {data.resume ? (
             <Pressable onPress={props.onOpenLibrary} style={{ flexDirection: "row-reverse", alignItems: "center", gap: 11, padding: 10, borderWidth: 1, borderColor: T.lineStrong, borderRadius: 4, backgroundColor: T.paper3 }}>
               <View style={{ width: 54, height: 74, borderRadius: 2, backgroundColor: T.cover, padding: 7, justifyContent: "space-between" }}>
                 <Text style={{ fontFamily: F.bold, fontSize: 7.5, color: T.coverInk, opacity: 0.72 }}>{data.resume.subject}</Text>
@@ -261,8 +261,19 @@ export default function HomeNew(props: Props) {
                 <Feather name="chevron-left" size={13} color={T.ink} />
               </View>
             </Pressable>
-          </View>
-        ) : null}
+          ) : (
+            <Pressable onPress={props.onOpenLibrary} style={{ flexDirection: "row-reverse", alignItems: "center", gap: 11, padding: 12, borderWidth: 1, borderColor: T.lineStrong, borderStyle: "dashed", borderRadius: 4 }}>
+              <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: T.paper3 }}>
+                <Feather name="book-open" size={16} color={T.brick} />
+              </View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={{ fontFamily: F.xbold, fontSize: 12, color: T.ink }}>لسه مابدأتش مذاكرة</Text>
+                <Text style={{ fontFamily: F.body, fontSize: 9.5, color: dark ? T.muted : T.ink2, marginTop: 2 }}>افتح المكتبة وابدأ من أول وحدة — بنحفظ مكانك لوحدنا.</Text>
+              </View>
+              <Feather name="chevron-left" size={13} color={T.muted} />
+            </Pressable>
+          )}
+        </View>
 
         {/* ٢ — أدوات المذاكرة */}
         <View style={{ paddingHorizontal: 18, paddingBottom: 11 }}>
@@ -273,7 +284,7 @@ export default function HomeNew(props: Props) {
               { icon: "check-square", label: "صحّح\nامتحانك", on: props.onOpenExam },
               { icon: "clock", label: "مؤقت\nالمذاكرة", on: props.onOpenTimer },
               { icon: "file-text", label: "الأبحاث\nوالمشاريع", on: props.onOpenResearch },
-              { icon: "hand", label: "مترجم\nالإشارة", on: props.onOpenSign },
+              { icon: "message-square", label: "مترجم\nالإشارة", on: props.onOpenSign },
             ].map((t) => (
               <Pressable key={t.label} onPress={t.on} style={{ flex: 1, alignItems: "center", gap: 6, paddingVertical: 6 }}>
                 <Feather name={t.icon as any} size={22} color={T.ink} />
@@ -301,10 +312,14 @@ export default function HomeNew(props: Props) {
         ) : null}
 
         {/* ٤ — آخر الإعلانات */}
-        {!!data.news?.length && (
-          <View style={{ paddingHorizontal: 18 }}>
-            {secHead("٤", "آخر الإعلانات", "شوف الكل")}
-            {data.news.map((n, i) => (
+        <View style={{ paddingHorizontal: 18 }}>
+          {secHead("٤", "آخر الإعلانات", "شوف الكل")}
+          {!data.news?.length && (
+            <View style={{ borderTopWidth: 1, borderTopColor: T.line, paddingVertical: 12 }}>
+              <Text style={{ fontFamily: F.body, fontSize: 10, color: T.muted }}>مفيش إعلانات جديدة دلوقتي — أول ما ينزل إعلان هتلاقيه هنا.</Text>
+            </View>
+          )}
+          {data.news?.map((n, i) => (
               <View key={i} style={{ flexDirection: "row-reverse", alignItems: "center", gap: 9, paddingVertical: 6, borderBottomWidth: i === data.news!.length - 1 ? 0 : 1, borderBottomColor: T.line }}>
                 <View style={{ width: 34, alignItems: "center", borderLeftWidth: 1, borderLeftColor: T.line, paddingLeft: 9 }}>
                   <Text style={{ fontFamily: F.xbold, fontSize: 14, color: T.ink }}>{ar(n.day)}</Text>
@@ -314,11 +329,10 @@ export default function HomeNew(props: Props) {
                   <Text numberOfLines={1} style={{ fontFamily: F.bold, fontSize: 11, color: T.ink }}>{n.title}</Text>
                   <Text numberOfLines={1} style={{ fontFamily: F.body, fontSize: 8.5, color: T.muted, marginTop: 1 }}>{n.meta}</Text>
                 </View>
-                <Feather name="chevron-left" size={12} color={T.muted} />
-              </View>
-            ))}
-          </View>
-        )}
+              <Feather name="chevron-left" size={12} color={T.muted} />
+            </View>
+          ))}
+        </View>
       </ScrollView>
       {/* ضباب فوق المحتوى وهو مرجع لورا */}
       <Animated.View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, opacity: blurOp }}>

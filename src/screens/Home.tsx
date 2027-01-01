@@ -21,6 +21,7 @@ const DUA = {
 };
 
 const SUBJECTS = ["الفيزياء", "الكيمياء", "الأحياء", "الرياضيات"];
+const arNum = (n: number) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
 
 const EMPTY: HomeData = { notice: null, lastRead: null, daily: null, books: [], teachers: [], dua: DUA, subjects: SUBJECTS };
 
@@ -97,7 +98,21 @@ export default function Home(props: Props) {
               subject: a.content ? String(a.content).slice(0, 70) : "",
             }
           : null,
-        lastRead: first ? { title: first.title, page: 1, pages: Number((first as any).pages ?? 0) || 1 } : null,
+        lastRead: first
+          ? {
+              title: first.title,
+              page: 1,
+              pages: Number((first as any).pages ?? 0) || 1,
+              subject: (first as any).subject ?? undefined,
+              unit: (first as any).section ?? undefined,
+              meta: [String((first as any).grade ?? ""), (first as any).pages ? `${arNum(Number((first as any).pages))} صفحة` : ""].filter(Boolean).join(" · "),
+            }
+          : null,
+        notices: (anns ?? []).slice(0, 4).map((x: any) => ({
+          title: String(x.title ?? x.content ?? "").slice(0, 60),
+          meta: String(x.type ?? "إعلان"),
+          at: String(x.created_at ?? ""),
+        })),
         books: books.length ? books.slice(0, 6).map((b: any) => ({ title: b.title, subject: b.subject })) : (hit?.value.books ?? []),
         teachers: teachers.length ? teachers : (hit?.value.teachers ?? []),
         dua: DUA,
@@ -111,6 +126,23 @@ export default function Home(props: Props) {
     return () => {
       alive = false;
     };
+  }, []);
+
+  // اسم الطالب من حسابه — التحية بتبقى باسمه مش باسم مستعار
+  const [studentName, setStudentName] = useState("");
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      try {
+        const { data: auth } = await supabase.auth.getUser();
+        const uid = auth?.user?.id;
+        if (!uid) return;
+        const { data } = await supabase.from("profiles").select("name").eq("id", uid).maybeSingle();
+        const n = String((data as any)?.name ?? "").trim();
+        if (alive && n) setStudentName(n);
+      } catch {}
+    })();
+    return () => { alive = false; };
   }, []);
 
   // «يومي»: مواقيت الصلاة المحفوظة + إحصائيات المذاكرة — كله محلي
@@ -156,7 +188,7 @@ export default function Home(props: Props) {
   const today = new Date();
   const dateLine = today.toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" });
   const homeNewData: HomeNewData = {
-    greeting: "أهلاً يا صاحبي",
+    greeting: studentName ? `أهلاً يا ${studentName.split(/\s+/)[0]}` : "أهلاً بيك",
     dateLine,
     next: nextP ? { label: nextP.label, time: nextP.time, left: nextP.inMinutes ? `فاضل ${nextP.inMinutes} دقيقة` : "" } : null,
     times: (daily?.times ?? []).map((t, i) => ({ label: t.label, time: t.time, past: nextIdx >= 0 && i < nextIdx })),
@@ -174,9 +206,20 @@ export default function Home(props: Props) {
         }
       : null,
     tip: data.dua?.text ? { title: "دعاء اليوم", text: data.dua.text } : null,
-    news: data.notice
-      ? [{ day: String(today.getDate()), month: today.toLocaleDateString("ar-EG", { month: "long" }), title: (data.notice as any).title ?? "", meta: (data.notice as any).tag ?? "" }]
-      : [],
+    news: (data.notices ?? []).length
+      ? (data.notices ?? []).map((n) => {
+          const d = n.at ? new Date(n.at) : today;
+          const ok = !isNaN(d.getTime());
+          return {
+            day: String((ok ? d : today).getDate()),
+            month: (ok ? d : today).toLocaleDateString("ar-EG", { month: "long" }),
+            title: n.title,
+            meta: n.meta,
+          };
+        })
+      : data.notice
+        ? [{ day: String(today.getDate()), month: today.toLocaleDateString("ar-EG", { month: "long" }), title: (data.notice as any).title ?? "", meta: (data.notice as any).tag ?? "" }]
+        : [],
   };
 
   return (

@@ -17,6 +17,7 @@ export type DailyData = {
 
 export type HomeData = {
   notice?: any;
+  notices?: { title: string; meta: string; at: string }[];
   daily?: DailyData | null;
   lastRead?: { title: string; page: number; pages: number } | null;
   books: { title: string; subject: string }[];
