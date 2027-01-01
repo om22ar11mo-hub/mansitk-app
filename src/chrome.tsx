@@ -314,8 +314,9 @@ export function AppHeader({ onAccount, unread = 0 }: { onAccount: () => void; un
         <Pressable onPress={onAccount} accessibilityLabel="حسابي" style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 1, borderColor: D.lineStrong, alignItems: "center", justifyContent: "center" }}>
           <Ic name="user" size={17} color={D.ink} />
           {unread > 0 && (
-            <View style={{ position: "absolute", top: -5, left: -5, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: T.brick, alignItems: "center", justifyContent: "center", paddingHorizontal: 3 }}>
-              <Text style={{ fontFamily: F.bold, fontSize: 10, color: T.onAccent }}>{unread > 9 ? "9+" : unread}</Text>
+            // الشارة جوه الدايرة: مكانها في الركن الداخلي، مش طالعة برّه الشريط
+            <View style={{ position: "absolute", top: -2, left: -2, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: T.brick, alignItems: "center", justifyContent: "center", paddingHorizontal: 3, borderWidth: 1, borderColor: T.tealDeep }}>
+              <Text style={{ fontFamily: F.bold, fontSize: 9, color: T.onAccent }}>{unread > 9 ? "9+" : unread}</Text>
             </View>
           )}
         </Pressable>
