@@ -9,7 +9,7 @@ import { Attempt, MAX_ATTEMPTS, allAttempts } from "../lib/exams";
 export default function MyExams({ onClose }: { onClose: () => void }) {
   const { themeId } = useTheme();
   const T = tok(themeId !== "glowDay");
-  const [rows, setRows] = useState<{ reviewId: string; attempts: Attempt[] }[]>([]);
+  const [rows, setRows] = useState<{ key: string; attempts: Attempt[] }[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -49,8 +49,8 @@ export default function MyExams({ onClose }: { onClose: () => void }) {
         : null}
 
       {rows.map((r) => (
-        <View key={r.reviewId} style={{ borderRadius: 4, borderWidth: 1, borderColor: T.lineStrong, backgroundColor: T.paper3, padding: 13, marginBottom: 10 }}>
-          <Text numberOfLines={1} style={{ fontSize: 13, fontWeight: "900", color: T.ink, textAlign: "right" }}>{r.reviewId}</Text>
+        <View key={r.key} style={{ borderRadius: 4, borderWidth: 1, borderColor: T.lineStrong, backgroundColor: T.paper3, padding: 13, marginBottom: 10 }}>
+          <Text numberOfLines={1} style={{ fontSize: 13, fontWeight: "900", color: T.ink, textAlign: "right" }}>{r.key.split("|").filter(Boolean).join(" · ") || "امتحان"}</Text>
           {r.attempts.map((a, i) => (
             <View key={a.at} style={{ flexDirection: "row-reverse", justifyContent: "space-between", alignItems: "center", paddingTop: 8, marginTop: 8, borderTopWidth: 1, borderTopColor: T.line }}>
               <Text style={{ fontSize: 11, fontWeight: "700", color: T.muted }}>محاولة {i + 1} من {MAX_ATTEMPTS} · {when(a.at)}</Text>

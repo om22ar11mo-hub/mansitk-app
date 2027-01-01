@@ -388,9 +388,9 @@ export function ScreenBar({ title, onBack }: { title: string; onBack: () => void
         onPress={onBack}
         hitSlop={10}
         accessibilityLabel="رجوع"
-        style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: T.card, borderWidth: 1, borderColor: T.border, alignItems: "center", justifyContent: "center" }}
+        style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 1, borderColor: T.border, alignItems: "center", justifyContent: "center" }}
       >
-        <Ic name="chevron-right" size={22} color={T.brick} />
+        <Ic name="chevron-right" size={17} color={T.onBg} />
       </Pressable>
       <Text numberOfLines={1} style={{ flex: 1, fontFamily: F.xbold, fontSize: 18, lineHeight: 26, color: T.onBg, textAlign: "right" }}>{title}</Text>
     </View>

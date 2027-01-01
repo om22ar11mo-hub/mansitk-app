@@ -3,12 +3,14 @@ import React, { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, BackHandler, FlatList, Image, Linking, Pressable, ScrollView, Text, View } from "react-native";
 
 import { supabase } from "../lib/supabase";
+import { reviewFileUrl } from "../lib/materials";
 import VideoScreen from "./VideoScreen";
 import ExamScreen from "./ExamScreen";
 import Reader from "./Reader";
 import { useTheme } from "../theme";
 import { Card, Chip, FONT, SearchPill, Title, shadowCard } from "../ui";
 import { Ic } from "../design/FeatherIcon";
+import { alertDialog } from "../ui/dialog";
 
 type Video = {
   id: string;
@@ -34,6 +36,7 @@ export default function Reviews() {
   const [broken, setBroken] = useState<Record<string, boolean>>({});
   const [examFor, setExamFor] = useState<Video | null>(null);
   const [pdfFor, setPdfFor] = useState<Video | null>(null);
+  const [fileBusy, setFileBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [playing, setPlaying] = useState<Video | null>(null);
 
@@ -130,7 +133,15 @@ export default function Reviews() {
   }
 
   if (examFor) {
-    return <ExamScreen reviewId={String(examFor.id)} title={examFor.title ?? examFor.name ?? "مراجعة"} onClose={() => setExamFor(null)} />;
+    return (
+      <ExamScreen
+        reviewId={String(examFor.id)}
+        title={examFor.title ?? examFor.name ?? "مراجعة"}
+        subject={String(examFor.subject ?? "")}
+        grade={String(examFor.grade ?? "")}
+        onClose={() => setExamFor(null)}
+      />
+    );
   }
   if (pdfFor) {
     const src = pdfFor.pdf_url ?? pdfFor.pdf ?? "";
@@ -190,13 +201,22 @@ export default function Reviews() {
                 <Text style={{ fontFamily: FONT.bold, fontSize: 10.5, color: "#FFF6E6" }}>امتحان</Text>
               </Pressable>
               <Pressable
-                onPress={() => (v.pdf_url || v.pdf ? setPdfFor(v) : null)}
-                disabled={!(v.pdf_url || v.pdf)}
-                accessibilityLabel="ملف المراجعة PDF"
-                style={{ flexDirection: "row-reverse", alignItems: "center", gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: C.line, opacity: v.pdf_url || v.pdf ? 1 : 0.45 }}
+                onPress={async () => {
+                  setFileBusy(String(v.id));
+                  const url = await reviewFileUrl(String(v.id));
+                  setFileBusy(null);
+                  if (!url) {
+                    alertDialog("مفيش ملف", "المراجعة دي ملهاش ملف على المنصة لحد دلوقتي.");
+                    return;
+                  }
+                  // روابط المنصة على Google Drive — بتتفتح برّه التطبيق
+                  void Linking.openURL(url).catch(() => alertDialog("مش قادر أفتح الملف", "جرّب تاني بعد شوية."));
+                }}
+                accessibilityLabel="ملف المراجعة"
+                style={{ flexDirection: "row-reverse", alignItems: "center", gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: C.line }}
               >
                 <Ic name="file-text" size={12} color={C.ink} />
-                <Text style={{ fontFamily: FONT.bold, fontSize: 10.5, color: C.ink }}>{v.pdf_url || v.pdf ? "الملف" : "مفيش ملف"}</Text>
+                <Text style={{ fontFamily: FONT.bold, fontSize: 10.5, color: C.ink }}>{fileBusy === String(v.id) ? "بيدوّر…" : "الملف"}</Text>
               </Pressable>
             </View>
           </View>

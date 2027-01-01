@@ -2,61 +2,89 @@ import * as SecureStore from "expo-secure-store";
 import { supabase } from "./supabase";
 
 /**
- * الامتحانات — الشاشة والمنطق جاهزين، والأسئلة بتيجي من المنصة.
- * مفيش سؤال مكتوب في التطبيق: لو الجدول فاضي، الشاشة بتقول كده صريح.
+ * أسئلة الامتحان بتيجي من جدول `book_questions` الحقيقي في المنصة:
+ * id, book_id, book_title, subject, grade, unit, page, question, choices (jsonb), answer (int), why
+ * كله اختياري بإجابة واحدة وسبب. مفيش عمود صعوبة ولا مقالي في الجدول،
+ * فالامتحان بيمشي بترتيب الوحدة والصفحة، ومفيش سؤال مكتوب في التطبيق.
  */
-export type Difficulty = "easy" | "medium" | "hard";
 export type Question = {
   id: string;
-  kind: "mcq" | "essay";
-  difficulty: Difficulty;
   text: string;
-  choices?: string[];
-  /** اختياري: مش بنستخدمه في العرض، ممكن ييجي مع السؤال */
-  answer?: string | null;
-  marks: number;
+  choices: string[];
+  answer: number;
+  why?: string | null;
+  unit?: string | null;
+  page?: number | null;
+  bookTitle?: string | null;
 };
 
 export type Attempt = {
   at: number;
   score: number;
   total: number;
-  answers: Record<string, string>;
+  answers: Record<string, number>;
 };
 
 export const MAX_ATTEMPTS = 3;
+export const QUESTIONS_PER_EXAM = 10;
 const KEY = "mansitk_exam_attempts";
 
-const ORDER: Record<Difficulty, number> = { easy: 0, medium: 1, hard: 2 };
-
-/** ترتيب الأسئلة سهل ← متوسط ← صعب */
-export function orderQuestions(qs: Question[]): Question[] {
-  return [...qs].sort((a, b) => (ORDER[a.difficulty] ?? 1) - (ORDER[b.difficulty] ?? 1));
+function normalize(rows: any[]): Question[] {
+  return rows
+    .map((r) => {
+      const choices = Array.isArray(r.choices) ? r.choices.map((c: any) => String(c)) : [];
+      return {
+        id: String(r.id),
+        text: String(r.question ?? ""),
+        choices,
+        answer: Number(r.answer ?? -1),
+        why: r.why ?? null,
+        unit: r.unit ?? null,
+        page: r.page ?? null,
+        bookTitle: r.book_title ?? null,
+      };
+    })
+    .filter((q) => q.text && q.choices.length >= 2 && q.answer >= 0 && q.answer < q.choices.length);
 }
 
 /**
- * أسئلة امتحان مراجعة معيّنة من المنصة.
- * بيرجّع [] لو الجدول مش موجود أو فاضي — ومش بيخترع حاجة.
+ * أسئلة مادة+صف. الترتيب بالوحدة والصفحة زي ما هي في الجدول،
+ * والمحاولة رقم `attempt` بتاخد شريحة مختلفة عشان مش نفس الأسئلة كل مرة.
  */
-export async function fetchExam(reviewId: string): Promise<Question[]> {
+export async function fetchQuestions(subject: string, grade: string, attempt = 0): Promise<Question[]> {
+  if (!subject || !grade) return [];
   try {
     const { data, error } = await supabase
-      .from("exam_questions")
-      .select("id,review_id,kind,difficulty,text,choices,marks")
-      .eq("review_id", reviewId);
+      .from("book_questions")
+      .select("id,book_title,subject,grade,unit,page,question,choices,answer,why")
+      .eq("subject", subject)
+      .eq("grade", grade)
+      .order("unit", { ascending: true })
+      .order("page", { ascending: true })
+      .limit(400);
     if (error || !Array.isArray(data)) return [];
-    return orderQuestions(
-      data.map((r: any) => ({
-        id: String(r.id),
-        kind: r.kind === "essay" ? "essay" : "mcq",
-        difficulty: (["easy", "medium", "hard"].includes(r.difficulty) ? r.difficulty : "medium") as Difficulty,
-        text: String(r.text ?? ""),
-        choices: Array.isArray(r.choices) ? r.choices.map(String) : undefined,
-        marks: Number(r.marks ?? 1) || 1,
-      })),
-    );
+    const all = normalize(data);
+    if (all.length <= QUESTIONS_PER_EXAM) return all;
+    // شريحة مختلفة لكل محاولة، ولو خلصت الأسئلة بترجع من الأول
+    const start = (attempt * QUESTIONS_PER_EXAM) % all.length;
+    const slice = all.slice(start, start + QUESTIONS_PER_EXAM);
+    return slice.length ? slice : all.slice(0, QUESTIONS_PER_EXAM);
   } catch {
     return [];
+  }
+}
+
+/** كام سؤال متاح للمادة+الصف — للتغطية وللرسالة الفاضية */
+export async function questionCount(subject: string, grade: string): Promise<number> {
+  try {
+    const { count } = await supabase
+      .from("book_questions")
+      .select("id", { count: "exact", head: true })
+      .eq("subject", subject)
+      .eq("grade", grade);
+    return count ?? 0;
+  } catch {
+    return 0;
   }
 }
 
@@ -73,43 +101,30 @@ async function readAll(): Promise<Store> {
   }
 }
 
-export async function loadAttempts(reviewId: string): Promise<Attempt[]> {
+export async function loadAttempts(key: string): Promise<Attempt[]> {
   const all = await readAll();
-  return all[reviewId] ?? [];
+  return all[key] ?? [];
 }
 
-export async function saveAttempt(reviewId: string, attempt: Attempt): Promise<Attempt[]> {
+export async function saveAttempt(key: string, attempt: Attempt): Promise<Attempt[]> {
   const all = await readAll();
-  const list = [...(all[reviewId] ?? []), attempt].slice(-MAX_ATTEMPTS);
-  all[reviewId] = list;
+  const list = [...(all[key] ?? []), attempt].slice(-MAX_ATTEMPTS);
+  all[key] = list;
   try {
     await SecureStore.setItemAsync(KEY, JSON.stringify(all));
   } catch {}
   return list;
 }
 
-/** كل المحاولات لكل المراجعات — لشاشة «امتحاناتي» */
-export async function allAttempts(): Promise<{ reviewId: string; attempts: Attempt[] }[]> {
+export async function allAttempts(): Promise<{ key: string; attempts: Attempt[] }[]> {
   const all = await readAll();
   return Object.entries(all)
     .filter(([, list]) => list.length > 0)
-    .map(([reviewId, attempts]) => ({ reviewId, attempts }));
+    .map(([key, attempts]) => ({ key, attempts }));
 }
 
-/** تصحيح الاختياري. المقالي بيتسجّل من غير علامة لحد ما يتصحح. */
-export function scoreAttempt(questions: Question[], answers: Record<string, string>) {
+export function scoreAttempt(questions: Question[], answers: Record<string, number>) {
   let score = 0;
-  let total = 0;
-  let essayPending = 0;
-  for (const q of questions) {
-    total += q.marks;
-    if (q.kind === "essay") {
-      essayPending += q.marks;
-      continue;
-    }
-    const given = (answers[q.id] ?? "").trim();
-    const right = (q.answer ?? "").trim();
-    if (given && right && given === right) score += q.marks;
-  }
-  return { score, total, essayPending };
+  for (const q of questions) if (answers[q.id] === q.answer) score += 1;
+  return { score, total: questions.length };
 }

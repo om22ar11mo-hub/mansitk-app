@@ -263,7 +263,7 @@ function Shell() {
               <AppHeader unread={unread} onAccount={() => setOverlay("account")} />
             </View>
           )}
-      {!fullScreen && !!overlay && overlay !== "account" && <ScreenBar title={barTitle} onBack={barBack} />}
+      {!fullScreen && !!overlay && overlay !== "account" && overlay !== "myexams" && <ScreenBar title={barTitle} onBack={barBack} />}
 
           <View style={{ flex: 1, paddingTop: !overlay && !isHome && tab !== "library" ? insets.top + 64 : 0, paddingBottom: !overlay && !fullScreen ? NAV_SPACE : insets.bottom }}>
             {overlay === "tools" ? (
