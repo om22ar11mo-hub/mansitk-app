@@ -104,7 +104,7 @@ export function BottomNav({ active, onChange, bottomInset = 0, onLongPressHome }
   const D = tok(themeId !== "glowDay");
   // البار: نفس لون الهيدر المعتمد (غامق #123C38 / كريمي #FFF9EF) وبيتحرك مع التحويل
   const barBg = mix("headerTop");
-  const barInk = mixText("ink");
+  const barInk = mixText("creamText");
   return (
     <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 12, paddingBottom: Math.max(12, bottomInset + 6) }} pointerEvents="box-none">
       <Animated.View
@@ -133,8 +133,8 @@ export function BottomNav({ active, onChange, bottomInset = 0, onLongPressHome }
               delayLongPress={280}
               style={({ pressed }) => ({ flex: 1, alignItems: "center", justifyContent: "center", gap: 4, transform: [{ scale: pressed ? 0.97 : 1 }] })}
             >
-              <Ic name={t.icon} size={22} color={on ? D.brick : barInk} style={{ opacity: on ? 1 : 0.62 }} />
-              <Text style={{ fontFamily: on ? F.xbold : F.semi, fontSize: 11, lineHeight: 14, color: on ? D.brick : barInk, opacity: on ? 1 : 0.62 }}>{t.label}</Text>
+              <Ic name={t.icon} size={22} color={on ? D.brick : barInk} style={{ opacity: on ? 1 : 0.88 }} />
+              <Text style={{ fontFamily: on ? F.xbold : F.semi, fontSize: 11, lineHeight: 14, color: on ? D.brick : barInk, opacity: on ? 1 : 0.9 }}>{t.label}</Text>
               <View style={{ height: 3, width: on ? 20 : 0, borderRadius: 2, backgroundColor: D.brick }} />
             </Pressable>
           );
