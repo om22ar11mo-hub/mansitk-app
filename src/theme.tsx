@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { AccessibilityInfo, Animated, Easing } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { applyTheme } from "./parity";
 
@@ -60,11 +61,38 @@ export const radius = { card: 16, chip: 999, button: 12, pill: 999 };
 
 const KEY = "mansitk_theme";
 
-type Ctx = { C: PaletteAlias; themeId: string; setTheme: (id: string) => void };
-const ThemeContext = createContext<Ctx>({ C: PALETTES[0].palette, themeId: "glow", setTheme: () => {} });
+type Ctx = {
+  C: PaletteAlias;
+  themeId: string;
+  setTheme: (id: string) => void;
+  /** ٠ → ١ على ٧٠٠ms cubic-bezier(.6,0,.25,1): كل سطح بيتحرك بنفس المنحنى */
+  prog: Animated.Value;
+  /** لون متحرك بين الثيم القديم والجديد — بيستخدم للخلفيات والنصوص والكروت والبار */
+  anim: (key: keyof PaletteAlias) => any;
+};
+
+const EASE = Easing.bezier(0.6, 0, 0.25, 1);
+export const FLIP_MS = 700;
+const ThemeContext = createContext<Ctx>({
+  C: PALETTES[0].palette,
+  themeId: "glow",
+  setTheme: () => {},
+  prog: new Animated.Value(1),
+  anim: () => PALETTES[0].palette.bg,
+});
 
 export function ThemeProvider({ children, initialThemeId }: { children: React.ReactNode; initialThemeId?: string }) {
   const [themeId, setThemeId] = useState(initialThemeId ?? "glow");
+  const prevId = useRef(themeId);
+  const prog = useRef(new Animated.Value(1)).current;
+  const reduce = useRef(false);
+
+  useEffect(() => {
+    // احترام إعداد تقليل الحركة: التحويل بيبقى فوري
+    AccessibilityInfo.isReduceMotionEnabled?.().then((v) => {
+      reduce.current = !!v;
+    }).catch(() => {});
+  }, []);
 
   useEffect(() => {
     SecureStore.getItemAsync(KEY).then((saved) => {
@@ -76,17 +104,31 @@ export function ThemeProvider({ children, initialThemeId }: { children: React.Re
   const palette = PALETTES.find((p) => p.id === themeId)?.palette ?? PALETTES[0].palette;
   applyTheme(palette);
 
-  const value = useMemo<Ctx>(
-    () => ({
-      C: PALETTES.find((p) => p.id === themeId)?.palette ?? PALETTES[0].palette,
+  const paletteOf = (id: string) => (PALETTES.find((p) => p.id === id)?.palette ?? PALETTES[0].palette);
+
+  const value = useMemo<Ctx>(() => {
+    const from = paletteOf(prevId.current);
+    const to = paletteOf(themeId);
+    return {
+      C: to,
       themeId,
-      setTheme: (id) => {
+      prog,
+      anim: (key: keyof PaletteAlias) =>
+        prog.interpolate({ inputRange: [0, 1], outputRange: [String(from[key]), String(to[key])] }),
+      setTheme: (id: string) => {
+        if (id === themeId) return;
+        prevId.current = themeId;
         setThemeId(id);
         void SecureStore.setItemAsync(KEY, id);
+        if (reduce.current) {
+          prog.setValue(1);
+          return;
+        }
+        prog.setValue(0);
+        Animated.timing(prog, { toValue: 1, duration: FLIP_MS, easing: EASE, useNativeDriver: false }).start();
       },
-    }),
-    [themeId],
-  );
+    };
+  }, [themeId, prog]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

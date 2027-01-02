@@ -100,14 +100,17 @@ const TABS: { key: TabKey; label: string; icon: any }[] = [
 export function BottomNav({ active, onChange, bottomInset = 0, onLongPressHome }: { active?: TabKey | null; onChange: (t: TabKey) => void; bottomInset?: number; onLongPressHome?: () => void }) {
   // ألوان البار من التصميم المعتمد، مش من بالِت الصفحات القديم: في الوضع
   // الغامق البار غامق زي الصفحة، وفي الفاتح كريمي — مش كريمي فوق غامق.
-  const { themeId } = useTheme();
+  const { themeId, anim } = useTheme();
   const D = tok(themeId !== "glowDay");
+  // البار: نفس لون الهيدر المعتمد (غامق #123C38 / كريمي #FFF9EF) وبيتحرك مع التحويل
+  const barBg = anim("headerTop");
+  const barInk = anim("ink");
   return (
     <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 12, paddingBottom: Math.max(12, bottomInset + 6) }} pointerEvents="box-none">
-      <View
+      <Animated.View
         style={{
           height: 68,
-          backgroundColor: D.bar,
+          backgroundColor: barBg,
           borderWidth: 1,
           borderColor: D.line,
           borderRadius: 24,
@@ -136,7 +139,7 @@ export function BottomNav({ active, onChange, bottomInset = 0, onLongPressHome }
             </Pressable>
           );
         })}
-      </View>
+      </Animated.View>
     </View>
   );
 }
@@ -337,7 +340,11 @@ export function AppHeader({ onAccount, unread = 0 }: { onAccount: () => void; un
 const VB = 22 / 24; // بكسل لكل وحدة viewBox
 
 export function ThemeSwitchBig({ color, cut }: { color?: string; cut?: string } = {}) {
-  const { themeId, setTheme } = useTheme();
+  const { themeId, setTheme, anim } = useTheme();
+  // القرص بلون النص (كريمي في الغامق، غامق في الفاتح) والقضمة بلون الخلفية —
+  // نفس currentColor في الموكاب، فالشمس بتبان على الكريمي والقمر على الغامق.
+  const disc = color ?? anim("creamText");
+  const biteColor = cut ?? anim("bg");
   const dark = themeId !== "glowDay";
   const t = React.useRef(new Animated.Value(dark ? 1 : 0)).current;
 
@@ -366,11 +373,11 @@ export function ThemeSwitchBig({ color, cut }: { color?: string; cut?: string } 
             القضمة محبوسة جوه دايرة القرص (overflow hidden) عشان ما تبانش كرة
             منفصلة لما تطلع برّا في وضع النهار. */}
         <View style={{ position: "absolute", left: 3 * VB, top: 3 * VB, width: 18 * VB, height: 18 * VB, borderRadius: 9 * VB, overflow: "hidden" }}>
-          <View style={{ position: "absolute", left: 0, top: 0, width: 18 * VB, height: 18 * VB, backgroundColor: color ?? "#F6ECDC" }} />
+          <Animated.View style={{ position: "absolute", left: 0, top: 0, width: 18 * VB, height: 18 * VB, backgroundColor: disc }} />
           <Animated.View
             style={{
-              position: "absolute", left: 6 * VB, top: -2 * VB, width: 14 * VB, height: 14 * VB, borderRadius: 7 * VB,
-              backgroundColor: cut ?? T.tealDeep, transform: [{ translateX: biteX }, { translateY: biteY }],
+              position: "absolute", left: 9 * VB, top: 1 * VB, width: 14 * VB, height: 14 * VB, borderRadius: 7 * VB,
+              backgroundColor: biteColor, transform: [{ translateX: biteX }, { translateY: biteY }],
             }}
           />
         </View>

@@ -20,6 +20,7 @@ import { cacheRead, cacheWrite } from "./src/lib/offline";
 import { flushOutbox } from "./src/lib/sync";
 import Login from "./src/screens/Login";
 import Home from "./src/screens/Home";
+import HomeMock from "./src/screens/HomeMock";
 import Library from "./src/screens/Library";
 import Reviews from "./src/screens/Reviews";
 import Timer from "./src/screens/Timer";
@@ -307,6 +308,14 @@ function Shell() {
             ) : overlay === "hadith" ? (
               <HadithScreen />
             ) : tab === "home" ? (
+              <HomeMock
+                onOpenTimer={() => setOverlay("timer")}
+                onOpenAlarm={() => setOverlay("alarm")}
+                onOpenNotes={() => setOverlay("notes")}
+                onOpenHadith={() => setOverlay("hadith")}
+                onOpenAccount={() => setOverlay("account")}
+              />
+            ) : false ? (
               <Home
                 onOpenBook={openBook}
                 onStartSession={() => setOverlay("tools")}
