@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing } from "react-native";
+import { mixColor } from "./design/oklab";
 import * as SecureStore from "expo-secure-store";
 import { applyTheme } from "./parity";
 
@@ -69,6 +70,10 @@ type Ctx = {
   prog: Animated.Value;
   /** لون متحرك بين الثيم القديم والجديد — بيستخدم للخلفيات والنصوص والكروت والبار */
   anim: (key: keyof PaletteAlias) => any;
+  /** لون محسوب في Oklab على ٧٠٠ms (الأسطح: خلفية، كروت، بار) */
+  mix: (key: keyof PaletteAlias) => string;
+  /** نفس الشيء بس على ٢٠٠ms — للنصوص والأيقونات عشان ما تبقاش فاتحة على فاتح */
+  mixText: (key: keyof PaletteAlias) => string;
 };
 
 const EASE = Easing.bezier(0.6, 0, 0.25, 1);
@@ -79,6 +84,8 @@ const ThemeContext = createContext<Ctx>({
   setTheme: () => {},
   prog: new Animated.Value(1),
   anim: () => PALETTES[0].palette.bg,
+  mix: (key) => String(PALETTES[0].palette[key]),
+  mixText: (key) => String(PALETTES[0].palette[key]),
 });
 
 export function ThemeProvider({ children, initialThemeId }: { children: React.ReactNode; initialThemeId?: string }) {
@@ -86,6 +93,12 @@ export function ThemeProvider({ children, initialThemeId }: { children: React.Re
   const prevId = useRef(themeId);
   const prog = useRef(new Animated.Value(1)).current;
   const reduce = useRef(false);
+  // قيم اللحظة الحالية للتحويل — بنحسب منها ألوان Oklab كل فريم
+  const [pv, setPv] = useState(1);
+  useEffect(() => {
+    const id = prog.addListener(({ value }) => setPv(value));
+    return () => prog.removeListener(id);
+  }, [prog]);
 
   useEffect(() => {
     // احترام إعداد تقليل الحركة: التحويل بيبقى فوري
@@ -115,6 +128,9 @@ export function ThemeProvider({ children, initialThemeId }: { children: React.Re
       prog,
       anim: (key: keyof PaletteAlias) =>
         prog.interpolate({ inputRange: [0, 1], outputRange: [String(from[key]), String(to[key])] }),
+      mix: (key: keyof PaletteAlias) => mixColor(String(from[key]), String(to[key]), pv),
+      // النص بيخلص تحويله في أول ٢٠٠ms من الـ٧٠٠
+      mixText: (key: keyof PaletteAlias) => mixColor(String(from[key]), String(to[key]), Math.min(1, pv * (700 / 200))),
       setTheme: (id: string) => {
         if (id === themeId) return;
         prevId.current = themeId;
@@ -128,7 +144,7 @@ export function ThemeProvider({ children, initialThemeId }: { children: React.Re
         Animated.timing(prog, { toValue: 1, duration: FLIP_MS, easing: EASE, useNativeDriver: false }).start();
       },
     };
-  }, [themeId, prog]);
+  }, [themeId, prog, pv]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

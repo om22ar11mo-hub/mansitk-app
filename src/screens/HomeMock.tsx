@@ -28,9 +28,9 @@ function Accordion({
   items: { label: string; onPress: () => void; icon: string }[];
   open: boolean;
   onToggle: () => void;
-  bg: any;
-  ink: any;
-  line: any;
+  bg: string;
+  ink: string;
+  line: string;
 }) {
   const a = useRef(new Animated.Value(open ? 1 : 0)).current;
   const [h, setH] = useState(0);
@@ -88,28 +88,23 @@ export default function HomeMock({
   onOpenAccount: () => void;
 }) {
   const insets = useSafeAreaInsets();
-  const { anim, prog, themeId } = useTheme();
+  const { mix, mixText, themeId } = useTheme();
   const [study, setStudy] = useState(true);
   const [extra, setExtra] = useState(false);
 
-  const bg = anim("bg");
+  const bg = mix("bg");
   // في الغامق النص الفاتح هو creamText، وفي الفاتح هو ink (زي بالِت منصتك)
-  const ink = anim("creamText");
-  const card = anim("card");
-
-  // النص بيخف شوية في وسط التحويل عشان مايبقاش فاتح على فاتح
-  const dip = prog.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 0.88, 1] });
+  const ink = mixText("creamText");
+  const card = mix("card");
 
   return (
     <Animated.View style={{ flex: 1, backgroundColor: bg }}>
-      <Animated.View style={{ flex: 1, opacity: dip }}>
+      <Animated.View style={{ flex: 1 }}>
         <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: 4, paddingHorizontal: 16, paddingTop: insets.top + 16, paddingBottom: 8 }}>
-          <Animated.Text style={{ flex: 1, fontSize: 24, fontWeight: "800", color: ink, textAlign: "right" }}>الرئيسية</Animated.Text>
+          <Text style={{ flex: 1, fontSize: 24, fontWeight: "800", color: ink, textAlign: "right" }}>الرئيسية</Text>
           <ThemeSwitchBig />
           <Pressable onPress={onOpenAccount} accessibilityLabel="حسابي" style={{ width: 44, height: 44, borderRadius: 999, alignItems: "center", justifyContent: "center" }}>
-            <Animated.View>
-              <Ic name="user" size={22} color={themeId !== "glowDay" ? "#F6ECDC" : "#2A2018"} />
-            </Animated.View>
+            <Ic name="user" size={22} color={ink} />
           </Pressable>
         </View>
 
@@ -120,7 +115,7 @@ export default function HomeMock({
             onToggle={() => setStudy((v) => !v)}
             bg={card}
             ink={ink}
-            line={anim("line")}
+            line={mix("line")}
             items={[
               { label: "مؤقت المذاكرة", icon: "clock", onPress: onOpenTimer },
               { label: "منبه المسألة", icon: "bell", onPress: onOpenAlarm },
@@ -133,7 +128,7 @@ export default function HomeMock({
             onToggle={() => setExtra((v) => !v)}
             bg={card}
             ink={ink}
-            line={anim("line")}
+            line={mix("line")}
             items={[{ label: "أحاديث وآيات", icon: "book-open", onPress: onOpenHadith }]}
           />
         </ScrollView>

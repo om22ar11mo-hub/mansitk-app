@@ -3,7 +3,7 @@ import { DialogHost } from "./src/ui/dialog";
 import { useFullscreen } from "./src/ui/fullscreen";
 import { GlowBackground } from "./src/components/Glow";
 import React, { useEffect, useMemo, useState } from "react";
-import { BackHandler, ActivityIndicator, Alert, Dimensions, I18nManager, Linking, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
+import { Animated, BackHandler, ActivityIndicator, Alert, Dimensions, I18nManager, Linking, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
 import type { Session } from "@supabase/supabase-js";
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
@@ -112,7 +112,7 @@ export default function App() {
 type Overlay = "notes" | "hadith" | "students" | "account" | "assistant" | "timer" | "support" | "announcements" | "tools" | "prayer" | "stats" | "adhkar" | "wallpapers" | "alarm" | "myexams" | null;
 
 function Shell() {
-  const { C, themeId, setTheme } = useTheme();
+  const { C, themeId, setTheme, mix } = useTheme();
   const insets = useSafeAreaInsets();
   const fullScreen = useFullscreen();
   const [session, setSession] = useState<Session | null>(null);
@@ -248,7 +248,7 @@ function Shell() {
   const barBack = () => (overlay ? setOverlay(null) : go("home"));
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.bg }}>
+    <Animated.View style={{ flex: 1, backgroundColor: mix("bg") }}>
       <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
 
       {!reading && <GlowBackground />}
@@ -369,7 +369,7 @@ function Shell() {
           <DialogHost />
         </>
       )}
-    </View>
+    </Animated.View>
   );
 }
 
